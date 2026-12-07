@@ -1,0 +1,49 @@
+{
+ "schemaVersion": 1,
+ "catalogVersion": "2026.12.0",
+ "showId": "awards2",
+ "twitchUserId": "900000003",
+ "twitchLogin": "kit_fixture_03",
+ "revision": 1,
+ "updatedAt": "2026-12-06T10:00:00Z",
+ "appearance": {
+  "body": "m_broad",
+  "face": {
+   "face_square": 0.7,
+   "nose_bridge": 0.6,
+   "brow_height": -0.6,
+   "head_width": 0.5
+  },
+  "skin": "skin_06",
+  "eyes": {
+   "color": "eye_black"
+  },
+  "brows": {
+   "style": "brow_low",
+   "color": "hc_black"
+  },
+  "hair": {
+   "style": "m_buzz",
+   "color": "hc_black"
+  },
+  "clothing": {
+   "outfit": {
+    "id": "thobe_bisht",
+    "colors": {
+     "bisht": "#3b2a1e"
+    }
+   },
+   "headwear": {
+    "id": "shemagh",
+    "colors": {
+     "main": "#b3262e"
+    }
+   }
+  },
+  "accessories": [],
+  "facialHair": {
+   "style": "beard_full",
+   "color": "hc_black"
+  }
+ }
+}

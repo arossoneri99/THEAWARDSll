@@ -1,0 +1,51 @@
+{
+ "schemaVersion": 1,
+ "catalogVersion": "2026.12.0",
+ "showId": "awards2",
+ "twitchUserId": "900000001",
+ "twitchLogin": "kit_fixture_01",
+ "revision": 1,
+ "updatedAt": "2026-12-06T10:00:00Z",
+ "appearance": {
+  "body": "m_athletic",
+  "face": {
+   "face_oval": 0.4,
+   "face_square": 0.3,
+   "eye_size": 0.2,
+   "chin_forward": 0.3,
+   "cheekbones": 0.3,
+   "jaw_width": 0.2,
+   "nose_length": 0.2
+  },
+  "skin": "skin_03",
+  "eyes": {
+   "color": "eye_brown"
+  },
+  "brows": {
+   "style": "brow_natural",
+   "color": "hc_dark_brown"
+  },
+  "hair": {
+   "style": "m_side",
+   "color": "hc_dark_brown"
+  },
+  "clothing": {
+   "outfit": {
+    "id": "tux_peak",
+    "colors": {}
+   }
+  },
+  "accessories": [
+   {
+    "id": "glasses_rect",
+    "colors": {
+     "frame": "#18181b"
+    }
+   }
+  ],
+  "facialHair": {
+   "style": "beard_short",
+   "color": "hc_dark_brown"
+  }
+ }
+}

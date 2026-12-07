@@ -1,0 +1,85 @@
+{
+ "catalogVersion": "2026.12.0",
+ "studio": "see README.md",
+ "views": {
+  "body_front": {
+   "width": 720,
+   "height": 1080
+  },
+  "body_34": {
+   "width": 720,
+   "height": 1080
+  },
+  "head_front": {
+   "width": 768,
+   "height": 768
+  },
+  "head_34": {
+   "width": 768,
+   "height": 768
+  }
+ },
+ "fixtures": [
+  {
+   "login": "kit_fixture_01",
+   "record": "fixtures/kit_fixture_01.json",
+   "renders": {
+    "body_front": "renders/kit_fixture_01_body_front.png",
+    "body_34": "renders/kit_fixture_01_body_34.png",
+    "head_front": "renders/kit_fixture_01_head_front.png",
+    "head_34": "renders/kit_fixture_01_head_34.png",
+    "head_front_smile": "renders/kit_fixture_01_head_front_smile.png"
+   }
+  },
+  {
+   "login": "kit_fixture_02",
+   "record": "fixtures/kit_fixture_02.json",
+   "renders": {
+    "body_front": "renders/kit_fixture_02_body_front.png",
+    "body_34": "renders/kit_fixture_02_body_34.png",
+    "head_front": "renders/kit_fixture_02_head_front.png",
+    "head_34": "renders/kit_fixture_02_head_34.png"
+   }
+  },
+  {
+   "login": "kit_fixture_03",
+   "record": "fixtures/kit_fixture_03.json",
+   "renders": {
+    "body_front": "renders/kit_fixture_03_body_front.png",
+    "body_34": "renders/kit_fixture_03_body_34.png",
+    "head_front": "renders/kit_fixture_03_head_front.png",
+    "head_34": "renders/kit_fixture_03_head_34.png"
+   }
+  },
+  {
+   "login": "kit_fixture_04",
+   "record": "fixtures/kit_fixture_04.json",
+   "renders": {
+    "body_front": "renders/kit_fixture_04_body_front.png",
+    "body_34": "renders/kit_fixture_04_body_34.png",
+    "head_front": "renders/kit_fixture_04_head_front.png",
+    "head_34": "renders/kit_fixture_04_head_34.png"
+   }
+  },
+  {
+   "login": "kit_fixture_05",
+   "record": "fixtures/kit_fixture_05.json",
+   "renders": {
+    "body_front": "renders/kit_fixture_05_body_front.png",
+    "body_34": "renders/kit_fixture_05_body_34.png",
+    "head_front": "renders/kit_fixture_05_head_front.png",
+    "head_34": "renders/kit_fixture_05_head_34.png"
+   }
+  },
+  {
+   "login": "kit_fixture_06",
+   "record": "fixtures/kit_fixture_06.json",
+   "renders": {
+    "body_front": "renders/kit_fixture_06_body_front.png",
+    "body_34": "renders/kit_fixture_06_body_34.png",
+    "head_front": "renders/kit_fixture_06_head_front.png",
+    "head_34": "renders/kit_fixture_06_head_34.png"
+   }
+  }
+ ]
+}

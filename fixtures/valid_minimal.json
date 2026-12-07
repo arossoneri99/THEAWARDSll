@@ -1,0 +1,40 @@
+{
+  "format": "awards-avatars",
+  "schemaVersion": 1,
+  "catalogVersion": "2026.12.0",
+  "showId": "awards2",
+  "exportedAt": "2026-12-06T00:00:00Z",
+  "profiles": [
+    {
+      "schemaVersion": 1,
+      "catalogVersion": "2026.12.0",
+      "showId": "awards2",
+      "twitchUserId": "900000009",
+      "twitchLogin": "fixture_viewer_09",
+      "revision": 1,
+      "updatedAt": "2026-12-05T19:00:00Z",
+      "appearance": {
+        "body": "m_average",
+        "skin": "skin_04",
+        "eyes": {
+          "color": "eye_brown"
+        },
+        "brows": {
+          "style": "brow_natural",
+          "color": "hc_soft_black"
+        },
+        "hair": {
+          "style": "m_short",
+          "color": "hc_soft_black"
+        },
+        "clothing": {
+          "outfit": {
+            "id": "suit_notch"
+          }
+        }
+      }
+    }
+  ],
+  "next": null,
+  "fixture": true
+}

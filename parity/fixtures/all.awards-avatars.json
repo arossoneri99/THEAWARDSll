@@ -1,0 +1,306 @@
+{
+ "format": "awards-avatars",
+ "schemaVersion": 1,
+ "catalogVersion": "2026.12.0",
+ "showId": "awards2",
+ "exportedAt": "2026-12-06T10:00:00Z",
+ "profiles": [
+  {
+   "schemaVersion": 1,
+   "catalogVersion": "2026.12.0",
+   "showId": "awards2",
+   "twitchUserId": "900000001",
+   "twitchLogin": "kit_fixture_01",
+   "revision": 1,
+   "updatedAt": "2026-12-06T10:00:00Z",
+   "appearance": {
+    "body": "m_athletic",
+    "face": {
+     "face_oval": 0.4,
+     "face_square": 0.3,
+     "eye_size": 0.2,
+     "chin_forward": 0.3,
+     "cheekbones": 0.3,
+     "jaw_width": 0.2,
+     "nose_length": 0.2
+    },
+    "skin": "skin_03",
+    "eyes": {
+     "color": "eye_brown"
+    },
+    "brows": {
+     "style": "brow_natural",
+     "color": "hc_dark_brown"
+    },
+    "hair": {
+     "style": "m_side",
+     "color": "hc_dark_brown"
+    },
+    "clothing": {
+     "outfit": {
+      "id": "tux_peak",
+      "colors": {}
+     }
+    },
+    "accessories": [
+     {
+      "id": "glasses_rect",
+      "colors": {
+       "frame": "#18181b"
+      }
+     }
+    ],
+    "facialHair": {
+     "style": "beard_short",
+     "color": "hc_dark_brown"
+    }
+   }
+  },
+  {
+   "schemaVersion": 1,
+   "catalogVersion": "2026.12.0",
+   "showId": "awards2",
+   "twitchUserId": "900000002",
+   "twitchLogin": "kit_fixture_02",
+   "revision": 1,
+   "updatedAt": "2026-12-06T10:00:00Z",
+   "appearance": {
+    "body": "f_curvy",
+    "face": {
+     "face_round": 0.6,
+     "eye_size": 0.8,
+     "cheek_fullness": 0.6,
+     "nose_width": -0.5,
+     "lip_lower": 0.5
+    },
+    "skin": "skin_07",
+    "eyes": {
+     "color": "eye_dark_brown"
+    },
+    "brows": {
+     "style": "brow_arched",
+     "color": "hc_black"
+    },
+    "hair": {
+     "style": "f_bun",
+     "color": "hc_black"
+    },
+    "clothing": {
+     "outfit": {
+      "id": "gown",
+      "colors": {
+       "main": "#5a2230",
+       "sash": "#C7A56A"
+      }
+     },
+     "headwear": {
+      "id": "hijab",
+      "colors": {
+       "main": "#cdb894"
+      }
+     }
+    },
+    "accessories": []
+   }
+  },
+  {
+   "schemaVersion": 1,
+   "catalogVersion": "2026.12.0",
+   "showId": "awards2",
+   "twitchUserId": "900000003",
+   "twitchLogin": "kit_fixture_03",
+   "revision": 1,
+   "updatedAt": "2026-12-06T10:00:00Z",
+   "appearance": {
+    "body": "m_broad",
+    "face": {
+     "face_square": 0.7,
+     "nose_bridge": 0.6,
+     "brow_height": -0.6,
+     "head_width": 0.5
+    },
+    "skin": "skin_06",
+    "eyes": {
+     "color": "eye_black"
+    },
+    "brows": {
+     "style": "brow_low",
+     "color": "hc_black"
+    },
+    "hair": {
+     "style": "m_buzz",
+     "color": "hc_black"
+    },
+    "clothing": {
+     "outfit": {
+      "id": "thobe_bisht",
+      "colors": {
+       "bisht": "#3b2a1e"
+      }
+     },
+     "headwear": {
+      "id": "shemagh",
+      "colors": {
+       "main": "#b3262e"
+      }
+     }
+    },
+    "accessories": [],
+    "facialHair": {
+     "style": "beard_full",
+     "color": "hc_black"
+    }
+   }
+  },
+  {
+   "schemaVersion": 1,
+   "catalogVersion": "2026.12.0",
+   "showId": "awards2",
+   "twitchUserId": "900000004",
+   "twitchLogin": "kit_fixture_04",
+   "revision": 1,
+   "updatedAt": "2026-12-06T10:00:00Z",
+   "appearance": {
+    "body": "f_slim",
+    "face": {
+     "face_heart": 0.6,
+     "eye_tilt": 0.6,
+     "lip_upper": 0.4,
+     "head_width": -0.6,
+     "chin_length": 0.5
+    },
+    "skin": "skin_02",
+    "eyes": {
+     "color": "eye_green"
+    },
+    "brows": {
+     "style": "brow_thin",
+     "color": "hc_chestnut"
+    },
+    "hair": {
+     "style": "f_long",
+     "color": "hc_chestnut"
+    },
+    "clothing": {
+     "outfit": {
+      "id": "blazer_f_shawl",
+      "colors": {
+       "main": "#2a4a55",
+       "top": "#ece8df"
+      }
+     }
+    },
+    "accessories": [
+     {
+      "id": "glasses_round",
+      "colors": {
+       "frame": "#C7A56A"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "schemaVersion": 1,
+   "catalogVersion": "2026.12.0",
+   "showId": "awards2",
+   "twitchUserId": "900000005",
+   "twitchLogin": "kit_fixture_05",
+   "revision": 1,
+   "updatedAt": "2026-12-06T10:00:00Z",
+   "appearance": {
+    "body": "m_slim",
+    "face": {
+     "face_rectangular": 0.5,
+     "eye_spacing": 0.4,
+     "nostril_width": 0.6,
+     "lip_lower": 0.6,
+     "lip_upper": 0.5,
+     "ear_angle": 0.5
+    },
+    "skin": "skin_08",
+    "eyes": {
+     "color": "eye_dark_brown"
+    },
+    "brows": {
+     "style": "brow_thick",
+     "color": "hc_black"
+    },
+    "hair": {
+     "style": "m_curly",
+     "color": "hc_black"
+    },
+    "clothing": {
+     "outfit": {
+      "id": "blazer",
+      "colors": {
+       "main": "#6a4a2a",
+       "trousers": "#17171b"
+      }
+     }
+    },
+    "accessories": [
+     {
+      "id": "glasses_aviator",
+      "colors": {
+       "frame": "#b9bcc2"
+      }
+     }
+    ],
+    "facialHair": {
+     "style": "beard_stubble",
+     "color": "hc_black"
+    }
+   }
+  },
+  {
+   "schemaVersion": 1,
+   "catalogVersion": "2026.12.0",
+   "showId": "awards2",
+   "twitchUserId": "900000006",
+   "twitchLogin": "kit_fixture_06",
+   "revision": 1,
+   "updatedAt": "2026-12-06T10:00:00Z",
+   "appearance": {
+    "body": "f_tall",
+    "face": {
+     "face_diamond": 0.5,
+     "cheekbones": 0.7,
+     "nose_length": 0.4,
+     "mouth_width": 0.3,
+     "eye_openness": -0.3,
+     "brow_tilt": 0.4
+    },
+    "skin": "skin_05",
+    "eyes": {
+     "color": "eye_hazel"
+    },
+    "brows": {
+     "style": "brow_high",
+     "color": "hc_soft_black"
+    },
+    "hair": {
+     "style": "f_wavy",
+     "color": "hc_soft_black"
+    },
+    "clothing": {
+     "outfit": {
+      "id": "abaya",
+      "colors": {
+       "main": "#131315",
+       "trim": "#3f7a88"
+      }
+     },
+     "headwear": {
+      "id": "shayla",
+      "colors": {
+       "main": "#131315"
+      }
+     }
+    },
+    "accessories": []
+   }
+  }
+ ],
+ "next": null
+}

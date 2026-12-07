@@ -1,0 +1,533 @@
+# The Awards II — avatar interchange contract (website ⇄ show application)
+
+For the developer of the community avatar website. This folder is everything you need; nothing else from the show
+project is required and nothing private is in it (no roster, no results, no tokens, no media, no machine paths).
+
+| File | What it is |
+|---|---|
+| `AVATAR_CONTRACT.md` | this document |
+| [`avatar.schema.json`](avatar.schema.json) | JSON Schema (draft 2020-12) of the record and the envelope, with the catalog ids and ranges |
+| [`fixtures/`](fixtures/) · [`fixtures/index.json`](fixtures/index.json) | valid and invalid example files and what the show application does with each |
+| [`catalog/`](catalog/) | the web-safe character catalog: ids, labels, ranges, colours, thumbnails (exported by the kit build) |
+| [`parity/`](parity/) | a small visual parity fixture: a few records with the reference renders they must match |
+
+Sections 1–8 are the agreement. Appendix A (asset ids, morph ranges, rig axes, defaults, fixture list) is generated from
+the application's catalog by a script, so it is always what the application really accepts.
+
+---
+
+## 1. Purpose
+
+Viewers design a character on the website. On show night a viewer who types `!join` in Twitch chat is seated in the
+3D hall **as that character**: the same face, body and wardrobe in the arrival shot, in the seat, on the walk to the
+stage and in every portrait.
+
+The website **publishes** one avatar record per viewer per show. The show application **reads** published records in
+two ways, which must give exactly the same records:
+
+1. **Sync (optional):** the application calls the website's read-only API (section 5) with a read token.
+2. **Manual (always available):** somebody exports a file (the envelope of section 4) from the website and the
+   show's operator imports it. The application can produce the same file from its own cache.
+
+The application never writes to the website. A published profile is only a look: it does **not** mean the viewer
+attends, is nominated or has won anything.
+
+## 2. Identity
+
+* **`twitchUserId` is the identity** — Twitch's numeric user id, carried as a JSON **string** (`"123456789"`, never
+  the number `123456789`). The website must take it from Twitch sign-in (OAuth / OIDC `sub`), never from a form field.
+* **`twitchLogin` is a label** — the lower-case login at the time of publishing. The application shows it and uses
+  it to *look up* a profile, never to decide who somebody is: logins change and get re-used.
+* One published profile per (`showId`, `twitchUserId`). `showId` for this show is **`awards2`**.
+* The application matches a `!join` to a profile by the chatter's Twitch user id only.
+* The application treats a profile as **verified** only when it came from the configured API with the read token.
+  A profile imported from a file is used the same way on screen but is marked *unverified*: a file is not proof that
+  the Twitch account owns it.
+
+## 3. The published avatar record
+
+```json
+{
+  "schemaVersion": 1,
+  "catalogVersion": "2026.12.0",
+  "showId": "awards2",
+  "twitchUserId": "123456789",
+  "twitchLogin": "viewer_07",
+  "revision": 3,
+  "updatedAt": "2026-12-06T10:00:00Z",
+  "appearance": {
+    "body": "<bodies id>",
+    "bodyMorphs": { "<bodyMorphs id>": 1.8 },
+    "face": { "<faceMorphs id>": 0.25 },
+    "skin": "<skinTones id>",
+    "eyes": { "color": "<eyeColors id>" },
+    "brows": { "style": "<brows id>", "color": "<hairColors id>" },
+    "hair": { "style": "<hair id>", "color": "<hairColors id>" },
+    "facialHair": { "style": "<facialHair id>", "color": "<hairColors id>" },
+    "clothing": {
+      "outfit": { "id": "<outfits id>", "colors": { "<slot>": "#rrggbb" } },
+      "headwear": { "id": "<headwear id>", "colors": { "<slot>": "#rrggbb" } }
+    },
+    "accessories": [ { "id": "<accessories id>", "colors": { "<slot>": "#rrggbb" } } ]
+  }
+}
+```
+
+| Field | Type | Rule |
+|---|---|---|
+| `schemaVersion` | integer | `1`. Anything else is refused. |
+| `catalogVersion` | string | the `catalogVersion` of the catalog the record was made with (Appendix A / `catalog/`) |
+| `showId` | string | `^[a-z0-9][a-z0-9_-]{0,39}$`; for this show `awards2` |
+| `twitchUserId` | **string** | `^[1-9][0-9]{0,19}$` — the identity |
+| `twitchLogin` | string | `^[a-z0-9_]{1,25}$` — label / lookup only |
+| `revision` | integer | 1 … 2147483647; see section 6 |
+| `updatedAt` | string | ISO-8601 with a zone (`…Z` preferred); the **server** time of publishing |
+| `appearance.body` | id | required — a body preset |
+| `appearance.bodyMorphs` | object | optional — bounded numbers on top of the preset; send only what the user changed |
+| `appearance.face` | object | bounded numbers; a morph that is left out takes its default |
+| `appearance.skin` | id | required |
+| `appearance.eyes.color` | id | required |
+| `appearance.brows` | `{ style, color }` | required; `color` is a hair-colour id |
+| `appearance.hair` | `{ style, color }` | required (a bald style is a catalog id like any other) |
+| `appearance.facialHair` | `{ style, color }` | optional — leave it out (or `null`) for none |
+| `appearance.clothing.outfit` | `{ id, colors }` | required; `colors` may be partial or absent (catalog defaults fill the rest) |
+| `appearance.clothing.headwear` | `{ id, colors }` | optional — leave it out for none |
+| `appearance.accessories` | list of `{ id, colors }` | optional — at most the catalog's limit, no two in the same place |
+
+Rules that hold for every record:
+
+* **Catalog only.** Every id is an id of the same versioned catalog, compared as an exact string. There is no way to
+  reference a file, a path, a URL, a texture or a custom mesh, and no free-form text reaches the 3D scene.
+* **Compatibility.** Hair, eyebrows, facial hair, outfit, headwear and accessories list the bodies they exist for
+  (`bodies`: body bases `"M"` / `"F"`, or body ids). An item that is not available for `appearance.body` is an error.
+* **Bounded numbers.** Each morph has `min` and `max` in the catalog. Publish values inside the range, as JSON numbers.
+* **Colours** are `"#rrggbb"`. A colour slot marked `free: false` in the catalog takes one of its palette colours.
+* **Nothing else.** No e-mail address, display name, IP address, token or any other personal or free-text field.
+  The application drops every field that is not in this table.
+* **Size.** One record is at most 16 KB of JSON.
+
+`avatar.schema.json` says the same in machine-readable form (it cannot express the compatibility rule and the
+headwear rule; the fixtures cover them).
+
+## 4. The envelope (one profile, a batch, a file)
+
+```json
+{
+  "format": "awards-avatars",
+  "schemaVersion": 1,
+  "catalogVersion": "2026.12.0",
+  "showId": "awards2",
+  "exportedAt": "2026-12-06T10:05:00Z",
+  "profiles": [ { "…one record…": "…" } ],
+  "next": null
+}
+```
+
+| Field | Rule |
+|---|---|
+| `format` | exactly `"awards-avatars"` |
+| `schemaVersion` | `1` |
+| `catalogVersion` | the catalog version the service currently publishes with |
+| `showId` | the show all profiles in `profiles` belong to; a record with another `showId` is rejected |
+| `exportedAt` | server time when this response / file was produced (ISO-8601 with a zone) |
+| `profiles` | 0 … 5000 records (an API page holds at most `limit` of them) |
+| `next` | opaque cursor of the next page, or `null`. Always `null` in a file. |
+| `fixture` | optional, `true` only for test data (staging, the files in `fixtures/`). The application then stores the profiles as test fixtures. **Never set it on production data.** |
+
+* The single-profile endpoint returns this envelope with exactly one record; the batch endpoint returns one page of
+  records; a **portable export file is this same envelope** with all published records of the show and `"next": null`,
+  saved as UTF-8 JSON (suggested name `awards2-avatars-<date>.json`).
+* A file export and the API must carry **byte-for-byte the same records** for the same revision.
+* The application also reads a bare record (no envelope) for convenience. Do not rely on it in the API.
+
+## 5. Read-only API
+
+Base URL: yours, HTTPS only, e.g. `https://<your-host>/api`. The operator types it into the application once.
+
+### 5.1 Authentication
+
+* `Authorization: Bearer <read token>` on every request. The token is a long random secret that you issue for the
+  show application; it only needs to allow these two `GET` routes.
+* The application keeps the token in Windows protected storage, sends it only to the configured origin over HTTPS,
+  never puts it in a URL and never logs it. Do not accept the token as a query parameter.
+* **Do not redirect** (`3xx`) to another origin: the application does not follow redirects.
+* Missing or wrong token → `401` with `WWW-Authenticate: Bearer`. A token that is not allowed to read this show → `403`.
+  The application stops at once on either (no retry) and tells the operator.
+
+### 5.2 `GET {base}/v1/shows/{showId}/avatars/{twitchUserId}` — one profile
+
+* `200` → the envelope with exactly that viewer's published record (`profiles.length === 1`, `next: null`).
+* `404` → this viewer has no published profile for this show (also for an unknown show).
+* Send a strong `ETag` that changes whenever the record changes, and answer `If-None-Match` with `304` (no body).
+* `Cache-Control: private, no-cache` (or `max-age` of at most 30 s). Never cache across tokens.
+
+### 5.3 `GET {base}/v1/shows/{showId}/avatars?limit=&cursor=&since=` — all profiles, paginated
+
+| Parameter | Rule |
+|---|---|
+| `limit` | 1 … 200, default 50. The application asks for 100. |
+| `cursor` | the `next` value of the previous page, unchanged. Opaque to the application (at most 512 characters). |
+| `since` | optional ISO-8601 time: return only records with `updatedAt >= since` (inclusive). |
+
+* `200` → the envelope with up to `limit` records and `next` (a cursor, or `null` on the last page). An empty result
+  is `200` with `"profiles": []`, `"next": null`.
+* Order must be stable across pages: by `updatedAt`, then `twitchUserId`. A record that changes while the
+  application is paging may show up twice; that is fine (the higher revision wins).
+* `exportedAt` of the **first** page is what the application sends as `since` next time, so it must be your server
+  clock at the time the page was produced, and `updatedAt` must come from the same clock.
+* `Cache-Control: private, no-store`.
+* Only **published** profiles of that show are returned; drafts never are.
+
+### 5.4 Errors
+
+Body for every error: `{ "error": { "code": "<machine_code>", "message": "<for humans>" } }` (`Content-Type: application/json`).
+
+| Status | When | The application |
+|---|---|---|
+| `400` | bad `limit` / `cursor` / `since` | reports it, does not retry |
+| `401` / `403` | token missing, wrong or not allowed | stops at once, asks the operator for a token |
+| `404` | no such profile / show | single profile: "no published profile" (not an error); batch: reported |
+| `429` | rate limit — send `Retry-After` (seconds) | waits (at most 8 s) and retries |
+| `5xx` | your side is in trouble | retries with back-off, then gives up |
+
+A response that is not valid JSON, not this envelope, larger than 4 MB, or for another show counts as a failure.
+**No failure ever removes a profile the application already has.**
+
+### 5.5 What load to expect
+
+* **Before doors (pre-sync):** one pass over the batch endpoint, pages requested one after another (`limit=100`),
+  normally with no `since` (everything). During the show it may run again with `since`.
+* **During the show:** when a viewer joins, at most one single-profile request for that viewer per minute, with at
+  most 4 requests in flight. The hall has 150 seats; expect bursts of a few requests per second, not more.
+* Timeouts and retries on the application side: 8 s per request; up to 3 retries with exponential back-off
+  (0.5 s … 8 s) for network errors, timeouts, `429` and `5xx`.
+* A typical answer in well under a second is what makes the viewer's own character appear on their first shot. If
+  the service is slow or down the viewer is seated anyway, with the last cached look or a house character.
+
+## 6. Revisions
+
+* `revision` starts at 1 and **increases every time the published appearance changes** (by any amount). Publishing
+  the same appearance again may keep the revision.
+* The application keeps, per viewer, the highest valid revision it has seen:
+
+| Incoming vs. cached | Result |
+|---|---|
+| no cached profile | stored |
+| higher revision | replaces the cached one |
+| same revision, same appearance | nothing happens |
+| same revision, **different** appearance | **ignored** and reported — this is a publisher bug |
+| lower revision | ignored |
+| does not validate | rejected and reported; the cached profile stays |
+
+* Never re-use or lower a revision for a viewer, also not after "reset to default".
+* To take a look back, publish a new revision (for example the default appearance). If a profile disappears from the
+  API the application keeps the last valid one until the operator removes it by hand.
+* A change that arrives while the viewer is on air is applied at the next safe cut, never in the middle of a shot.
+
+## 7. What the application does with a record
+
+1. **Reads** it from the API or from a file — same code path.
+2. **Validates** it against its own catalog (the one in Appendix A), whatever `catalogVersion` the record names. If
+   the versions differ the record is still accepted when everything in it exists in the application's catalog; the
+   operator sees a note. So: add to the catalog on both sides before you let users pick something new.
+3. **Normalises** it: fills every face morph and colour slot with defaults, lower-cases colours, clamps numbers,
+   drops unknown fields. `fixtures/index.json` → `storedAs` shows the result for the repaired examples.
+4. **Stores** the last valid revision per (`showId`, `twitchUserId`) on the show PC.
+5. **Uses** it when that Twitch user joins. No profile, or an invalid one → a house character. Never an error on screen.
+
+What is *repaired with a note* instead of rejected: a number outside its range (clamped), an unknown field or morph
+name (dropped), a colour outside a palette-only slot (nearest palette colour), headwear the outfit does not allow
+(left out), a duplicate accessory (dropped), a missing or malformed `twitchLogin` / `updatedAt` (left empty).
+
+What **rejects the record**: a wrong or missing `twitchUserId` (including a JSON number), `showId`, `revision`,
+`schemaVersion` or `catalogVersion`; an id that is not in the catalog or looks like a path / URL; an item that is
+not available for the body; a colour that is not `#rrggbb`; a morph value that is not a number; a missing required
+part; too many accessories or two in the same place; a record over 16 KB.
+
+A batch is judged record by record. Only a broken envelope (`format`, `schemaVersion`, `profiles` not a list, more
+than 5000 records, not JSON, over 16 MB) refuses the whole file.
+
+## 8. Checklist for the website
+
+- [ ] `twitchUserId` comes from Twitch sign-in and is serialised as a string.
+- [ ] Every id the editor can produce exists in `catalog/` for the `catalogVersion` you write.
+- [ ] The editor only offers items available for the chosen body, headwear the outfit allows, and palette colours for palette-only slots.
+- [ ] `revision` goes up on every published change; `updatedAt` is server time.
+- [ ] Both endpoints answer with the envelope, require the bearer token, and never redirect.
+- [ ] `GET …/avatars` pages are stable and end with `"next": null`; `since` is inclusive.
+- [ ] "Export" in your admin produces the same envelope with all published records.
+- [ ] Every file in `fixtures/` that is marked *accepted* matches what your serialiser would produce for the same
+      choices, and your own validation refuses the ones marked *rejected*.
+- [ ] The renders of the `parity/` records look like the reference pictures.
+
+A reference stand-in for this API (Node, no dependencies; both endpoints, bearer auth, pagination, `since`, `ETag`)
+exists in the application's repository as `tools/v41/mock_avatar_service.mjs` — ask for it if you want to compare
+behaviour.
+
+---
+
+## Appendix A — catalog reference (generated)
+
+<!-- BEGIN GENERATED (tools/v41/build_contract.mjs) — do not edit by hand -->
+Generated from the avatar catalog **2026.12.0** (catalog schemaVersion 1). Put this value in `catalogVersion` of every record and envelope made with these ids.
+
+### A.1 Rig axes and defaults
+
+| Property | Value |
+|---|---|
+| up | `+Y` |
+| forward | `+Z` |
+| units | `m` |
+| skeleton | `mixamo` |
+| defaults.height | `1.75` |
+| defaults.restPose | `T` |
+| defaults.headBone | `Head` |
+| defaults.eyeBones | `["LeftEye","RightEye"]` |
+| defaults.expressionKeys | `["blink","eyesWide","browUp","browFurrow","smile","jawOpen","mouthO","mouthE"]` |
+| defaults.scale | `character height = uniform scale of the Rig node by height / 1.75` |
+
+Limits: at most **1** accessory per profile; one record ≤ 16 KB of JSON; one envelope ≤ 5000 profiles.
+
+### A.2 Bodies (`appearance.body`)
+
+| id | base | English | Arabic | height (m) | build | shoulders |
+|---|---|---|---|---|---|---|
+| `m_average` | M | Man · average | رجل · متوسط | 1.76 | 0 | 0 |
+| `m_slim` | M | Man · slim | رجل · نحيف | 1.77 | -0.7 | -0.4 |
+| `m_athletic` | M | Man · athletic | رجل · رياضي | 1.8 | 0.15 | 0.8 |
+| `m_broad` | M | Man · broad | رجل · عريض | 1.78 | 0.9 | 0.5 |
+| `m_tall` | M | Man · tall | رجل · طويل | 1.86 | -0.1 | 0.2 |
+| `m_compact` | M | Man · compact | رجل · قصير | 1.68 | 0.3 | 0 |
+| `f_average` | F | Woman · average | امرأة · متوسطة | 1.64 | 0 | 0 |
+| `f_slim` | F | Woman · slim | امرأة · نحيفة | 1.66 | -0.7 | -0.3 |
+| `f_petite` | F | Woman · petite | امرأة · قصيرة | 1.57 | -0.3 | -0.2 |
+| `f_curvy` | F | Woman · full | امرأة · ممتلئة | 1.63 | 0.9 | 0.2 |
+| `f_tall` | F | Woman · tall | امرأة · طويلة | 1.73 | -0.2 | 0.1 |
+
+### A.3 Body shape, optional (`appearance.bodyMorphs`)
+
+Absent = the values of the body preset. Only send what the user changed.
+
+| id | English | Arabic | min | max | unit |
+|---|---|---|---|---|---|
+| `height` | Height | الطول | 1.5 | 1.95 | m |
+| `build` | Build | البنية | -1 | 1 |  |
+| `shoulders` | Shoulders | الكتفان | -1 | 1 |  |
+
+### A.4 Face morphs (`appearance.face`)
+
+45 bounded numbers. A missing morph takes its default; a value outside the range is clamped.
+
+| id | group | English | Arabic | min | max | default |
+|---|---|---|---|---|---|---|
+| `head_width` | shape | Head width | عرض الرأس | -1 | 1 | 0 |
+| `face_length` | shape | Face length | طول الوجه | -1 | 1 | 0 |
+| `head_depth` | shape | Head depth | عمق الرأس | -1 | 1 | 0 |
+| `face_oval` | shape | Oval face | وجه بيضاوي | 0 | 1 | 0 |
+| `face_round` | shape | Round face | وجه دائري | 0 | 1 | 0 |
+| `face_square` | shape | Square face | وجه مربع | 0 | 1 | 0 |
+| `face_rectangular` | shape | Long rectangular face | وجه مستطيل | 0 | 1 | 0 |
+| `face_heart` | shape | Heart-shaped face | وجه قلبي | 0 | 1 | 0 |
+| `face_diamond` | shape | Diamond face | وجه ماسي | 0 | 1 | 0 |
+| `face_fullness` | shape | Face fullness | امتلاء الوجه | -1 | 1 | 0 |
+| `face_age` | shape | Maturity | ملامح العمر | -1 | 1 | 0 |
+| `forehead_height` | shape | Forehead height | ارتفاع الجبهة | -1 | 1 | 0 |
+| `jaw_width` | jaw | Jaw width | عرض الفك | -1 | 1 | 0 |
+| `jaw_angle` | jaw | Jaw angle | زاوية الفك | -1 | 1 | 0 |
+| `chin_length` | jaw | Chin length | طول الذقن | -1 | 1 | 0 |
+| `chin_forward` | jaw | Chin projection | بروز الذقن | -1 | 1 | 0 |
+| `chin_pointed` | jaw | Pointed chin | ذقن مدبب | 0 | 1 | 0 |
+| `cheek_fullness` | cheeks | Cheek fullness | امتلاء الخدين | -1 | 1 | 0 |
+| `cheekbones` | cheeks | Cheekbones | عظام الخد | -1 | 1 | 0 |
+| `brow_height` | brows | Brow height | ارتفاع الحاجبين | -1 | 1 | 0 |
+| `brow_tilt` | brows | Brow tilt | ميل الحاجبين | -1 | 1 | 0 |
+| `brow_depth` | brows | Brow ridge | بروز الحاجبين | -1 | 1 | 0 |
+| `eye_size` | eyes | Eye size | حجم العينين | -1 | 1 | 0 |
+| `eye_spacing` | eyes | Eye spacing | تباعد العينين | -1 | 1 | 0 |
+| `eye_height` | eyes | Eye height | ارتفاع العينين | -1 | 1 | 0 |
+| `eye_tilt` | eyes | Eye tilt | ميل العينين | -1 | 1 | 0 |
+| `eye_openness` | eyes | Eye openness | اتساع العينين | -1 | 1 | 0 |
+| `eye_inner_corner` | eyes | Inner eye corner | زاوية العين الداخلية | -1 | 1 | 0 |
+| `eye_depth` | eyes | Eye depth | عمق العينين | -1 | 1 | 0 |
+| `eye_bags` | eyes | Under-eye | أسفل العين | -1 | 1 | 0 |
+| `nose_width` | nose | Nose width | عرض الأنف | -1 | 1 | 0 |
+| `nose_length` | nose | Nose length | طول الأنف | -1 | 1 | 0 |
+| `nose_projection` | nose | Nose projection | بروز الأنف | -1 | 1 | 0 |
+| `nose_bridge` | nose | Nose bridge | قصبة الأنف | -1 | 1 | 0 |
+| `nose_tip` | nose | Nose tip | طرف الأنف | -1 | 1 | 0 |
+| `nostril_width` | nose | Nostril width | عرض فتحتي الأنف | -1 | 1 | 0 |
+| `mouth_width` | mouth | Mouth width | عرض الفم | -1 | 1 | 0 |
+| `mouth_height` | mouth | Mouth position | موضع الفم | -1 | 1 | 0 |
+| `lip_upper` | mouth | Upper lip fullness | امتلاء الشفة العليا | -1 | 1 | 0 |
+| `lip_lower` | mouth | Lower lip fullness | امتلاء الشفة السفلى | -1 | 1 | 0 |
+| `lip_height` | mouth | Lip height | سماكة الشفتين | -1 | 1 | 0 |
+| `mouth_corners` | mouth | Mouth corners | زوايا الفم | -1 | 1 | 0 |
+| `cupids_bow` | mouth | Cupid's bow | قوس الشفة | -1 | 1 | 0 |
+| `ear_size` | ears | Ear size | حجم الأذنين | -1 | 1 | 0 |
+| `ear_angle` | ears | Ear angle | بروز الأذنين | -1 | 1 | 0 |
+
+### A.5 Skin tones (`appearance.skin`)
+
+| id | colour | English | Arabic |
+|---|---|---|---|
+| `skin_01` | `#d6b092` | Fair | فاتح |
+| `skin_02` | `#d9a87e` | Light | فاتح دافئ |
+| `skin_03` | `#cf9d74` | Light olive | حنطي فاتح |
+| `skin_04` | `#c68d63` | Olive | حنطي |
+| `skin_05` | `#b57e56` | Tan | أسمر فاتح |
+| `skin_06` | `#a8714c` | Bronze | برونزي |
+| `skin_07` | `#8a5a3c` | Brown | أسمر |
+| `skin_08` | `#6b4430` | Deep brown | أسمر غامق |
+| `skin_09` | `#5c3a29` | Deep | داكن |
+
+### A.6 Eye colours (`appearance.eyes.color`)
+
+| id | colour | English | Arabic |
+|---|---|---|---|
+| `eye_dark_brown` | `#2b1a10` | Dark brown | بني غامق |
+| `eye_brown` | `#3a2614` | Brown | بني |
+| `eye_black` | `#1d1a17` | Near black | أسود |
+| `eye_hazel` | `#4a3a22` | Hazel | عسلي |
+| `eye_amber` | `#7a5a2c` | Amber | عنبري |
+| `eye_green` | `#4c6b48` | Green | أخضر |
+| `eye_blue` | `#4f6f8c` | Blue | أزرق |
+| `eye_grey` | `#6a737a` | Grey | رمادي |
+
+### A.7 Hair colours (`appearance.hair.color`, `appearance.brows.color`, `appearance.facialHair.color`)
+
+| id | colour | English | Arabic |
+|---|---|---|---|
+| `hc_black` | `#141414` | Black | أسود |
+| `hc_soft_black` | `#1b1512` | Soft black | أسود بني |
+| `hc_dark_brown` | `#2a1d16` | Dark brown | بني غامق |
+| `hc_brown` | `#3b2a1f` | Brown | بني |
+| `hc_chestnut` | `#5a3b26` | Chestnut | كستنائي |
+| `hc_light_brown` | `#7a5534` | Light brown | بني فاتح |
+| `hc_dark_blond` | `#8c6a4a` | Dark blond | أشقر غامق |
+| `hc_auburn` | `#6a2e1c` | Auburn | أحمر بني |
+| `hc_charcoal` | `#3a3a3a` | Charcoal | رمادي غامق |
+| `hc_grey` | `#8b8b8b` | Grey | رمادي |
+| `hc_silver` | `#cfcbc4` | Silver | فضي |
+
+### A.8 Eyebrows (`appearance.brows.style`)
+
+| id | bodies | English | Arabic |
+|---|---|---|---|
+| `brow_natural` | M, F | Natural | طبيعي |
+| `brow_soft` | M, F | Soft arch | قوس ناعم |
+| `brow_arched` | M, F | Arched | مقوّس |
+| `brow_high` | M, F | High arch | قوس عالٍ |
+| `brow_straight` | M, F | Straight | مستقيم |
+| `brow_thick` | M, F | Thick | كثيف |
+| `brow_thin` | M, F | Thin | رفيع |
+| `brow_angled` | M, F | Angled | حادّ |
+| `brow_low` | M, F | Low and heavy | منخفض وكثيف |
+
+### A.9 Hair (`appearance.hair.style`)
+
+| id | bodies | English | Arabic |
+|---|---|---|---|
+| `m_short` | M | Short | قصير |
+| `m_side` | M | Side part | فرق جانبي |
+| `m_curly` | M | Curly | مجعّد |
+| `m_wavy` | M | Wavy | متموّج |
+| `m_buzz` | M | Buzz cut | حلاقة قصيرة جدًا |
+| `m_bald` | M | Bald | أصلع |
+| `f_long` | F | Long | طويل |
+| `f_wavy` | F | Wavy | متموّج |
+| `f_bob` | F | Bob | قصّة بوب |
+| `f_bun` | F | Bun | كعكة |
+| `f_pony` | F | Ponytail | ذيل حصان |
+
+### A.10 Facial hair, optional (`appearance.facialHair.style`)
+
+| id | bodies | English | Arabic |
+|---|---|---|---|
+| `beard_full` | M | Full beard | لحية كاملة |
+| `beard_short` | M | Short beard | لحية قصيرة |
+| `beard_goatee` | M | Goatee | سكسوكة |
+| `beard_mustache` | M | Moustache | شارب |
+| `beard_stubble` | M | Stubble | لحية خفيفة |
+
+### A.11 Outfits (`appearance.clothing.outfit.id`)
+
+| id | bodies | English | Arabic | colour slots | headwear allowed |
+|---|---|---|---|---|---|
+| `thobe` | M | Thobe | ثوب | `main` default `#f1eee6`, any colour (suggested: #f1eee6 #f4f2ec #e9e2d0 #d5d0c4 #bfc3c7 #8f8a80 #3d3f46 #2f3a4a #4a3b2e) | `ghutra`, `shemagh` |
+| `thobe_bisht` | M | Thobe and bisht | ثوب وبشت | `main` default `#f1eee6`, any colour (suggested: #f1eee6 #f4f2ec #e9e2d0 #d5d0c4 #bfc3c7 #8f8a80 #3d3f46 #2f3a4a #4a3b2e)<br>`bisht` default `#17161a`, any colour (suggested: #17161a #3b2a1e #6b5236 #4a4a50 #e9e2d0)<br>`trim` default `#dcbb78`, palette only (#c7a56a #dcbb78 #c9ccd2 #c9977a) | `ghutra`, `shemagh` |
+| `suit_notch` | M | Suit · notch lapel | بدلة · ياقة عادية | `main` default `#1c1c20`, any colour (suggested: #131315 #1c1c20 #25252b #2b2420 #1a2230 #262626 #30282a #22304a #2f4a3a #4a2f4a #5a2230)<br>`shirt` default `#f2f0ea`, any colour (suggested: #f2f0ea #f7f5f0 #dfe6ee #e9dfd6 #17171b)<br>`tie` default `#8c2a2a`, any colour (suggested: #c7a56a #8c2a2a #22304a #2f4a3a #4a2f4a #6a4a2a #1d1d22 #5a2230 #2a4a55 #3c3c44) | none |
+| `suit_peak` | M | Suit · peak lapel | بدلة · ياقة مدببة | `main` default `#1a2230`, any colour (suggested: #131315 #1c1c20 #25252b #2b2420 #1a2230 #262626 #30282a #22304a #2f4a3a #4a2f4a #5a2230)<br>`shirt` default `#f2f0ea`, any colour (suggested: #f2f0ea #f7f5f0 #dfe6ee #e9dfd6 #17171b)<br>`tie` default `#c7a56a`, any colour (suggested: #c7a56a #8c2a2a #22304a #2f4a3a #4a2f4a #6a4a2a #1d1d22 #5a2230 #2a4a55 #3c3c44) | none |
+| `tux_peak` | M | Tuxedo | بدلة سهرة | `main` default `#141417`, any colour (suggested: #131315 #1c1c20 #25252b #2b2420 #1a2230 #262626 #30282a #22304a #2f4a3a #4a2f4a #5a2230 #f1eee6)<br>`shirt` default `#f7f5f0`, any colour (suggested: #f2f0ea #f7f5f0 #dfe6ee #e9dfd6 #17171b) | none |
+| `blazer` | M | Blazer, open collar | بليزر بياقة مفتوحة | `main` default `#25252b`, any colour (suggested: #131315 #1c1c20 #25252b #2b2420 #1a2230 #262626 #30282a #22304a #2f4a3a #4a2f4a #5a2230 #6a4a2a #8f8a80)<br>`trousers` default `#17171b`, any colour (suggested: #131315 #1c1c20 #25252b #2b2420 #1a2230 #262626 #30282a #22304a #2f4a3a #4a2f4a #5a2230)<br>`shirt` default `#f2f0ea`, any colour (suggested: #f2f0ea #f7f5f0 #dfe6ee #e9dfd6 #17171b) | none |
+| `gown` | F | Evening gown | فستان سهرة | `main` default `#18233a`, any colour (suggested: #18233a #5a2230 #243a2e #131315 #4a2f4a #f1eee6 #7a262c #2a4a55 #6a4a2a)<br>`sash` default `#c7a56a`, any colour (suggested: #c7a56a #8c2a2a #22304a #2f4a3a #4a2f4a #6a4a2a #1d1d22 #5a2230 #2a4a55 #3c3c44) | `hijab`, `shayla` |
+| `abaya` | F | Abaya | عباءة | `main` default `#131315`, any colour (suggested: #131315 #1c1c20 #25252b #2b2420 #1a2230 #262626 #30282a #22304a #2f4a3a #4a2f4a #5a2230)<br>`trim` default `#c7a56a`, palette only (#c7a56a #dcbb78 #c9ccd2 #c9977a #7b5a80 #3f7a88) | `hijab`, `shayla` |
+| `blazer_f_shawl` | F | Pantsuit · shawl lapel | بدلة نسائية | `main` default `#1c1c20`, any colour (suggested: #131315 #1c1c20 #25252b #2b2420 #1a2230 #262626 #30282a #22304a #2f4a3a #4a2f4a #5a2230 #f1eee6 #ece8df #e9e2d0 #d5d0c4 #bfc3c7 #2a4a55)<br>`top` default `#ece8df`, any colour (suggested: #f2f0ea #f7f5f0 #dfe6ee #e9dfd6 #17171b #7a262c #d9bfb4)<br>`lapel` default `#131315`, any colour (suggested: #131315 #1c1c20 #25252b #2b2420 #1a2230 #262626 #30282a #22304a #2f4a3a #4a2f4a #5a2230 #d8d2c6) | `hijab`, `shayla` |
+
+### A.12 Headwear, optional (`appearance.clothing.headwear.id`)
+
+| id | bodies | English | Arabic | colour slots |
+|---|---|---|---|---|
+| `ghutra` | M | Ghutra | غترة | `main` default `#f4f2ec`, palette only (#f4f2ec #f1eee6 #e9e2d0) |
+| `shemagh` | M | Shemagh | شماغ | `main` default `#b3262e`, palette only (#b3262e #1b1b1d #6a2434) |
+| `hijab` | F | Hijab | حجاب | `main` default `#d9bfb4`, any colour (suggested: #d9bfb4 #cdb894 #7a262c #131315 #2b2420 #e9e2d0 #4a2f4a #2a4a55 #8f8a80 #f1eee6) |
+| `shayla` | F | Shayla | شيلة | `main` default `#131315`, any colour (suggested: #d9bfb4 #cdb894 #7a262c #131315 #2b2420 #e9e2d0 #4a2f4a #2a4a55 #8f8a80 #f1eee6) |
+
+### A.13 Accessories, optional (`appearance.accessories[].id`)
+
+| id | place | bodies | English | Arabic | colour slots |
+|---|---|---|---|---|---|
+| `glasses_rect` | eyes | M, F | Glasses · rectangular | نظارة مستطيلة | `frame` default `#18181b`, palette only (#18181b #c7a56a #b9bcc2 #4a3020) |
+| `glasses_round` | eyes | M, F | Glasses · round | نظارة دائرية | `frame` default `#18181b`, palette only (#18181b #c7a56a #b9bcc2 #4a3020) |
+| `glasses_aviator` | eyes | M, F | Glasses · aviator | نظارة أفياتور | `frame` default `#18181b`, palette only (#18181b #c7a56a #b9bcc2 #4a3020) |
+
+Two accessories with the same "place" cannot be worn together.
+
+### A.14 Default appearances
+
+What the catalog uses for a new character (`defaults.M`, `defaults.F`), in the canonical form the app stores:
+
+`defaults.M`
+
+```json
+{"body":"m_average","face":{"head_width":0,"face_length":0,"head_depth":0,"face_oval":0,"face_round":0,"face_square":0,"face_rectangular":0,"face_heart":0,"face_diamond":0,"face_fullness":0,"face_age":0,"forehead_height":0,"jaw_width":0,"jaw_angle":0,"chin_length":0,"chin_forward":0,"chin_pointed":0,"cheek_fullness":0,"cheekbones":0,"brow_height":0,"brow_tilt":0,"brow_depth":0,"eye_size":0,"eye_spacing":0,"eye_height":0,"eye_tilt":0,"eye_openness":0,"eye_inner_corner":0,"eye_depth":0,"eye_bags":0,"nose_width":0,"nose_length":0,"nose_projection":0,"nose_bridge":0,"nose_tip":0,"nostril_width":0,"mouth_width":0,"mouth_height":0,"lip_upper":0,"lip_lower":0,"lip_height":0,"mouth_corners":0,"cupids_bow":0,"ear_size":0,"ear_angle":0},"skin":"skin_04","eyes":{"color":"eye_brown"},"brows":{"style":"brow_natural","color":"hc_soft_black"},"hair":{"style":"m_short","color":"hc_soft_black"},"clothing":{"outfit":{"id":"suit_notch","colors":{"main":"#1c1c20","shirt":"#f2f0ea","tie":"#8c2a2a"}}},"accessories":[]}
+```
+
+`defaults.F`
+
+```json
+{"body":"f_average","face":{"head_width":0,"face_length":0,"head_depth":0,"face_oval":0,"face_round":0,"face_square":0,"face_rectangular":0,"face_heart":0,"face_diamond":0,"face_fullness":0,"face_age":0,"forehead_height":0,"jaw_width":0,"jaw_angle":0,"chin_length":0,"chin_forward":0,"chin_pointed":0,"cheek_fullness":0,"cheekbones":0,"brow_height":0,"brow_tilt":0,"brow_depth":0,"eye_size":0,"eye_spacing":0,"eye_height":0,"eye_tilt":0,"eye_openness":0,"eye_inner_corner":0,"eye_depth":0,"eye_bags":0,"nose_width":0,"nose_length":0,"nose_projection":0,"nose_bridge":0,"nose_tip":0,"nostril_width":0,"mouth_width":0,"mouth_height":0,"lip_upper":0,"lip_lower":0,"lip_height":0,"mouth_corners":0,"cupids_bow":0,"ear_size":0,"ear_angle":0},"skin":"skin_04","eyes":{"color":"eye_brown"},"brows":{"style":"brow_soft","color":"hc_dark_brown"},"hair":{"style":"f_long","color":"hc_dark_brown"},"clothing":{"outfit":{"id":"abaya","colors":{"main":"#131315","trim":"#c7a56a"}},"headwear":{"id":"hijab","colors":{"main":"#d9bfb4"}}},"accessories":[]}
+```
+
+### A.15 Fixture records (`fixtures/`)
+
+Every file was run through the app's validator when this section was generated; `fixtures/index.json` has the same list with the exact messages (English and Arabic) and, for the repaired cases, the record as the app stores it. All identities are fictional and every fixture envelope carries `"fixture": true`.
+
+| file | the app | codes | what it shows |
+|---|---|---|---|
+| [`valid_single.json`](fixtures/valid_single.json) | accepted |  | One profile in the envelope: what GET …/avatars/{twitchUserId} returns. |
+| [`valid_single_bare.json`](fixtures/valid_single_bare.json) | accepted |  | A bare record (no envelope). The app reads it; the service always uses the envelope. |
+| [`valid_batch.json`](fixtures/valid_batch.json) | accepted |  | A batch: what one page of GET …/avatars returns (with "next": null on the last page) and what a portable export file is. |
+| [`valid_minimal.json`](fixtures/valid_minimal.json) | accepted |  | Optional parts left out: defaults fill the face morphs and colours. The app stores the full, canonical record. |
+| [`warn_clamped_morph.json`](fixtures/warn_clamped_morph.json) | accepted with warnings | `clamped` | A face morph outside its range is clamped (head_width: 5 → 1). |
+| [`warn_unknown_fields.json`](fixtures/warn_unknown_fields.json) | accepted with warnings | `unknown-field` | Fields outside the contract are dropped, never stored. |
+| [`warn_unknown_morph.json`](fixtures/warn_unknown_morph.json) | accepted with warnings | `unknown-morph` | A morph name the catalog does not have is dropped. |
+| [`warn_palette_only_colour.json`](fixtures/warn_palette_only_colour.json) | accepted with warnings | `color-snapped` | A colour outside a palette-only slot (thobe_bisht.trim) is replaced by the nearest palette colour. |
+| [`warn_headwear_not_allowed.json`](fixtures/warn_headwear_not_allowed.json) | accepted with warnings | `headwear-not-allowed` | Headwear the outfit does not allow (ghutra with suit_notch) is left out, as the Program would. |
+| [`invalid_user_id_number.json`](fixtures/invalid_user_id_number.json) | rejected | `user-id-type` | twitchUserId must be a JSON string. |
+| [`invalid_user_id_login.json`](fixtures/invalid_user_id_login.json) | rejected | `user-id` | A login is not an identity: twitchUserId must be the numeric Twitch user id. |
+| [`invalid_unknown_outfit.json`](fixtures/invalid_unknown_outfit.json) | rejected | `unknown-id` | An id that is not in the catalog. |
+| [`invalid_asset_path.json`](fixtures/invalid_asset_path.json) | rejected | `unsafe-id` | Paths, URLs and free text are never accepted where a catalog id is expected. |
+| [`invalid_asset_url.json`](fixtures/invalid_asset_url.json) | rejected | `unsafe-id` | A URL is not a catalog id. |
+| [`invalid_incompatible_hair.json`](fixtures/invalid_incompatible_hair.json) | rejected | `incompatible` | A catalog id that is not available for the chosen body (f_long on m_average). |
+| [`invalid_colour.json`](fixtures/invalid_colour.json) | rejected | `color` | A colour must be "#rrggbb". |
+| [`invalid_revision.json`](fixtures/invalid_revision.json) | rejected | `revision` | revision is a whole number from 1 upward. |
+| [`invalid_schema_version.json`](fixtures/invalid_schema_version.json) | rejected | `schema-version` | Only schemaVersion 1 is read. |
+| [`invalid_wrong_show.json`](fixtures/invalid_wrong_show.json) | rejected | `show-mismatch` | A record of another show inside this show's envelope. |
+| [`invalid_missing_hair.json`](fixtures/invalid_missing_hair.json) | rejected | `missing` | A required part is missing. |
+| [`invalid_morph_type.json`](fixtures/invalid_morph_type.json) | rejected | `number` | A morph value must be a JSON number. |
+| [`invalid_too_many_accessories.json`](fixtures/invalid_too_many_accessories.json) | rejected | `accessory-conflict` | More accessories than the catalog allows (maximum 1), or two in the same place. |
+| [`invalid_mixed_batch.json`](fixtures/invalid_mixed_batch.json) | 2 accepted, 1 rejected | `unknown-id` | A batch is judged profile by profile: the valid ones are stored, the invalid one is reported. |
+| [`invalid_envelope_format.json`](fixtures/invalid_envelope_format.json) | file refused | `format` | The whole file is refused when "format" is not "awards-avatars". |
+| [`invalid_envelope_schema_version.json`](fixtures/invalid_envelope_schema_version.json) | file refused | `schema-version` | The whole file is refused for an envelope schemaVersion the app does not read. |
+
+<!-- END GENERATED -->

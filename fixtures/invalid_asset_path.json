@@ -1,0 +1,93 @@
+{
+  "format": "awards-avatars",
+  "schemaVersion": 1,
+  "catalogVersion": "2026.12.0",
+  "showId": "awards2",
+  "exportedAt": "2026-12-06T00:00:00Z",
+  "profiles": [
+    {
+      "schemaVersion": 1,
+      "catalogVersion": "2026.12.0",
+      "showId": "awards2",
+      "twitchUserId": "900000023",
+      "twitchLogin": "fixture_viewer_23",
+      "revision": 1,
+      "updatedAt": "2026-12-04T13:00:00Z",
+      "appearance": {
+        "body": "m_average",
+        "face": {
+          "head_width": 0,
+          "face_length": 0,
+          "head_depth": 0,
+          "face_oval": 0,
+          "face_round": 0,
+          "face_square": 0,
+          "face_rectangular": 0,
+          "face_heart": 0,
+          "face_diamond": 0,
+          "face_fullness": 0,
+          "face_age": 0,
+          "forehead_height": 0,
+          "jaw_width": 0,
+          "jaw_angle": 0,
+          "chin_length": 0,
+          "chin_forward": 0,
+          "chin_pointed": 0,
+          "cheek_fullness": 0,
+          "cheekbones": 0,
+          "brow_height": 0,
+          "brow_tilt": 0,
+          "brow_depth": 0,
+          "eye_size": 0,
+          "eye_spacing": 0,
+          "eye_height": 0,
+          "eye_tilt": 0,
+          "eye_openness": 0,
+          "eye_inner_corner": 0,
+          "eye_depth": 0,
+          "eye_bags": 0,
+          "nose_width": 0,
+          "nose_length": 0,
+          "nose_projection": 0,
+          "nose_bridge": 0,
+          "nose_tip": 0,
+          "nostril_width": 0,
+          "mouth_width": 0,
+          "mouth_height": 0,
+          "lip_upper": 0,
+          "lip_lower": 0,
+          "lip_height": 0,
+          "mouth_corners": 0,
+          "cupids_bow": 0,
+          "ear_size": 0,
+          "ear_angle": 0
+        },
+        "skin": "skin_04",
+        "eyes": {
+          "color": "eye_brown"
+        },
+        "brows": {
+          "style": "brow_natural",
+          "color": "hc_soft_black"
+        },
+        "hair": {
+          "style": "../../models/custom_hair.glb",
+          "color": "hc_soft_black"
+        },
+        "clothing": {
+          "outfit": {
+            "id": "suit_notch",
+            "colors": {
+              "main": "#1c1c20",
+              "shirt": "#f2f0ea",
+              "tie": "#8c2a2a"
+            }
+          }
+        },
+        "accessories": []
+      }
+    }
+  ],
+  "next": null,
+  "fixture": true
+}

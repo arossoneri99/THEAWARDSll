@@ -1,0 +1,721 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "awards-avatars/avatar.schema.json",
+  "title": "The Awards II — published avatar record and envelope",
+  "description": "Generated from the avatar catalog 2026.12.0. A document is one record or one envelope. The app is stricter than a JSON Schema can say in two places: an item must be available for the chosen body, and headwear must be allowed by the outfit (see AVATAR_CONTRACT.md). Numbers outside a range are clamped by the app, but a service must publish them inside the range.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/record"
+    },
+    {
+      "$ref": "#/$defs/envelope"
+    }
+  ],
+  "$defs": {
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "time": {
+      "type": "string",
+      "description": "ISO-8601 with a time zone, e.g. 2026-12-06T10:00:00Z",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "showId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,39}$"
+    },
+    "catalogVersion": {
+      "type": "string",
+      "pattern": "^[0-9A-Za-z][0-9A-Za-z._+-]{0,31}$"
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "catalogVersion",
+        "showId",
+        "twitchUserId",
+        "twitchLogin",
+        "revision",
+        "updatedAt",
+        "appearance"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "catalogVersion": {
+          "$ref": "#/$defs/catalogVersion"
+        },
+        "showId": {
+          "$ref": "#/$defs/showId"
+        },
+        "twitchUserId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "description": "Twitch user id as a STRING. The only identity."
+        },
+        "twitchLogin": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,25}$",
+          "description": "Lower-case Twitch login at publish time. Display and lookup only, never an identity."
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Increases by at least 1 every time the published appearance changes."
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/time"
+        },
+        "appearance": {
+          "$ref": "#/$defs/appearance"
+        }
+      }
+    },
+    "appearance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "body",
+        "skin",
+        "eyes",
+        "brows",
+        "hair",
+        "clothing"
+      ],
+      "properties": {
+        "body": {
+          "enum": [
+            "m_average",
+            "m_slim",
+            "m_athletic",
+            "m_broad",
+            "m_tall",
+            "m_compact",
+            "f_average",
+            "f_slim",
+            "f_petite",
+            "f_curvy",
+            "f_tall"
+          ]
+        },
+        "bodyMorphs": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Optional. Only the values that differ from the body preset.",
+          "properties": {
+            "height": {
+              "type": "number",
+              "minimum": 1.5,
+              "maximum": 1.95
+            },
+            "build": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1
+            },
+            "shoulders": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1
+            }
+          }
+        },
+        "face": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Bounded face morphs. A missing morph takes its default.",
+          "properties": {
+            "head_width": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "face_length": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "head_depth": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "face_oval": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0
+            },
+            "face_round": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0
+            },
+            "face_square": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0
+            },
+            "face_rectangular": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0
+            },
+            "face_heart": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0
+            },
+            "face_diamond": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0
+            },
+            "face_fullness": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "face_age": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "forehead_height": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "jaw_width": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "jaw_angle": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "chin_length": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "chin_forward": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "chin_pointed": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0
+            },
+            "cheek_fullness": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "cheekbones": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "brow_height": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "brow_tilt": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "brow_depth": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "eye_size": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "eye_spacing": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "eye_height": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "eye_tilt": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "eye_openness": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "eye_inner_corner": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "eye_depth": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "eye_bags": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "nose_width": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "nose_length": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "nose_projection": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "nose_bridge": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "nose_tip": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "nostril_width": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "mouth_width": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "mouth_height": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "lip_upper": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "lip_lower": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "lip_height": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "mouth_corners": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "cupids_bow": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "ear_size": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "ear_angle": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            }
+          }
+        },
+        "skin": {
+          "enum": [
+            "skin_01",
+            "skin_02",
+            "skin_03",
+            "skin_04",
+            "skin_05",
+            "skin_06",
+            "skin_07",
+            "skin_08",
+            "skin_09"
+          ]
+        },
+        "eyes": {
+          "type": "object",
+          "required": [
+            "color"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "color": {
+              "enum": [
+                "eye_dark_brown",
+                "eye_brown",
+                "eye_black",
+                "eye_hazel",
+                "eye_amber",
+                "eye_green",
+                "eye_blue",
+                "eye_grey"
+              ]
+            }
+          }
+        },
+        "brows": {
+          "type": "object",
+          "required": [
+            "style",
+            "color"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "style": {
+              "enum": [
+                "brow_natural",
+                "brow_soft",
+                "brow_arched",
+                "brow_high",
+                "brow_straight",
+                "brow_thick",
+                "brow_thin",
+                "brow_angled",
+                "brow_low"
+              ],
+              "description": "Eyebrow id of the catalog; must be available for the chosen body."
+            },
+            "color": {
+              "enum": [
+                "hc_black",
+                "hc_soft_black",
+                "hc_dark_brown",
+                "hc_brown",
+                "hc_chestnut",
+                "hc_light_brown",
+                "hc_dark_blond",
+                "hc_auburn",
+                "hc_charcoal",
+                "hc_grey",
+                "hc_silver"
+              ]
+            }
+          }
+        },
+        "hair": {
+          "type": "object",
+          "required": [
+            "style",
+            "color"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "style": {
+              "enum": [
+                "m_short",
+                "m_side",
+                "m_curly",
+                "m_wavy",
+                "m_buzz",
+                "m_bald",
+                "f_long",
+                "f_wavy",
+                "f_bob",
+                "f_bun",
+                "f_pony"
+              ],
+              "description": "Hair id of the catalog; must be available for the chosen body."
+            },
+            "color": {
+              "enum": [
+                "hc_black",
+                "hc_soft_black",
+                "hc_dark_brown",
+                "hc_brown",
+                "hc_chestnut",
+                "hc_light_brown",
+                "hc_dark_blond",
+                "hc_auburn",
+                "hc_charcoal",
+                "hc_grey",
+                "hc_silver"
+              ]
+            }
+          }
+        },
+        "facialHair": {
+          "type": "object",
+          "required": [
+            "style",
+            "color"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "style": {
+              "enum": [
+                "beard_full",
+                "beard_short",
+                "beard_goatee",
+                "beard_mustache",
+                "beard_stubble"
+              ],
+              "description": "Facial hair id of the catalog; must be available for the chosen body."
+            },
+            "color": {
+              "enum": [
+                "hc_black",
+                "hc_soft_black",
+                "hc_dark_brown",
+                "hc_brown",
+                "hc_chestnut",
+                "hc_light_brown",
+                "hc_dark_blond",
+                "hc_auburn",
+                "hc_charcoal",
+                "hc_grey",
+                "hc_silver"
+              ]
+            }
+          }
+        },
+        "clothing": {
+          "type": "object",
+          "required": [
+            "outfit"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "outfit": {
+              "type": "object",
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "enum": [
+                    "thobe",
+                    "thobe_bisht",
+                    "suit_notch",
+                    "suit_peak",
+                    "tux_peak",
+                    "blazer",
+                    "gown",
+                    "abaya",
+                    "blazer_f_shawl"
+                  ],
+                  "description": "Outfit id of the catalog. Must be available for the chosen body (catalog \"bodies\" of the item lists body bases \"M\" / \"F\" or body ids)."
+                },
+                "colors": {
+                  "type": "object",
+                  "description": "Colour per slot of this item, \"#rrggbb\". Slots the item does not have are ignored; missing slots take the catalog default; a slot with \"free\": false takes its palette only.",
+                  "propertyNames": {
+                    "enum": [
+                      "main",
+                      "bisht",
+                      "trim",
+                      "shirt",
+                      "tie",
+                      "trousers",
+                      "sash",
+                      "top",
+                      "lapel"
+                    ]
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/color"
+                  }
+                }
+              }
+            },
+            "headwear": {
+              "type": "object",
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "enum": [
+                    "ghutra",
+                    "shemagh",
+                    "hijab",
+                    "shayla"
+                  ],
+                  "description": "Headwear id of the catalog. Must be available for the chosen body (catalog \"bodies\" of the item lists body bases \"M\" / \"F\" or body ids)."
+                },
+                "colors": {
+                  "type": "object",
+                  "description": "Colour per slot of this item, \"#rrggbb\". Slots the item does not have are ignored; missing slots take the catalog default; a slot with \"free\": false takes its palette only.",
+                  "propertyNames": {
+                    "enum": [
+                      "main"
+                    ]
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/color"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "accessories": {
+          "type": "array",
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "enum": [
+                  "glasses_rect",
+                  "glasses_round",
+                  "glasses_aviator"
+                ],
+                "description": "Accessory id of the catalog. Must be available for the chosen body (catalog \"bodies\" of the item lists body bases \"M\" / \"F\" or body ids)."
+              },
+              "colors": {
+                "type": "object",
+                "description": "Colour per slot of this item, \"#rrggbb\". Slots the item does not have are ignored; missing slots take the catalog default; a slot with \"free\": false takes its palette only.",
+                "propertyNames": {
+                  "enum": [
+                    "frame"
+                  ]
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/color"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "schemaVersion",
+        "catalogVersion",
+        "showId",
+        "exportedAt",
+        "profiles",
+        "next"
+      ],
+      "properties": {
+        "format": {
+          "const": "awards-avatars"
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "catalogVersion": {
+          "$ref": "#/$defs/catalogVersion"
+        },
+        "showId": {
+          "$ref": "#/$defs/showId"
+        },
+        "exportedAt": {
+          "$ref": "#/$defs/time"
+        },
+        "profiles": {
+          "type": "array",
+          "maxItems": 5000,
+          "items": {
+            "$ref": "#/$defs/record"
+          }
+        },
+        "next": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 512,
+          "description": "Cursor of the next page, or null. Always null in a file export."
+        },
+        "fixture": {
+          "type": "boolean",
+          "description": "Optional. true = test data: the app stores these profiles as fixtures (never as proof of Twitch ownership). A production service never sets it."
+        }
+      }
+    }
+  }
+}

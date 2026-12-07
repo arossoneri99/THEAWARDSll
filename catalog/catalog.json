@@ -1,0 +1,2020 @@
+{
+ "catalogVersion": "2026.12.0",
+ "schemaVersion": 1,
+ "note": "The Awards II avatar kit. Every id below is a real kit asset. Numbers outside [min, max] are clamped; ids outside this file are rejected. Colours are \"#rrggbb\"; a slot with \"free\": false accepts its palette only (nearest entry is used). facialHair, clothing.headwear and accessories are optional (absent = none). appearance.bodyMorphs is optional (absent = the body preset).",
+ "rig": {
+  "up": "+Y",
+  "forward": "+Z",
+  "units": "m",
+  "skeleton": "mixamo",
+  "defaults": {
+   "height": 1.75,
+   "restPose": "T",
+   "headBone": "Head",
+   "eyeBones": [
+    "LeftEye",
+    "RightEye"
+   ],
+   "expressionKeys": [
+    "blink",
+    "eyesWide",
+    "browUp",
+    "browFurrow",
+    "smile",
+    "jawOpen",
+    "mouthO",
+    "mouthE"
+   ],
+   "scale": "character height = uniform scale of the Rig node by height / 1.75"
+  }
+ },
+ "limits": {
+  "maxAccessories": 1
+ },
+ "bodies": [
+  {
+   "id": "m_average",
+   "base": "M",
+   "label": {
+    "ar": "رجل · متوسط",
+    "en": "Man · average"
+   },
+   "height": 1.76,
+   "build": 0,
+   "shoulders": 0
+  },
+  {
+   "id": "m_slim",
+   "base": "M",
+   "label": {
+    "ar": "رجل · نحيف",
+    "en": "Man · slim"
+   },
+   "height": 1.77,
+   "build": -0.7,
+   "shoulders": -0.4
+  },
+  {
+   "id": "m_athletic",
+   "base": "M",
+   "label": {
+    "ar": "رجل · رياضي",
+    "en": "Man · athletic"
+   },
+   "height": 1.8,
+   "build": 0.15,
+   "shoulders": 0.8
+  },
+  {
+   "id": "m_broad",
+   "base": "M",
+   "label": {
+    "ar": "رجل · عريض",
+    "en": "Man · broad"
+   },
+   "height": 1.78,
+   "build": 0.9,
+   "shoulders": 0.5
+  },
+  {
+   "id": "m_tall",
+   "base": "M",
+   "label": {
+    "ar": "رجل · طويل",
+    "en": "Man · tall"
+   },
+   "height": 1.86,
+   "build": -0.1,
+   "shoulders": 0.2
+  },
+  {
+   "id": "m_compact",
+   "base": "M",
+   "label": {
+    "ar": "رجل · قصير",
+    "en": "Man · compact"
+   },
+   "height": 1.68,
+   "build": 0.3,
+   "shoulders": 0
+  },
+  {
+   "id": "f_average",
+   "base": "F",
+   "label": {
+    "ar": "امرأة · متوسطة",
+    "en": "Woman · average"
+   },
+   "height": 1.64,
+   "build": 0,
+   "shoulders": 0
+  },
+  {
+   "id": "f_slim",
+   "base": "F",
+   "label": {
+    "ar": "امرأة · نحيفة",
+    "en": "Woman · slim"
+   },
+   "height": 1.66,
+   "build": -0.7,
+   "shoulders": -0.3
+  },
+  {
+   "id": "f_petite",
+   "base": "F",
+   "label": {
+    "ar": "امرأة · قصيرة",
+    "en": "Woman · petite"
+   },
+   "height": 1.57,
+   "build": -0.3,
+   "shoulders": -0.2
+  },
+  {
+   "id": "f_curvy",
+   "base": "F",
+   "label": {
+    "ar": "امرأة · ممتلئة",
+    "en": "Woman · full"
+   },
+   "height": 1.63,
+   "build": 0.9,
+   "shoulders": 0.2
+  },
+  {
+   "id": "f_tall",
+   "base": "F",
+   "label": {
+    "ar": "امرأة · طويلة",
+    "en": "Woman · tall"
+   },
+   "height": 1.73,
+   "build": -0.2,
+   "shoulders": 0.1
+  }
+ ],
+ "bodyMorphs": [
+  {
+   "id": "height",
+   "label": {
+    "ar": "الطول",
+    "en": "Height"
+   },
+   "unit": "m",
+   "min": 1.5,
+   "max": 1.95,
+   "default": null
+  },
+  {
+   "id": "build",
+   "label": {
+    "ar": "البنية",
+    "en": "Build"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "shoulders",
+   "label": {
+    "ar": "الكتفان",
+    "en": "Shoulders"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  }
+ ],
+ "faceMorphs": [
+  {
+   "id": "head_width",
+   "group": "shape",
+   "label": {
+    "ar": "عرض الرأس",
+    "en": "Head width"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "face_length",
+   "group": "shape",
+   "label": {
+    "ar": "طول الوجه",
+    "en": "Face length"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "head_depth",
+   "group": "shape",
+   "label": {
+    "ar": "عمق الرأس",
+    "en": "Head depth"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "face_oval",
+   "group": "shape",
+   "label": {
+    "ar": "وجه بيضاوي",
+    "en": "Oval face"
+   },
+   "min": 0,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "face_round",
+   "group": "shape",
+   "label": {
+    "ar": "وجه دائري",
+    "en": "Round face"
+   },
+   "min": 0,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "face_square",
+   "group": "shape",
+   "label": {
+    "ar": "وجه مربع",
+    "en": "Square face"
+   },
+   "min": 0,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "face_rectangular",
+   "group": "shape",
+   "label": {
+    "ar": "وجه مستطيل",
+    "en": "Long rectangular face"
+   },
+   "min": 0,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "face_heart",
+   "group": "shape",
+   "label": {
+    "ar": "وجه قلبي",
+    "en": "Heart-shaped face"
+   },
+   "min": 0,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "face_diamond",
+   "group": "shape",
+   "label": {
+    "ar": "وجه ماسي",
+    "en": "Diamond face"
+   },
+   "min": 0,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "face_fullness",
+   "group": "shape",
+   "label": {
+    "ar": "امتلاء الوجه",
+    "en": "Face fullness"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "face_age",
+   "group": "shape",
+   "label": {
+    "ar": "ملامح العمر",
+    "en": "Maturity"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "forehead_height",
+   "group": "shape",
+   "label": {
+    "ar": "ارتفاع الجبهة",
+    "en": "Forehead height"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "jaw_width",
+   "group": "jaw",
+   "label": {
+    "ar": "عرض الفك",
+    "en": "Jaw width"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "jaw_angle",
+   "group": "jaw",
+   "label": {
+    "ar": "زاوية الفك",
+    "en": "Jaw angle"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "chin_length",
+   "group": "jaw",
+   "label": {
+    "ar": "طول الذقن",
+    "en": "Chin length"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "chin_forward",
+   "group": "jaw",
+   "label": {
+    "ar": "بروز الذقن",
+    "en": "Chin projection"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "chin_pointed",
+   "group": "jaw",
+   "label": {
+    "ar": "ذقن مدبب",
+    "en": "Pointed chin"
+   },
+   "min": 0,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "cheek_fullness",
+   "group": "cheeks",
+   "label": {
+    "ar": "امتلاء الخدين",
+    "en": "Cheek fullness"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "cheekbones",
+   "group": "cheeks",
+   "label": {
+    "ar": "عظام الخد",
+    "en": "Cheekbones"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "brow_height",
+   "group": "brows",
+   "label": {
+    "ar": "ارتفاع الحاجبين",
+    "en": "Brow height"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "brow_tilt",
+   "group": "brows",
+   "label": {
+    "ar": "ميل الحاجبين",
+    "en": "Brow tilt"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "brow_depth",
+   "group": "brows",
+   "label": {
+    "ar": "بروز الحاجبين",
+    "en": "Brow ridge"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "eye_size",
+   "group": "eyes",
+   "label": {
+    "ar": "حجم العينين",
+    "en": "Eye size"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "eye_spacing",
+   "group": "eyes",
+   "label": {
+    "ar": "تباعد العينين",
+    "en": "Eye spacing"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "eye_height",
+   "group": "eyes",
+   "label": {
+    "ar": "ارتفاع العينين",
+    "en": "Eye height"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "eye_tilt",
+   "group": "eyes",
+   "label": {
+    "ar": "ميل العينين",
+    "en": "Eye tilt"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "eye_openness",
+   "group": "eyes",
+   "label": {
+    "ar": "اتساع العينين",
+    "en": "Eye openness"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "eye_inner_corner",
+   "group": "eyes",
+   "label": {
+    "ar": "زاوية العين الداخلية",
+    "en": "Inner eye corner"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "eye_depth",
+   "group": "eyes",
+   "label": {
+    "ar": "عمق العينين",
+    "en": "Eye depth"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "eye_bags",
+   "group": "eyes",
+   "label": {
+    "ar": "أسفل العين",
+    "en": "Under-eye"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "nose_width",
+   "group": "nose",
+   "label": {
+    "ar": "عرض الأنف",
+    "en": "Nose width"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "nose_length",
+   "group": "nose",
+   "label": {
+    "ar": "طول الأنف",
+    "en": "Nose length"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "nose_projection",
+   "group": "nose",
+   "label": {
+    "ar": "بروز الأنف",
+    "en": "Nose projection"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "nose_bridge",
+   "group": "nose",
+   "label": {
+    "ar": "قصبة الأنف",
+    "en": "Nose bridge"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "nose_tip",
+   "group": "nose",
+   "label": {
+    "ar": "طرف الأنف",
+    "en": "Nose tip"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "nostril_width",
+   "group": "nose",
+   "label": {
+    "ar": "عرض فتحتي الأنف",
+    "en": "Nostril width"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "mouth_width",
+   "group": "mouth",
+   "label": {
+    "ar": "عرض الفم",
+    "en": "Mouth width"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "mouth_height",
+   "group": "mouth",
+   "label": {
+    "ar": "موضع الفم",
+    "en": "Mouth position"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "lip_upper",
+   "group": "mouth",
+   "label": {
+    "ar": "امتلاء الشفة العليا",
+    "en": "Upper lip fullness"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "lip_lower",
+   "group": "mouth",
+   "label": {
+    "ar": "امتلاء الشفة السفلى",
+    "en": "Lower lip fullness"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "lip_height",
+   "group": "mouth",
+   "label": {
+    "ar": "سماكة الشفتين",
+    "en": "Lip height"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "mouth_corners",
+   "group": "mouth",
+   "label": {
+    "ar": "زوايا الفم",
+    "en": "Mouth corners"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "cupids_bow",
+   "group": "mouth",
+   "label": {
+    "ar": "قوس الشفة",
+    "en": "Cupid's bow"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "ear_size",
+   "group": "ears",
+   "label": {
+    "ar": "حجم الأذنين",
+    "en": "Ear size"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "ear_angle",
+   "group": "ears",
+   "label": {
+    "ar": "بروز الأذنين",
+    "en": "Ear angle"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  }
+ ],
+ "skinTones": [
+  {
+   "id": "skin_01",
+   "hex": "#d6b092",
+   "label": {
+    "ar": "فاتح",
+    "en": "Fair"
+   }
+  },
+  {
+   "id": "skin_02",
+   "hex": "#d9a87e",
+   "label": {
+    "ar": "فاتح دافئ",
+    "en": "Light"
+   }
+  },
+  {
+   "id": "skin_03",
+   "hex": "#cf9d74",
+   "label": {
+    "ar": "حنطي فاتح",
+    "en": "Light olive"
+   }
+  },
+  {
+   "id": "skin_04",
+   "hex": "#c68d63",
+   "label": {
+    "ar": "حنطي",
+    "en": "Olive"
+   }
+  },
+  {
+   "id": "skin_05",
+   "hex": "#b57e56",
+   "label": {
+    "ar": "أسمر فاتح",
+    "en": "Tan"
+   }
+  },
+  {
+   "id": "skin_06",
+   "hex": "#a8714c",
+   "label": {
+    "ar": "برونزي",
+    "en": "Bronze"
+   }
+  },
+  {
+   "id": "skin_07",
+   "hex": "#8a5a3c",
+   "label": {
+    "ar": "أسمر",
+    "en": "Brown"
+   }
+  },
+  {
+   "id": "skin_08",
+   "hex": "#6b4430",
+   "label": {
+    "ar": "أسمر غامق",
+    "en": "Deep brown"
+   }
+  },
+  {
+   "id": "skin_09",
+   "hex": "#5c3a29",
+   "label": {
+    "ar": "داكن",
+    "en": "Deep"
+   }
+  }
+ ],
+ "eyeColors": [
+  {
+   "id": "eye_dark_brown",
+   "hex": "#2b1a10",
+   "label": {
+    "ar": "بني غامق",
+    "en": "Dark brown"
+   }
+  },
+  {
+   "id": "eye_brown",
+   "hex": "#3a2614",
+   "label": {
+    "ar": "بني",
+    "en": "Brown"
+   }
+  },
+  {
+   "id": "eye_black",
+   "hex": "#1d1a17",
+   "label": {
+    "ar": "أسود",
+    "en": "Near black"
+   }
+  },
+  {
+   "id": "eye_hazel",
+   "hex": "#4a3a22",
+   "label": {
+    "ar": "عسلي",
+    "en": "Hazel"
+   }
+  },
+  {
+   "id": "eye_amber",
+   "hex": "#7a5a2c",
+   "label": {
+    "ar": "عنبري",
+    "en": "Amber"
+   }
+  },
+  {
+   "id": "eye_green",
+   "hex": "#4c6b48",
+   "label": {
+    "ar": "أخضر",
+    "en": "Green"
+   }
+  },
+  {
+   "id": "eye_blue",
+   "hex": "#4f6f8c",
+   "label": {
+    "ar": "أزرق",
+    "en": "Blue"
+   }
+  },
+  {
+   "id": "eye_grey",
+   "hex": "#6a737a",
+   "label": {
+    "ar": "رمادي",
+    "en": "Grey"
+   }
+  }
+ ],
+ "hairColors": [
+  {
+   "id": "hc_black",
+   "hex": "#141414",
+   "label": {
+    "ar": "أسود",
+    "en": "Black"
+   }
+  },
+  {
+   "id": "hc_soft_black",
+   "hex": "#1b1512",
+   "label": {
+    "ar": "أسود بني",
+    "en": "Soft black"
+   }
+  },
+  {
+   "id": "hc_dark_brown",
+   "hex": "#2a1d16",
+   "label": {
+    "ar": "بني غامق",
+    "en": "Dark brown"
+   }
+  },
+  {
+   "id": "hc_brown",
+   "hex": "#3b2a1f",
+   "label": {
+    "ar": "بني",
+    "en": "Brown"
+   }
+  },
+  {
+   "id": "hc_chestnut",
+   "hex": "#5a3b26",
+   "label": {
+    "ar": "كستنائي",
+    "en": "Chestnut"
+   }
+  },
+  {
+   "id": "hc_light_brown",
+   "hex": "#7a5534",
+   "label": {
+    "ar": "بني فاتح",
+    "en": "Light brown"
+   }
+  },
+  {
+   "id": "hc_dark_blond",
+   "hex": "#8c6a4a",
+   "label": {
+    "ar": "أشقر غامق",
+    "en": "Dark blond"
+   }
+  },
+  {
+   "id": "hc_auburn",
+   "hex": "#6a2e1c",
+   "label": {
+    "ar": "أحمر بني",
+    "en": "Auburn"
+   }
+  },
+  {
+   "id": "hc_charcoal",
+   "hex": "#3a3a3a",
+   "label": {
+    "ar": "رمادي غامق",
+    "en": "Charcoal"
+   }
+  },
+  {
+   "id": "hc_grey",
+   "hex": "#8b8b8b",
+   "label": {
+    "ar": "رمادي",
+    "en": "Grey"
+   }
+  },
+  {
+   "id": "hc_silver",
+   "hex": "#cfcbc4",
+   "label": {
+    "ar": "فضي",
+    "en": "Silver"
+   }
+  }
+ ],
+ "brows": [
+  {
+   "id": "brow_natural",
+   "bodies": [
+    "M",
+    "F"
+   ],
+   "label": {
+    "ar": "طبيعي",
+    "en": "Natural"
+   }
+  },
+  {
+   "id": "brow_soft",
+   "bodies": [
+    "M",
+    "F"
+   ],
+   "label": {
+    "ar": "قوس ناعم",
+    "en": "Soft arch"
+   }
+  },
+  {
+   "id": "brow_arched",
+   "bodies": [
+    "M",
+    "F"
+   ],
+   "label": {
+    "ar": "مقوّس",
+    "en": "Arched"
+   }
+  },
+  {
+   "id": "brow_high",
+   "bodies": [
+    "M",
+    "F"
+   ],
+   "label": {
+    "ar": "قوس عالٍ",
+    "en": "High arch"
+   }
+  },
+  {
+   "id": "brow_straight",
+   "bodies": [
+    "M",
+    "F"
+   ],
+   "label": {
+    "ar": "مستقيم",
+    "en": "Straight"
+   }
+  },
+  {
+   "id": "brow_thick",
+   "bodies": [
+    "M",
+    "F"
+   ],
+   "label": {
+    "ar": "كثيف",
+    "en": "Thick"
+   }
+  },
+  {
+   "id": "brow_thin",
+   "bodies": [
+    "M",
+    "F"
+   ],
+   "label": {
+    "ar": "رفيع",
+    "en": "Thin"
+   }
+  },
+  {
+   "id": "brow_angled",
+   "bodies": [
+    "M",
+    "F"
+   ],
+   "label": {
+    "ar": "حادّ",
+    "en": "Angled"
+   }
+  },
+  {
+   "id": "brow_low",
+   "bodies": [
+    "M",
+    "F"
+   ],
+   "label": {
+    "ar": "منخفض وكثيف",
+    "en": "Low and heavy"
+   }
+  }
+ ],
+ "hair": [
+  {
+   "id": "m_short",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "قصير",
+    "en": "Short"
+   }
+  },
+  {
+   "id": "m_side",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "فرق جانبي",
+    "en": "Side part"
+   }
+  },
+  {
+   "id": "m_curly",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "مجعّد",
+    "en": "Curly"
+   }
+  },
+  {
+   "id": "m_wavy",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "متموّج",
+    "en": "Wavy"
+   }
+  },
+  {
+   "id": "m_buzz",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "حلاقة قصيرة جدًا",
+    "en": "Buzz cut"
+   }
+  },
+  {
+   "id": "m_bald",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "أصلع",
+    "en": "Bald"
+   }
+  },
+  {
+   "id": "f_long",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "طويل",
+    "en": "Long"
+   }
+  },
+  {
+   "id": "f_wavy",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "متموّج",
+    "en": "Wavy"
+   }
+  },
+  {
+   "id": "f_bob",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "قصّة بوب",
+    "en": "Bob"
+   }
+  },
+  {
+   "id": "f_bun",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "كعكة",
+    "en": "Bun"
+   }
+  },
+  {
+   "id": "f_pony",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "ذيل حصان",
+    "en": "Ponytail"
+   }
+  }
+ ],
+ "facialHair": [
+  {
+   "id": "beard_full",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "لحية كاملة",
+    "en": "Full beard"
+   }
+  },
+  {
+   "id": "beard_short",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "لحية قصيرة",
+    "en": "Short beard"
+   }
+  },
+  {
+   "id": "beard_goatee",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "سكسوكة",
+    "en": "Goatee"
+   }
+  },
+  {
+   "id": "beard_mustache",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "شارب",
+    "en": "Moustache"
+   }
+  },
+  {
+   "id": "beard_stubble",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "لحية خفيفة",
+    "en": "Stubble"
+   }
+  }
+ ],
+ "outfits": [
+  {
+   "id": "thobe",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "ثوب",
+    "en": "Thobe"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "الثوب",
+      "en": "Thobe"
+     },
+     "default": "#f1eee6",
+     "palette": [
+      "#f1eee6",
+      "#f4f2ec",
+      "#e9e2d0",
+      "#d5d0c4",
+      "#bfc3c7",
+      "#8f8a80",
+      "#3d3f46",
+      "#2f3a4a",
+      "#4a3b2e"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "ghutra",
+    "shemagh"
+   ]
+  },
+  {
+   "id": "thobe_bisht",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "ثوب وبشت",
+    "en": "Thobe and bisht"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "الثوب",
+      "en": "Thobe"
+     },
+     "default": "#f1eee6",
+     "palette": [
+      "#f1eee6",
+      "#f4f2ec",
+      "#e9e2d0",
+      "#d5d0c4",
+      "#bfc3c7",
+      "#8f8a80",
+      "#3d3f46",
+      "#2f3a4a",
+      "#4a3b2e"
+     ],
+     "free": true
+    },
+    {
+     "id": "bisht",
+     "label": {
+      "ar": "البشت",
+      "en": "Bisht"
+     },
+     "default": "#17161a",
+     "palette": [
+      "#17161a",
+      "#3b2a1e",
+      "#6b5236",
+      "#4a4a50",
+      "#e9e2d0"
+     ],
+     "free": true
+    },
+    {
+     "id": "trim",
+     "label": {
+      "ar": "الزري",
+      "en": "Zari trim"
+     },
+     "default": "#dcbb78",
+     "palette": [
+      "#C7A56A",
+      "#dcbb78",
+      "#c9ccd2",
+      "#c9977a"
+     ],
+     "free": false
+    }
+   ],
+   "allowsHeadwear": [
+    "ghutra",
+    "shemagh"
+   ]
+  },
+  {
+   "id": "suit_notch",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "بدلة · ياقة عادية",
+    "en": "Suit · notch lapel"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "البدلة",
+      "en": "Suit"
+     },
+     "default": "#1c1c20",
+     "palette": [
+      "#131315",
+      "#1c1c20",
+      "#25252b",
+      "#2b2420",
+      "#1a2230",
+      "#262626",
+      "#30282a",
+      "#22304a",
+      "#2f4a3a",
+      "#4a2f4a",
+      "#5a2230"
+     ],
+     "free": true
+    },
+    {
+     "id": "shirt",
+     "label": {
+      "ar": "القميص",
+      "en": "Shirt"
+     },
+     "default": "#f2f0ea",
+     "palette": [
+      "#f2f0ea",
+      "#f7f5f0",
+      "#dfe6ee",
+      "#e9dfd6",
+      "#17171b"
+     ],
+     "free": true
+    },
+    {
+     "id": "tie",
+     "label": {
+      "ar": "ربطة العنق",
+      "en": "Tie"
+     },
+     "default": "#8c2a2a",
+     "palette": [
+      "#C7A56A",
+      "#8c2a2a",
+      "#22304a",
+      "#2f4a3a",
+      "#4a2f4a",
+      "#6a4a2a",
+      "#1d1d22",
+      "#5a2230",
+      "#2a4a55",
+      "#3c3c44"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": []
+  },
+  {
+   "id": "suit_peak",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "بدلة · ياقة مدببة",
+    "en": "Suit · peak lapel"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "البدلة",
+      "en": "Suit"
+     },
+     "default": "#1a2230",
+     "palette": [
+      "#131315",
+      "#1c1c20",
+      "#25252b",
+      "#2b2420",
+      "#1a2230",
+      "#262626",
+      "#30282a",
+      "#22304a",
+      "#2f4a3a",
+      "#4a2f4a",
+      "#5a2230"
+     ],
+     "free": true
+    },
+    {
+     "id": "shirt",
+     "label": {
+      "ar": "القميص",
+      "en": "Shirt"
+     },
+     "default": "#f2f0ea",
+     "palette": [
+      "#f2f0ea",
+      "#f7f5f0",
+      "#dfe6ee",
+      "#e9dfd6",
+      "#17171b"
+     ],
+     "free": true
+    },
+    {
+     "id": "tie",
+     "label": {
+      "ar": "ربطة العنق",
+      "en": "Tie"
+     },
+     "default": "#C7A56A",
+     "palette": [
+      "#C7A56A",
+      "#8c2a2a",
+      "#22304a",
+      "#2f4a3a",
+      "#4a2f4a",
+      "#6a4a2a",
+      "#1d1d22",
+      "#5a2230",
+      "#2a4a55",
+      "#3c3c44"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": []
+  },
+  {
+   "id": "tux_peak",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "بدلة سهرة",
+    "en": "Tuxedo"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "البدلة",
+      "en": "Tuxedo"
+     },
+     "default": "#141417",
+     "palette": [
+      "#131315",
+      "#1c1c20",
+      "#25252b",
+      "#2b2420",
+      "#1a2230",
+      "#262626",
+      "#30282a",
+      "#22304a",
+      "#2f4a3a",
+      "#4a2f4a",
+      "#5a2230",
+      "#f1eee6"
+     ],
+     "free": true
+    },
+    {
+     "id": "shirt",
+     "label": {
+      "ar": "القميص",
+      "en": "Shirt"
+     },
+     "default": "#f7f5f0",
+     "palette": [
+      "#f2f0ea",
+      "#f7f5f0",
+      "#dfe6ee",
+      "#e9dfd6",
+      "#17171b"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": []
+  },
+  {
+   "id": "blazer",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "بليزر بياقة مفتوحة",
+    "en": "Blazer, open collar"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "البليزر",
+      "en": "Blazer"
+     },
+     "default": "#25252b",
+     "palette": [
+      "#131315",
+      "#1c1c20",
+      "#25252b",
+      "#2b2420",
+      "#1a2230",
+      "#262626",
+      "#30282a",
+      "#22304a",
+      "#2f4a3a",
+      "#4a2f4a",
+      "#5a2230",
+      "#6a4a2a",
+      "#8f8a80"
+     ],
+     "free": true
+    },
+    {
+     "id": "trousers",
+     "label": {
+      "ar": "البنطال",
+      "en": "Trousers"
+     },
+     "default": "#17171b",
+     "palette": [
+      "#131315",
+      "#1c1c20",
+      "#25252b",
+      "#2b2420",
+      "#1a2230",
+      "#262626",
+      "#30282a",
+      "#22304a",
+      "#2f4a3a",
+      "#4a2f4a",
+      "#5a2230"
+     ],
+     "free": true
+    },
+    {
+     "id": "shirt",
+     "label": {
+      "ar": "القميص",
+      "en": "Shirt"
+     },
+     "default": "#f2f0ea",
+     "palette": [
+      "#f2f0ea",
+      "#f7f5f0",
+      "#dfe6ee",
+      "#e9dfd6",
+      "#17171b"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": []
+  },
+  {
+   "id": "gown",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "فستان سهرة",
+    "en": "Evening gown"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "الفستان",
+      "en": "Gown"
+     },
+     "default": "#18233a",
+     "palette": [
+      "#18233a",
+      "#5a2230",
+      "#243a2e",
+      "#131315",
+      "#4a2f4a",
+      "#f1eee6",
+      "#7a262c",
+      "#2a4a55",
+      "#6a4a2a"
+     ],
+     "free": true
+    },
+    {
+     "id": "sash",
+     "label": {
+      "ar": "الحزام",
+      "en": "Sash"
+     },
+     "default": "#C7A56A",
+     "palette": [
+      "#C7A56A",
+      "#8c2a2a",
+      "#22304a",
+      "#2f4a3a",
+      "#4a2f4a",
+      "#6a4a2a",
+      "#1d1d22",
+      "#5a2230",
+      "#2a4a55",
+      "#3c3c44"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hijab",
+    "shayla"
+   ]
+  },
+  {
+   "id": "abaya",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "عباءة",
+    "en": "Abaya"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "العباءة",
+      "en": "Abaya"
+     },
+     "default": "#131315",
+     "palette": [
+      "#131315",
+      "#1c1c20",
+      "#25252b",
+      "#2b2420",
+      "#1a2230",
+      "#262626",
+      "#30282a",
+      "#22304a",
+      "#2f4a3a",
+      "#4a2f4a",
+      "#5a2230"
+     ],
+     "free": true
+    },
+    {
+     "id": "trim",
+     "label": {
+      "ar": "التطريز",
+      "en": "Embroidered trim"
+     },
+     "default": "#C7A56A",
+     "palette": [
+      "#C7A56A",
+      "#dcbb78",
+      "#c9ccd2",
+      "#c9977a",
+      "#7b5a80",
+      "#3f7a88"
+     ],
+     "free": false
+    }
+   ],
+   "allowsHeadwear": [
+    "hijab",
+    "shayla"
+   ]
+  },
+  {
+   "id": "blazer_f_shawl",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "بدلة نسائية",
+    "en": "Pantsuit · shawl lapel"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "البدلة",
+      "en": "Suit"
+     },
+     "default": "#1c1c20",
+     "palette": [
+      "#131315",
+      "#1c1c20",
+      "#25252b",
+      "#2b2420",
+      "#1a2230",
+      "#262626",
+      "#30282a",
+      "#22304a",
+      "#2f4a3a",
+      "#4a2f4a",
+      "#5a2230",
+      "#f1eee6",
+      "#ece8df",
+      "#e9e2d0",
+      "#d5d0c4",
+      "#bfc3c7",
+      "#2a4a55"
+     ],
+     "free": true
+    },
+    {
+     "id": "top",
+     "label": {
+      "ar": "البلوزة",
+      "en": "Top"
+     },
+     "default": "#ece8df",
+     "palette": [
+      "#f2f0ea",
+      "#f7f5f0",
+      "#dfe6ee",
+      "#e9dfd6",
+      "#17171b",
+      "#7a262c",
+      "#d9bfb4"
+     ],
+     "free": true
+    },
+    {
+     "id": "lapel",
+     "label": {
+      "ar": "الياقة",
+      "en": "Lapel"
+     },
+     "default": "#131315",
+     "palette": [
+      "#131315",
+      "#1c1c20",
+      "#25252b",
+      "#2b2420",
+      "#1a2230",
+      "#262626",
+      "#30282a",
+      "#22304a",
+      "#2f4a3a",
+      "#4a2f4a",
+      "#5a2230",
+      "#d8d2c6"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hijab",
+    "shayla"
+   ]
+  }
+ ],
+ "headwear": [
+  {
+   "id": "ghutra",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "غترة",
+    "en": "Ghutra"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "الغترة",
+      "en": "Ghutra"
+     },
+     "default": "#f4f2ec",
+     "palette": [
+      "#f4f2ec",
+      "#f1eee6",
+      "#e9e2d0"
+     ],
+     "free": false
+    }
+   ],
+   "hidesHair": true
+  },
+  {
+   "id": "shemagh",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "شماغ",
+    "en": "Shemagh"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "النقشة",
+      "en": "Check"
+     },
+     "default": "#b3262e",
+     "palette": [
+      "#b3262e",
+      "#1b1b1d",
+      "#6a2434"
+     ],
+     "free": false
+    }
+   ],
+   "hidesHair": true
+  },
+  {
+   "id": "hijab",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "حجاب",
+    "en": "Hijab"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "الحجاب",
+      "en": "Scarf"
+     },
+     "default": "#d9bfb4",
+     "palette": [
+      "#d9bfb4",
+      "#cdb894",
+      "#7a262c",
+      "#131315",
+      "#2b2420",
+      "#e9e2d0",
+      "#4a2f4a",
+      "#2a4a55",
+      "#8f8a80",
+      "#f1eee6"
+     ],
+     "free": true
+    }
+   ],
+   "hidesHair": true
+  },
+  {
+   "id": "shayla",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "شيلة",
+    "en": "Shayla"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "الشيلة",
+      "en": "Scarf"
+     },
+     "default": "#131315",
+     "palette": [
+      "#d9bfb4",
+      "#cdb894",
+      "#7a262c",
+      "#131315",
+      "#2b2420",
+      "#e9e2d0",
+      "#4a2f4a",
+      "#2a4a55",
+      "#8f8a80",
+      "#f1eee6"
+     ],
+     "free": true
+    }
+   ],
+   "hidesHair": true
+  }
+ ],
+ "accessories": [
+  {
+   "id": "glasses_rect",
+   "slot": "eyes",
+   "bodies": [
+    "M",
+    "F"
+   ],
+   "label": {
+    "ar": "نظارة مستطيلة",
+    "en": "Glasses · rectangular"
+   },
+   "colorSlots": [
+    {
+     "id": "frame",
+     "label": {
+      "ar": "الإطار",
+      "en": "Frame"
+     },
+     "default": "#18181b",
+     "palette": [
+      "#18181b",
+      "#C7A56A",
+      "#b9bcc2",
+      "#4a3020"
+     ],
+     "free": false
+    }
+   ]
+  },
+  {
+   "id": "glasses_round",
+   "slot": "eyes",
+   "bodies": [
+    "M",
+    "F"
+   ],
+   "label": {
+    "ar": "نظارة دائرية",
+    "en": "Glasses · round"
+   },
+   "colorSlots": [
+    {
+     "id": "frame",
+     "label": {
+      "ar": "الإطار",
+      "en": "Frame"
+     },
+     "default": "#18181b",
+     "palette": [
+      "#18181b",
+      "#C7A56A",
+      "#b9bcc2",
+      "#4a3020"
+     ],
+     "free": false
+    }
+   ]
+  },
+  {
+   "id": "glasses_aviator",
+   "slot": "eyes",
+   "bodies": [
+    "M",
+    "F"
+   ],
+   "label": {
+    "ar": "نظارة أفياتور",
+    "en": "Glasses · aviator"
+   },
+   "colorSlots": [
+    {
+     "id": "frame",
+     "label": {
+      "ar": "الإطار",
+      "en": "Frame"
+     },
+     "default": "#18181b",
+     "palette": [
+      "#18181b",
+      "#C7A56A",
+      "#b9bcc2",
+      "#4a3020"
+     ],
+     "free": false
+    }
+   ]
+  }
+ ],
+ "defaults": {
+  "M": {
+   "body": "m_average",
+   "face": {},
+   "skin": "skin_04",
+   "eyes": {
+    "color": "eye_brown"
+   },
+   "brows": {
+    "style": "brow_natural",
+    "color": "hc_soft_black"
+   },
+   "hair": {
+    "style": "m_short",
+    "color": "hc_soft_black"
+   },
+   "clothing": {
+    "outfit": {
+     "id": "suit_notch",
+     "colors": {}
+    }
+   },
+   "accessories": []
+  },
+  "F": {
+   "body": "f_average",
+   "face": {},
+   "skin": "skin_04",
+   "eyes": {
+    "color": "eye_brown"
+   },
+   "brows": {
+    "style": "brow_soft",
+    "color": "hc_dark_brown"
+   },
+   "hair": {
+    "style": "f_long",
+    "color": "hc_dark_brown"
+   },
+   "clothing": {
+    "outfit": {
+     "id": "abaya",
+     "colors": {}
+    },
+    "headwear": {
+     "id": "hijab",
+     "colors": {}
+    }
+   },
+   "accessories": []
+  }
+ }
+}

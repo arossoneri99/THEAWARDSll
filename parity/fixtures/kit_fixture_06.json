@@ -1,0 +1,48 @@
+{
+ "schemaVersion": 1,
+ "catalogVersion": "2026.12.0",
+ "showId": "awards2",
+ "twitchUserId": "900000006",
+ "twitchLogin": "kit_fixture_06",
+ "revision": 1,
+ "updatedAt": "2026-12-06T10:00:00Z",
+ "appearance": {
+  "body": "f_tall",
+  "face": {
+   "face_diamond": 0.5,
+   "cheekbones": 0.7,
+   "nose_length": 0.4,
+   "mouth_width": 0.3,
+   "eye_openness": -0.3,
+   "brow_tilt": 0.4
+  },
+  "skin": "skin_05",
+  "eyes": {
+   "color": "eye_hazel"
+  },
+  "brows": {
+   "style": "brow_high",
+   "color": "hc_soft_black"
+  },
+  "hair": {
+   "style": "f_wavy",
+   "color": "hc_soft_black"
+  },
+  "clothing": {
+   "outfit": {
+    "id": "abaya",
+    "colors": {
+     "main": "#131315",
+     "trim": "#3f7a88"
+    }
+   },
+   "headwear": {
+    "id": "shayla",
+    "colors": {
+     "main": "#131315"
+    }
+   }
+  },
+  "accessories": []
+ }
+}
