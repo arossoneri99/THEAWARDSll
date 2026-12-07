@@ -13,7 +13,7 @@
     "run_worker_first": ["/api/*", "/auth/*", "/me", "/me/*", "/admin/api/*"]
   },
   "d1_databases": [
-    { "binding": "DB", "database_name": "theawards2", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "theawards2", "database_id": "c6d435e7-0c81-4a3d-9232-aa7761a9ea31", "migrations_dir": "migrations" }
   ],
   "vars": {
     "SHOW_ID": "awards2",
