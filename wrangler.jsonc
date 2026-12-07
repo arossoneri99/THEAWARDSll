@@ -1,0 +1,25 @@
+{
+  // The Awards II — community avatar website (Cloudflare Worker + static assets + D1)
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "theawards2",
+  "main": "src/worker/index.js",
+  "compatibility_date": "2026-06-01",
+  "build": { "command": "node scripts/build.mjs" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/auth/*", "/me", "/me/*", "/admin/api/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "theawards2", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ],
+  "vars": {
+    "SHOW_ID": "awards2",
+    // Twitch numeric user ids (comma separated) that may open /admin
+    "ADMIN_TWITCH_IDS": "",
+    "TWITCH_CLIENT_ID": ""
+  },
+  "observability": { "enabled": true }
+}

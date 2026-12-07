@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>استوديو الشخصية — The Awards II</title>
+<meta name="aw2-title" content="studio.title">
+<meta name="description" content="استوديو الشخصية لحفل The Awards II: صمّم شخصيتك ثلاثية الأبعاد وانشرها للحفل.">
+<meta name="theme-color" content="#f4f1ea">
+<meta property="og:title" content="استوديو الشخصية — The Awards II">
+<meta property="og:image" content="/img/og.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/img/favicon-32.png" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/css/site.css">
+<script type="module" src="/js/page-studio.js"></script>
+</head>
+<body class="studio">
+<header class="site-header">
+  <div class="bar">
+    <a class="wordmark" href="/" aria-label="The Awards II"><span class="wm-top">THE AWARDS</span><span class="wm-ii">II</span></a>
+    <div class="spacer"></div>
+    <div class="header-actions">
+      <button class="lang-toggle" type="button" data-lang-toggle data-t="lang.other">English</button>
+      <div data-account></div>
+    </div>
+  </div>
+</header>
+
+<div class="studio-main">
+  <aside class="panel" aria-label="editor">
+    <div class="tabs" role="tablist" data-tabs></div>
+    <div class="panel-body" data-panel role="tabpanel"></div>
+    <div class="panel-foot">
+      <div class="status" data-status aria-live="polite"></div>
+      <button class="btn btn-gold" type="button" data-publish></button>
+    </div>
+  </aside>
+
+  <section class="stage" aria-label="3D preview">
+    <canvas data-canvas></canvas>
+    <div class="floor"></div>
+    <div class="stage-badge" data-badge><span class="dot"></span><span></span></div>
+    <div class="stage-hint" data-t="view.hint">اسحب للتدوير</div>
+    <div class="stage-tools">
+      <button type="button" data-view="body" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="4.5" r="2.3"/><path d="M12 7.5v8M7 10.5l5-1.5 5 1.5M9.5 21l2.5-5.5 2.5 5.5"/></svg>
+        <span data-t="view.body">كامل</span>
+      </button>
+      <button type="button" data-view="head" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="10" r="6"/><path d="M6.5 20.5c1.6-2 3.4-3 5.5-3s3.9 1 5.5 3"/></svg>
+        <span data-t="view.head">الوجه</span>
+      </button>
+      <span class="sep"></span>
+      <button type="button" data-smile aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.6 2.3 2.4 4 2.4s3-.8 4-2.4"/><path d="M9 9.5h.01M15 9.5h.01" stroke-width="2.6"/></svg>
+        <span data-t="view.smile">ابتسامة</span>
+      </button>
+    </div>
+    <div class="loader" data-loader>
+      <div class="box">
+        <div class="mark">II</div>
+        <div data-t="load.title">نجهّز شخصيتك…</div>
+        <div class="bar"><i data-progress></i></div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
