@@ -18,8 +18,8 @@
   "vars": {
     "SHOW_ID": "awards2",
     // Twitch numeric user ids (comma separated) that may open /admin
-    "ADMIN_TWITCH_IDS": "",
-    "TWITCH_CLIENT_ID": ""
+    "ADMIN_TWITCH_IDS": "240648808",
+    "TWITCH_CLIENT_ID": "8opakjrxcnn5o7y01zcobty1pwgq4n"
   },
   "observability": { "enabled": true }
 }
