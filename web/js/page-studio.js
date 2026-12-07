@@ -2,6 +2,7 @@
 import { initChrome, request, toast, dialog, signinUrl, twitchIcon } from './site.js';
 import { t, label, lang, onLang, formatTime } from './i18n.js';
 import { validateAppearance, defaultAppearance, stableStringify } from '../../src/shared/avatarSchema.js';
+import { MORPH_ENDS, SHAPES, SHAPE_STRENGTH, FEATURES, FACES, faceValues, EXTRA_COLORS, LOOKS, applyLook, wearsLook } from './presets.js';
 
 const LOCAL_KEY = 'aw2.studio.v1';
 const $ = (s, r = document) => r.querySelector(s);
@@ -29,7 +30,8 @@ const ICONS = {
   extras: '<circle cx="7" cy="13" r="3.2"/><circle cx="17" cy="13" r="3.2"/><path d="M10.2 12.5c1.2-.8 2.4-.8 3.6 0M3.8 12 2.5 9.5M20.2 12l1.3-2.5"/>',
 };
 const TABS = ['body', 'face', 'skin', 'hair', 'outfit', 'extras'];
-const FACE_GROUPS = ['shape', 'jaw', 'cheeks', 'brows', 'eyes', 'nose', 'mouth', 'ears'];
+// the camera follows the tab: face work is done close up
+const TAB_VIEW = { body: 'body', face: 'head', skin: 'head', hair: 'head', outfit: 'body', extras: 'head' };
 
 // ------------------------------------------------------------------------------------------------- state
 const S = {
@@ -38,7 +40,11 @@ const S = {
   published: null,           // { revision, updatedAt, appearance } | null
   memory: {},                // base → last appearance used with that base (switching back restores it)
   tab: 'body',
-  openGroups: new Set(['shape']),
+  openFeature: 'faces',      // the open section of the face tab
+  fineTune: new Set(),       // face sections showing their sliders
+  moreColors: new Set(),     // colour slots showing the extra colours
+  undo: [], redo: [],        // earlier / undone appearances
+  liveStart: null,           // the appearance before a slider drag began
   saving: null, publishing: false,
 };
 const cat = {};
@@ -72,6 +78,15 @@ async function boot() {
   renderStatus();
   onLang(() => { buildTabs(); renderPanel(); renderStatus(); });
   $('[data-publish]').addEventListener('click', publish);
+  $('[data-undo]').addEventListener('click', undo);
+  $('[data-redo]').addEventListener('click', redo);
+  document.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== 'range') return;
+    const k = e.key.toLowerCase();
+    if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+    else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo(); }
+  });
+  renderHistory();
 
   // 3D
   const canvas = $('[data-canvas]');
@@ -86,12 +101,8 @@ async function boot() {
     console.error(err);
     loader.querySelector('.box').textContent = err?.message === 'webgl2' ? t('webgl.fail') : t('load.fail');
   }
-  for (const b of document.querySelectorAll('[data-view]')) {
-    b.addEventListener('click', () => {
-      for (const o of document.querySelectorAll('[data-view]')) o.setAttribute('aria-pressed', String(o === b));
-      S.view?.setView(b.dataset.view);
-    });
-  }
+  for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click', () => setView(b.dataset.view));
+  setView(TAB_VIEW[S.tab]);
   const smile = $('[data-smile]');
   smile.addEventListener('click', () => {
     const on = smile.getAttribute('aria-pressed') !== 'true';
@@ -119,14 +130,41 @@ function pickStart() {
 function commit(next, { live = false, rerender = true } = {}) {
   const n = normalise(next);
   if (!n) { toast(t('pub.invalid', { msg: validateAppearance(next, S.catalog).errors[0]?.[lang()] || '' }), 'bad'); return; }
+  const before = S.liveStart || S.app;
+  if (live) S.liveStart ||= S.app;
   S.app = n;
   S.view?.setAppearance(n);
   if (live) return;
+  S.liveStart = null;
+  if (stableStringify(before) !== stableStringify(n)) {
+    S.undo.push(before);
+    if (S.undo.length > 100) S.undo.shift();
+    S.redo = [];
+  }
+  renderHistory();
   if (rerender) renderPanel();
   renderStatus();
   scheduleSave();
 }
 const edit = (fn, opts) => { const a = clone(S.app); fn(a); commit(a, opts); };
+
+function restore(app) {
+  S.app = app;
+  S.view?.setAppearance(app);
+  renderPanel(); renderStatus(); renderHistory(); scheduleSave();
+}
+function undo() { if (!S.undo.length) return; S.redo.push(S.app); restore(S.undo.pop()); }
+function redo() { if (!S.redo.length) return; S.undo.push(S.app); restore(S.redo.pop()); }
+function renderHistory() {
+  const u = $('[data-undo]'), r = $('[data-redo]');
+  if (u) u.disabled = !S.undo.length;
+  if (r) r.disabled = !S.redo.length;
+}
+
+function setView(view) {
+  for (const o of document.querySelectorAll('[data-view]')) o.setAttribute('aria-pressed', String(o.dataset.view === view));
+  if (S.view && S.view.view !== view) S.view.setView(view);
+}
 
 function setBase(base) {
   if (baseOf(S.app) === base) return;
@@ -160,16 +198,46 @@ function setHairColor(id) {
   });
 }
 
+/** A random but believable face: a random style for each part, softened a little. */
 function randomFace() {
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   edit((a) => {
-    for (const m of S.catalog.faceMorphs) {
-      const span = m.max - m.min;
-      const centre = m.default;
-      const v = m.min >= 0 ? (Math.random() < 0.35 ? Math.random() * 0.6 * span : 0) : centre + (Math.random() * 2 - 1) * 0.45 * (span / 2);
-      a.face[m.id] = Math.round(Math.min(m.max, Math.max(m.min, v)) * 100) / 100;
+    for (const m of S.catalog.faceMorphs) a.face[m.id] = m.default;
+    for (const f of FEATURES) {
+      const st = Math.random() < 0.3 ? f.styles[0] : pick(f.styles);
+      const k = 0.6 + Math.random() * 0.4;
+      for (const [id, v] of Object.entries(st.v)) a.face[id] = Math.round(v * k * 100) / 100;
+    }
+    for (const id of ['head_width', 'face_length', 'face_fullness', 'face_age']) a.face[id] = Math.round((Math.random() * 2 - 1) * 35) / 100;
+  });
+}
+
+// ------------------------------------------------------------------------------------------------- face styles
+const featMorphs = (fid) => S.catalog.faceMorphs.filter((m) => m.group === fid);
+const near = (x, y) => Math.abs(x - y) < 0.005;
+/** The style of a face part the character has now, or null (custom). */
+function currentStyle(f) {
+  const face = S.app.face;
+  if (f.id === 'shape') {
+    let best = null, bv = 0;
+    for (const id of SHAPES) if (face[id] > bv + 1e-6) { best = id; bv = face[id]; }
+    return best ? f.styles.find((s) => Object.keys(s.v)[0] === best) : f.styles[0];
+  }
+  const morphs = featMorphs(f.id);
+  return f.styles.find((s) => morphs.every((m) => near(face[m.id], s.v[m.id] ?? m.default))) || null;
+}
+function applyStyle(f, style) {
+  edit((a) => {
+    if (f.id === 'shape') {
+      const strength = Math.max(...SHAPES.map((id) => a.face[id])) || SHAPE_STRENGTH;
+      for (const id of SHAPES) a.face[id] = 0;
+      for (const id of Object.keys(style.v)) a.face[id] = strength > 0.15 ? strength : SHAPE_STRENGTH;
+    } else {
+      for (const m of featMorphs(f.id)) a.face[m.id] = style.v[m.id] ?? m.default;
     }
   });
 }
+const currentFace = () => FACES.find((fc) => { const v = faceValues(fc, S.catalog.faceMorphs); return S.catalog.faceMorphs.every((m) => near(S.app.face[m.id], v[m.id])); }) || null;
 
 // ------------------------------------------------------------------------------------------------- panel UI
 function buildTabs() {
@@ -177,7 +245,7 @@ function buildTabs() {
   box.textContent = '';
   for (const id of TABS) {
     if (id === 'extras' && !S.catalog.accessories.length) continue;
-    const b = el('button', { class: 'tab', role: 'tab', type: 'button', 'aria-selected': String(S.tab === id), onclick: () => { S.tab = id; buildTabs(); renderPanel(); $('[data-panel]').scrollTop = 0; } });
+    const b = el('button', { class: 'tab', role: 'tab', type: 'button', 'aria-selected': String(S.tab === id), onclick: () => { S.tab = id; buildTabs(); renderPanel(); $('[data-panel]').scrollTop = 0; setView(TAB_VIEW[id]); } });
     b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[id]}</svg>`;
     b.append(el('span', { text: t(`tab.${id}`) }));
     box.append(b);
@@ -195,15 +263,15 @@ function renderPanel() {
 
 const group = (title, ...kids) => el('div', { class: 'group' }, el('h3', {}, ...(Array.isArray(title) ? title : [el('span', { text: title })])), ...kids);
 
-function thumbGrid(items, { selected, onPick, src, wide = false, square = false, none = null }) {
-  const grid = el('div', { class: `thumbs${wide ? ' wide' : ''}` });
+function thumbGrid(items, { selected, onPick, src, wide = false, square = false, none = null, ratio = '' }) {
+  const grid = el('div', { class: `thumbs${wide ? ' wide' : ''}${ratio ? ` ${ratio}` : ''}` });
   if (none) {
     grid.append(el('button', { class: `thumb${square ? ' sq' : ''}`, type: 'button', 'aria-pressed': String(selected === null), onclick: () => onPick(null) },
       el('div', { class: 'none', text: '∅' }), el('span', { text: none })));
   }
   for (const it of items) {
     grid.append(el('button', { class: `thumb${square ? ' sq' : ''}`, type: 'button', title: label(it), 'aria-pressed': String(selected === it.id), onclick: () => onPick(it.id) },
-      el('img', { src: src(it), alt: '', loading: 'lazy', width: 256, height: square ? 256 : 384 }), el('span', { text: label(it) })));
+      el('img', { src: src(it), alt: '', width: 256, height: square ? 256 : 384 }), el('span', { text: label(it) })));
   }
   return grid;
 }
@@ -231,19 +299,44 @@ function slotEditor(item, colors, onSet) {
       b.style.background = c;
       row.append(b);
     }
+    const more = slot.free && S.moreColors.has(`${item.id}.${slot.id}`);
+    if (more) {
+      for (const c of EXTRA_COLORS.filter((x) => !pal.includes(x))) {
+        const b = el('button', { class: 'sw', type: 'button', title: c, 'aria-label': c, 'aria-pressed': String(cur === c), onclick: () => onSet(slot.id, c) });
+        b.style.background = c;
+        row.append(b);
+      }
+    }
     if (slot.free) {
       const input = el('input', { type: 'color', value: cur, 'aria-label': t('g.custom'), title: t('g.custom') });
       input.addEventListener('input', () => onSet(slot.id, input.value.toLowerCase(), { live: true }));
       input.addEventListener('change', () => onSet(slot.id, input.value.toLowerCase()));
       const custom = el('label', { class: 'sw-custom', 'data-active': String(!pal.includes(cur)), title: t('g.custom') }, input);
-      if (!pal.includes(cur)) custom.style.background = cur;
+      if (!pal.includes(cur) && !(more && EXTRA_COLORS.includes(cur))) custom.style.background = cur;
+      else custom.dataset.active = 'false';
       row.append(custom);
+      const key = `${item.id}.${slot.id}`;
+      row.append(el('button', { class: 'sw-more', type: 'button', text: more ? t('g.lessColors') : t('g.moreColors'),
+        onclick: () => { if (more) S.moreColors.delete(key); else S.moreColors.add(key); renderPanel(); } }));
     }
     wrap.append(el('div', { class: 'slot' },
       el('div', { class: 'slot-label' }, el('span', { text: label(slot) }), !slot.free ? el('span', { class: 'note', text: `· ${t('g.paletteOnly')}` }) : null),
       row));
   }
   return wrap;
+}
+
+/** A face slider: the words at its ends say what it does; a small button puts it back to neutral. */
+function wordSlider({ title, min, max, value, neutral, ends, onLive, onDone }) {
+  const input = el('input', { type: 'range', min, max, step: 0.02, value, 'aria-label': title });
+  input.addEventListener('input', () => onLive(+input.value));
+  input.addEventListener('change', () => onDone(+input.value));
+  const reset = !near(value, neutral) ? el('button', { class: 'sl-reset', type: 'button', title: t('g.resetOne'), 'aria-label': t('g.resetOne'), text: '↺', onclick: () => onDone(neutral) }) : null;
+  const pct = ((neutral - min) / (max - min)) * 100;
+  input.style.setProperty('--mid', `${pct}%`);
+  return el('div', { class: 'sl words' },
+    el('div', { class: 'sl-head' }, el('span', { text: title }), reset),
+    el('span', { class: 'end', text: ends ? ends[0][lang()] : '−' }), input, el('span', { class: 'end', text: ends ? ends[1][lang()] : '+' }));
 }
 
 function slider({ title, min, max, step = 0.01, value, unit = '', thumbs = null, onLive, onDone }) {
@@ -289,27 +382,75 @@ function tabBody(box) {
 }
 
 function tabFace(box) {
-  const changed = S.catalog.faceMorphs.filter((m) => S.app.face[m.id] !== m.default).length;
+  const base = baseOf(S.app);
+  const pic = (name) => `/img/presets/${base}/${name}.webp`;
+  const anyChanged = S.catalog.faceMorphs.some((m) => !near(S.app.face[m.id], m.default));
   box.append(el('p', { class: 'info', text: t('g.faceIntro') }));
-  box.append(el('div', { class: 'form-row', style: { marginBottom: '16px', gap: '8px' } },
-    el('button', { class: 'btn btn-ghost btn-sm', type: 'button', text: t('g.random'), onclick: randomFace }),
-    changed ? el('button', { class: 'btn btn-ghost btn-sm', type: 'button', text: t('g.reset'), onclick: () => edit((a) => { for (const m of S.catalog.faceMorphs) a.face[m.id] = m.default; }) }) : null));
-  for (const g of FACE_GROUPS) {
-    const morphs = S.catalog.faceMorphs.filter((m) => m.group === g);
-    if (!morphs.length) continue;
-    const n = morphs.filter((m) => S.app.face[m.id] !== m.default).length;
-    const det = el('details', { class: 'acc', open: S.openGroups.has(g) });
-    det.addEventListener('toggle', () => { if (det.open) S.openGroups.add(g); else S.openGroups.delete(g); });
-    const sl = el('div', { class: 'sliders' });
-    for (const m of morphs) {
-      const set = (v, opts) => edit((a) => { a.face[m.id] = v; }, opts);
-      sl.append(slider({ title: label(m), min: m.min, max: m.max, value: S.app.face[m.id], step: 0.02,
-        // a 0 … 1 morph has no "min" picture in the catalog (its minimum is the neutral face)
-        thumbs: [m.min < 0 ? `/catalog/thumbs/faceMorphs/${m.id}_min.png` : null, `/catalog/thumbs/faceMorphs/${m.id}_max.png`],
-        onLive: (v) => set(v, { live: true }), onDone: (v) => set(v, { rerender: false }) }));
-    }
-    det.append(el('summary', {}, el('span', { text: t(`group.${g}`) }), n ? el('span', { class: 'count', text: t('group.changed', { n }) }) : null), el('div', { class: 'acc-body' }, sl));
+  box.append(el('div', { class: 'form-row face-actions' },
+    el('button', { class: 'btn btn-ghost btn-sm', type: 'button', text: `🎲 ${t('g.random')}`, onclick: randomFace }),
+    anyChanged ? el('button', { class: 'btn btn-ghost btn-sm', type: 'button', text: t('g.resetFace'), onclick: () => edit((a) => { for (const m of S.catalog.faceMorphs) a.face[m.id] = m.default; }) }) : null));
+
+  const section = (id, title, current, body) => {
+    const det = el('details', { class: 'acc feat', open: S.openFeature === id });
+    det.addEventListener('toggle', () => {
+      if (det.open) {
+        S.openFeature = id;
+        for (const o of box.querySelectorAll('details.feat')) if (o !== det) o.open = false;
+      } else if (S.openFeature === id) S.openFeature = null;
+    });
+    det.append(el('summary', {}, el('span', { text: title }), current ? el('span', { class: 'count', text: current }) : null), el('div', { class: 'acc-body' }, ...body));
     box.append(det);
+  };
+
+  // whole faces
+  const cf = currentFace();
+  section('faces', t('g.readyFaces'), cf ? label(cf) : t('g.customStyle'), [
+    thumbGrid(FACES, { square: true, selected: cf?.id ?? null, src: (it) => pic(`face_${it.id}`),
+      onPick: (id) => edit((a) => { a.face = faceValues(FACES.find((x) => x.id === id), S.catalog.faceMorphs); }) }),
+  ]);
+
+  for (const f of FEATURES) {
+    const cur = currentStyle(f);
+    const body = [];
+    if (f.id === 'brows') {
+      // the brow hair itself (shape and colour) lives here too: it is part of the face
+      body.push(el('div', { class: 'sub', text: t('g.browStyle') }), thumbGrid(S.catalog.brows.filter((h) => fits(h, S.app.body)), {
+        square: true, selected: S.app.brows.style, src: (it) => `/catalog/thumbs/brows/${it.id}.png`, onPick: (id) => edit((a) => { a.brows.style = id; }),
+      }));
+      body.push(el('div', { class: 'sub', text: t('g.browColor') }), swatches(S.catalog.hairColors, { selected: S.app.brows.color, onPick: (id) => edit((a) => { a.brows.color = id; }) }));
+      body.push(el('div', { class: 'sub', text: t('g.browPos') }));
+    }
+    body.push(thumbGrid(f.styles, { square: f.crop === 'face', ratio: f.crop === 'face' ? '' : 'r32', selected: cur?.id ?? null, src: (it) => pic(`${f.id}_${it.id}`), onPick: (id) => applyStyle(f, f.styles.find((x) => x.id === id)) }));
+
+    // fine-tuning
+    const open = S.fineTune.has(f.id);
+    const changed = featMorphs(f.id).some((m) => !near(S.app.face[m.id], m.default));
+    body.push(el('div', { class: 'fine-bar' },
+      el('button', { class: 'btn-link', type: 'button', 'aria-expanded': String(open), text: open ? t('g.fineHide') : t('g.fineShow'),
+        onclick: () => { if (open) S.fineTune.delete(f.id); else S.fineTune.add(f.id); renderPanel(); } }),
+      changed ? el('button', { class: 'btn-link', type: 'button', text: t('g.resetPart'),
+        onclick: () => edit((a) => { for (const m of featMorphs(f.id)) a.face[m.id] = m.default; }) }) : null));
+    if (open) {
+      const sl = el('div', { class: 'sliders fine' });
+      const set = (id) => (v, opts) => edit((a) => { a.face[id] = v; }, opts);
+      if (f.id === 'shape') {
+        const shapeId = SHAPES.find((id) => S.app.face[id] > 0 && S.app.face[id] === Math.max(...SHAPES.map((x) => S.app.face[x])));
+        if (shapeId) {
+          const v = S.app.face[shapeId];
+          const setS = (val, opts) => edit((a) => { a.face[shapeId] = Math.max(0.02, val); }, opts);
+          sl.append(wordSlider({ title: t('g.strength'), min: 0, max: 1, value: v, neutral: SHAPE_STRENGTH, ends: [{ ar: 'خفيف', en: 'Subtle' }, { ar: 'قوي', en: 'Strong' }],
+            onLive: (x) => setS(x, { live: true }), onDone: (x) => setS(x) }));
+        }
+      }
+      for (const m of featMorphs(f.id)) {
+        if (SHAPES.includes(m.id)) continue;
+        sl.append(wordSlider({ title: label(m), min: m.min, max: m.max, value: S.app.face[m.id], neutral: m.default, ends: MORPH_ENDS[m.id],
+          onLive: (v) => set(m.id)(v, { live: true }), onDone: (v) => set(m.id)(v) }));
+      }
+      body.push(sl);
+    }
+    const name = f.id === 'brows' ? t('group.browsAll') : t(`group.${f.id}`);
+    section(f.id, name, cur ? label(cur) : t('g.customStyle'), body);
   }
 }
 
@@ -327,10 +468,6 @@ function tabHair(box) {
     square: true, selected: S.app.hair.style, src: (it) => `/catalog/thumbs/hair/${it.id}.png`, onPick: (id) => edit((a) => { a.hair.style = id; }),
   })));
   box.append(group(t('g.hairColor'), swatches(S.catalog.hairColors, { selected: S.app.hair.color, onPick: setHairColor })));
-  box.append(group(t('g.brows'), thumbGrid(S.catalog.brows.filter((h) => fits(h, body)), {
-    square: true, selected: S.app.brows.style, src: (it) => `/catalog/thumbs/brows/${it.id}.png`, onPick: (id) => edit((a) => { a.brows.style = id; }),
-  })));
-  box.append(group(t('g.browColor'), swatches(S.catalog.hairColors, { selected: S.app.brows.color, onPick: (id) => edit((a) => { a.brows.color = id; }) })));
   const beards = S.catalog.facialHair.filter((h) => fits(h, body));
   if (beards.length) {
     box.append(group(t('g.facialHair'), thumbGrid(beards, {
@@ -347,6 +484,14 @@ function tabOutfit(box) {
     wide: true, selected: S.app.clothing.outfit.id, src: (it) => `/catalog/thumbs/outfits/${it.id}.png`, onPick: setOutfit,
   })));
   const outfit = cat.outfits.get(S.app.clothing.outfit.id);
+  const looks = LOOKS[outfit.id] || [];
+  if (looks.length) {
+    const on = looks.find((l) => wearsLook(S.app, l));
+    box.append(group([el('span', { text: t('g.looks') }), el('span', { class: 'note', text: t('g.looksNote') })], thumbGrid(looks, {
+      selected: on?.id ?? null, src: (it) => `/img/presets/looks/${outfit.id}_${it.id}.webp`,
+      onPick: (id) => edit((a) => applyLook(a, looks.find((l) => l.id === id), outfit.allowsHeadwear)),
+    })));
+  }
   box.append(group(t('g.outfitColors'), slotEditor(outfit, S.app.clothing.outfit.colors, (slot, c, opts) => edit((a) => { a.clothing.outfit.colors = { ...a.clothing.outfit.colors, [slot]: c }; }, opts))));
   const allowed = outfit.allowsHeadwear;
   const hws = S.catalog.headwear.filter((h) => fits(h, body) && (!Array.isArray(allowed) || allowed.includes('*') || allowed.includes(h.id)));

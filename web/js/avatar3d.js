@@ -469,7 +469,7 @@ export class AvatarView {
 
   #scheduleBlink() {
     setTimeout(() => {
-      if (!document.hidden && this.app) {
+      if (!document.hidden && this.app && !this.noBlink) {
         this.#tweenExpr('blink', 1, 70);
         setTimeout(() => this.#tweenExpr('blink', 0, 110), 120);
       }

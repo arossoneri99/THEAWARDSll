@@ -1,0 +1,273 @@
+// Ready-made choices for the studio: face styles, whole faces and outfit looks.
+// Everything here only fills ordinary appearance fields (face morphs, colours, headwear), so every result is a
+// normal appearance that the validator and the show application already accept.
+
+/** Words for the two ends of each face slider: [less, more]. */
+export const MORPH_ENDS = {
+  head_width: [{ ar: 'أضيق', en: 'Narrower' }, { ar: 'أعرض', en: 'Wider' }],
+  face_length: [{ ar: 'أقصر', en: 'Shorter' }, { ar: 'أطول', en: 'Longer' }],
+  head_depth: [{ ar: 'أقل عمقاً', en: 'Shallower' }, { ar: 'أعمق', en: 'Deeper' }],
+  face_fullness: [{ ar: 'أنحف', en: 'Leaner' }, { ar: 'أملأ', en: 'Fuller' }],
+  face_age: [{ ar: 'أصغر سناً', en: 'Younger' }, { ar: 'أنضج', en: 'Older' }],
+  forehead_height: [{ ar: 'جبهة أقصر', en: 'Lower' }, { ar: 'جبهة أعلى', en: 'Higher' }],
+  jaw_width: [{ ar: 'أضيق', en: 'Narrower' }, { ar: 'أعرض', en: 'Wider' }],
+  jaw_angle: [{ ar: 'أنعم', en: 'Softer' }, { ar: 'أحدّ', en: 'Sharper' }],
+  chin_length: [{ ar: 'أقصر', en: 'Shorter' }, { ar: 'أطول', en: 'Longer' }],
+  chin_forward: [{ ar: 'للداخل', en: 'Back' }, { ar: 'للأمام', en: 'Forward' }],
+  chin_pointed: [{ ar: 'عادي', en: 'Rounded' }, { ar: 'مدبب', en: 'Pointed' }],
+  cheek_fullness: [{ ar: 'غائر', en: 'Hollow' }, { ar: 'ممتلئ', en: 'Full' }],
+  cheekbones: [{ ar: 'منخفضة', en: 'Soft' }, { ar: 'بارزة', en: 'Prominent' }],
+  brow_height: [{ ar: 'أخفض', en: 'Lower' }, { ar: 'أعلى', en: 'Higher' }],
+  brow_tilt: [{ ar: 'للأسفل', en: 'Down' }, { ar: 'للأعلى', en: 'Up' }],
+  brow_depth: [{ ar: 'أقل بروزاً', en: 'Flatter' }, { ar: 'أكثر بروزاً', en: 'Heavier' }],
+  eye_size: [{ ar: 'أصغر', en: 'Smaller' }, { ar: 'أكبر', en: 'Bigger' }],
+  eye_spacing: [{ ar: 'متقاربتان', en: 'Closer' }, { ar: 'متباعدتان', en: 'Further apart' }],
+  eye_height: [{ ar: 'أخفض', en: 'Lower' }, { ar: 'أعلى', en: 'Higher' }],
+  eye_tilt: [{ ar: 'للأسفل', en: 'Down' }, { ar: 'للأعلى', en: 'Up' }],
+  eye_openness: [{ ar: 'أضيق', en: 'Narrower' }, { ar: 'أوسع', en: 'More open' }],
+  eye_inner_corner: [{ ar: 'أقل', en: 'Less' }, { ar: 'أكثر', en: 'More' }],
+  eye_depth: [{ ar: 'بارزة', en: 'Prominent' }, { ar: 'غائرة', en: 'Deep-set' }],
+  eye_bags: [{ ar: 'أنعم', en: 'Smoother' }, { ar: 'أوضح', en: 'Heavier' }],
+  nose_width: [{ ar: 'أنحف', en: 'Narrower' }, { ar: 'أعرض', en: 'Wider' }],
+  nose_length: [{ ar: 'أقصر', en: 'Shorter' }, { ar: 'أطول', en: 'Longer' }],
+  nose_projection: [{ ar: 'مسطّح', en: 'Flatter' }, { ar: 'بارز', en: 'Prominent' }],
+  nose_bridge: [{ ar: 'منخفضة', en: 'Lower' }, { ar: 'مرتفعة', en: 'Higher' }],
+  nose_tip: [{ ar: 'للأسفل', en: 'Down' }, { ar: 'للأعلى', en: 'Up' }],
+  nostril_width: [{ ar: 'أضيق', en: 'Narrower' }, { ar: 'أعرض', en: 'Wider' }],
+  mouth_width: [{ ar: 'أصغر', en: 'Smaller' }, { ar: 'أعرض', en: 'Wider' }],
+  mouth_height: [{ ar: 'أخفض', en: 'Lower' }, { ar: 'أعلى', en: 'Higher' }],
+  lip_upper: [{ ar: 'أنحف', en: 'Thinner' }, { ar: 'أملأ', en: 'Fuller' }],
+  lip_lower: [{ ar: 'أنحف', en: 'Thinner' }, { ar: 'أملأ', en: 'Fuller' }],
+  lip_height: [{ ar: 'أرقّ', en: 'Thinner' }, { ar: 'أسمك', en: 'Thicker' }],
+  mouth_corners: [{ ar: 'للأسفل', en: 'Down' }, { ar: 'للأعلى', en: 'Up' }],
+  cupids_bow: [{ ar: 'أنعم', en: 'Softer' }, { ar: 'أوضح', en: 'Defined' }],
+  ear_size: [{ ar: 'أصغر', en: 'Smaller' }, { ar: 'أكبر', en: 'Bigger' }],
+  ear_angle: [{ ar: 'ملتصقة', en: 'Flatter' }, { ar: 'بارزة', en: 'Sticking out' }],
+};
+
+/** The six 0…1 face-shape morphs: one is picked, with a strength. */
+export const SHAPES = ['face_oval', 'face_round', 'face_square', 'face_rectangular', 'face_heart', 'face_diamond'];
+export const SHAPE_STRENGTH = 0.75;
+
+/**
+ * Styles per feature. Picking one sets the listed morphs of that feature and puts the feature's other morphs back to
+ * neutral. `crop` is the region of the head the picture shows.
+ */
+export const FEATURES = [
+  { id: 'shape', crop: 'face', styles: [
+    { id: 'natural', label: { ar: 'طبيعي', en: 'Natural' }, v: {} },
+    { id: 'oval', label: { ar: 'بيضاوي', en: 'Oval' }, v: { face_oval: SHAPE_STRENGTH } },
+    { id: 'round', label: { ar: 'دائري', en: 'Round' }, v: { face_round: SHAPE_STRENGTH } },
+    { id: 'square', label: { ar: 'مربع', en: 'Square' }, v: { face_square: SHAPE_STRENGTH } },
+    { id: 'long', label: { ar: 'طويل', en: 'Long' }, v: { face_rectangular: SHAPE_STRENGTH } },
+    { id: 'heart', label: { ar: 'قلبي', en: 'Heart' }, v: { face_heart: SHAPE_STRENGTH } },
+    { id: 'diamond', label: { ar: 'ماسي', en: 'Diamond' }, v: { face_diamond: SHAPE_STRENGTH } },
+  ] },
+  { id: 'eyes', crop: 'eyes', styles: [
+    { id: 'natural', label: { ar: 'طبيعية', en: 'Natural' }, v: {} },
+    { id: 'big', label: { ar: 'واسعة', en: 'Big' }, v: { eye_size: 0.75, eye_openness: 0.35 } },
+    { id: 'small', label: { ar: 'صغيرة', en: 'Small' }, v: { eye_size: -0.6, eye_openness: -0.25 } },
+    { id: 'almond', label: { ar: 'لوزية', en: 'Almond' }, v: { eye_tilt: 0.6, eye_openness: -0.35, eye_inner_corner: 0.3 } },
+    { id: 'droopy', label: { ar: 'ناعسة', en: 'Downturned' }, v: { eye_tilt: -0.65, eye_openness: -0.15 } },
+    { id: 'wide', label: { ar: 'متباعدة', en: 'Wide-set' }, v: { eye_spacing: 0.7 } },
+    { id: 'close', label: { ar: 'متقاربة', en: 'Close-set' }, v: { eye_spacing: -0.65 } },
+    { id: 'deep', label: { ar: 'غائرة', en: 'Deep-set' }, v: { eye_depth: 0.75, eye_bags: 0.3 } },
+  ] },
+  { id: 'brows', crop: 'eyes', styles: [
+    { id: 'natural', label: { ar: 'طبيعي', en: 'Natural' }, v: {} },
+    { id: 'high', label: { ar: 'مرتفع', en: 'High' }, v: { brow_height: 0.7 } },
+    { id: 'low', label: { ar: 'منخفض', en: 'Low' }, v: { brow_height: -0.6, brow_depth: 0.3 } },
+    { id: 'raised', label: { ar: 'مرفوع الطرف', en: 'Lifted' }, v: { brow_tilt: 0.7 } },
+    { id: 'stern', label: { ar: 'حازم', en: 'Stern' }, v: { brow_tilt: -0.6, brow_height: -0.3, brow_depth: 0.5 } },
+    { id: 'soft', label: { ar: 'ناعم', en: 'Soft' }, v: { brow_depth: -0.6, brow_height: 0.2 } },
+  ] },
+  { id: 'nose', crop: 'nose', styles: [
+    { id: 'natural', label: { ar: 'طبيعي', en: 'Natural' }, v: {} },
+    { id: 'small', label: { ar: 'صغير', en: 'Small' }, v: { nose_width: -0.5, nose_length: -0.5, nose_projection: -0.3, nostril_width: -0.4 } },
+    { id: 'wide', label: { ar: 'عريض', en: 'Wide' }, v: { nose_width: 0.7, nostril_width: 0.6 } },
+    { id: 'long', label: { ar: 'طويل', en: 'Long' }, v: { nose_length: 0.7, nose_tip: -0.3 } },
+    { id: 'aquiline', label: { ar: 'أقنى', en: 'Aquiline' }, v: { nose_bridge: 0.8, nose_projection: 0.5, nose_tip: -0.4 } },
+    { id: 'button', label: { ar: 'مرفوع', en: 'Button' }, v: { nose_tip: 0.7, nose_length: -0.4 } },
+    { id: 'flat', label: { ar: 'مسطّح', en: 'Flat' }, v: { nose_projection: -0.7, nose_bridge: -0.6, nose_width: 0.3 } },
+  ] },
+  { id: 'mouth', crop: 'mouth', styles: [
+    { id: 'natural', label: { ar: 'طبيعي', en: 'Natural' }, v: {} },
+    { id: 'full', label: { ar: 'شفاه ممتلئة', en: 'Full lips' }, v: { lip_upper: 0.7, lip_lower: 0.7, lip_height: 0.4 } },
+    { id: 'thin', label: { ar: 'شفاه رفيعة', en: 'Thin lips' }, v: { lip_upper: -0.6, lip_lower: -0.6, lip_height: -0.4 } },
+    { id: 'wide', label: { ar: 'فم عريض', en: 'Wide' }, v: { mouth_width: 0.7 } },
+    { id: 'small', label: { ar: 'فم صغير', en: 'Small' }, v: { mouth_width: -0.6, lip_height: 0.1 } },
+    { id: 'smiling', label: { ar: 'مبتسم', en: 'Smiling' }, v: { mouth_corners: 0.7 } },
+    { id: 'defined', label: { ar: 'محدّد', en: 'Defined' }, v: { cupids_bow: 0.8, lip_upper: 0.3 } },
+  ] },
+  { id: 'jaw', crop: 'jaw', styles: [
+    { id: 'natural', label: { ar: 'طبيعي', en: 'Natural' }, v: {} },
+    { id: 'strong', label: { ar: 'فك قوي', en: 'Strong' }, v: { jaw_width: 0.7, jaw_angle: 0.6, chin_forward: 0.2 } },
+    { id: 'soft', label: { ar: 'فك ناعم', en: 'Soft' }, v: { jaw_width: -0.5, jaw_angle: -0.6 } },
+    { id: 'pointed', label: { ar: 'ذقن مدبب', en: 'Pointed' }, v: { chin_pointed: 0.8, jaw_width: -0.3 } },
+    { id: 'prominent', label: { ar: 'ذقن بارز', en: 'Prominent' }, v: { chin_forward: 0.7, chin_length: 0.3 } },
+    { id: 'long', label: { ar: 'ذقن طويل', en: 'Long chin' }, v: { chin_length: 0.7 } },
+    { id: 'short', label: { ar: 'ذقن قصير', en: 'Short chin' }, v: { chin_length: -0.6, chin_forward: -0.3 } },
+  ] },
+  { id: 'cheeks', crop: 'face', styles: [
+    { id: 'natural', label: { ar: 'طبيعي', en: 'Natural' }, v: {} },
+    { id: 'full', label: { ar: 'ممتلئة', en: 'Full' }, v: { cheek_fullness: 0.75 } },
+    { id: 'hollow', label: { ar: 'غائرة', en: 'Hollow' }, v: { cheek_fullness: -0.7, cheekbones: 0.3 } },
+    { id: 'high', label: { ar: 'عظام بارزة', en: 'High cheekbones' }, v: { cheekbones: 0.8 } },
+    { id: 'soft', label: { ar: 'ناعمة', en: 'Soft' }, v: { cheekbones: -0.6, cheek_fullness: 0.2 } },
+  ] },
+  { id: 'ears', crop: 'face', styles: [
+    { id: 'natural', label: { ar: 'طبيعية', en: 'Natural' }, v: {} },
+    { id: 'small', label: { ar: 'صغيرة', en: 'Small' }, v: { ear_size: -0.6 } },
+    { id: 'large', label: { ar: 'كبيرة', en: 'Large' }, v: { ear_size: 0.7 } },
+    { id: 'out', label: { ar: 'بارزة', en: 'Sticking out' }, v: { ear_angle: 0.8 } },
+    { id: 'flat', label: { ar: 'ملتصقة', en: 'Flat' }, v: { ear_angle: -0.7 } },
+  ] },
+];
+
+/** Whole faces: one style per feature, plus a few extra touches. */
+export const FACES = [
+  { id: 'classic', label: { ar: 'كلاسيكي', en: 'Classic' }, pick: {} },
+  { id: 'sharp', label: { ar: 'حادّ', en: 'Sharp' }, pick: { shape: 'diamond', jaw: 'strong', cheeks: 'high', eyes: 'almond', nose: 'aquiline' } },
+  { id: 'soft', label: { ar: 'ناعم', en: 'Soft' }, pick: { shape: 'round', cheeks: 'full', eyes: 'big', nose: 'button', mouth: 'full', jaw: 'soft' } },
+  { id: 'bold', label: { ar: 'قوي', en: 'Bold' }, pick: { shape: 'square', jaw: 'strong', brows: 'stern', nose: 'wide', mouth: 'thin' } },
+  { id: 'elegant', label: { ar: 'أنيق', en: 'Elegant' }, pick: { shape: 'oval', eyes: 'almond', cheeks: 'high', nose: 'small', mouth: 'defined', jaw: 'pointed' } },
+  { id: 'youthful', label: { ar: 'شبابي', en: 'Youthful' }, pick: { shape: 'heart', eyes: 'big', nose: 'small', mouth: 'full', cheeks: 'full' }, extra: { face_age: -0.6 } },
+  { id: 'mature', label: { ar: 'ناضج', en: 'Mature' }, pick: { shape: 'long', eyes: 'deep', brows: 'low', nose: 'long', cheeks: 'hollow' }, extra: { face_age: 0.7 } },
+  { id: 'friendly', label: { ar: 'بشوش', en: 'Friendly' }, pick: { shape: 'round', mouth: 'smiling', brows: 'raised', cheeks: 'full', eyes: 'droopy' } },
+];
+
+/** The face values a whole-face preset gives (every face morph, neutral where the preset says nothing). */
+export function faceValues(face, faceMorphs) {
+  const out = Object.fromEntries(faceMorphs.map((m) => [m.id, m.default]));
+  for (const [fid, sid] of Object.entries(face.pick)) Object.assign(out, FEATURES.find((f) => f.id === fid).styles.find((s) => s.id === sid).v);
+  Object.assign(out, face.extra || {});
+  return out;
+}
+
+// ------------------------------------------------------------------------------------------------- outfits
+/** Extra colours offered on slots that take any colour (on top of the catalog palette). */
+export const EXTRA_COLORS = [
+  '#0f1c3f', '#1f3a7a', '#3b5f9a', '#6d8fb8', '#0f4c4a', '#2e6b5e', '#556b2f', '#7a8450',
+  '#5c1a1b', '#8b1e2d', '#b0414e', '#c97b84', '#e8c4c4', '#6b3e75', '#9c7bb0', '#d9a441',
+  '#b87333', '#8a5a3c', '#c2a27c', '#e3d5b8', '#ffffff', '#9aa0a6', '#5f6368', '#000000',
+];
+
+const L = (ar, en) => ({ ar, en });
+const SUIT_LOOKS = [
+  { id: 'black', label: L('أسود كلاسيكي', 'Classic black'), colors: { main: '#131315', shirt: '#f2f0ea', tie: '#1d1d22' } },
+  { id: 'navy_gold', label: L('كحلي وذهبي', 'Navy & gold'), colors: { main: '#1a2230', shirt: '#f2f0ea', tie: '#c7a56a' } },
+  { id: 'charcoal_wine', label: L('فحمي ونبيذي', 'Charcoal & wine'), colors: { main: '#25252b', shirt: '#f2f0ea', tie: '#5a2230' } },
+  { id: 'emerald', label: L('زمرّدي', 'Emerald'), colors: { main: '#2f4a3a', shirt: '#f2f0ea', tie: '#c7a56a' } },
+  { id: 'royal', label: L('أزرق ملكي', 'Royal blue'), colors: { main: '#1f3a7a', shirt: '#f7f5f0', tie: '#1d1d22' } },
+  { id: 'plum', label: L('برقوقي', 'Plum'), colors: { main: '#4a2f4a', shirt: '#dfe6ee', tie: '#3c3c44' } },
+  { id: 'brown', label: L('بنّي دافئ', 'Warm brown'), colors: { main: '#2b2420', shirt: '#e9dfd6', tie: '#6a4a2a' } },
+  { id: 'all_black', label: L('أسود بالكامل', 'All black'), colors: { main: '#131315', shirt: '#17171b', tie: '#131315' } },
+  { id: 'grey', label: L('رمادي فاتح', 'Light grey'), colors: { main: '#5f6368', shirt: '#f7f5f0', tie: '#22304a' } },
+  { id: 'teal', label: L('أزرق مخضرّ', 'Teal'), colors: { main: '#22304a', shirt: '#dfe6ee', tie: '#2a4a55' } },
+];
+const THOBE_HW = {
+  ghutra: { id: 'ghutra', colors: { main: '#f4f2ec' } },
+  red: { id: 'shemagh', colors: { main: '#b3262e' } },
+  black: { id: 'shemagh', colors: { main: '#1b1b1d' } },
+  wine: { id: 'shemagh', colors: { main: '#6a2434' } },
+};
+const SCARF = ['hijab', 'shayla'];
+
+/**
+ * Outfit looks. `colors` fills the outfit's colour slots; `headwear` (men's thobe) is put on as part of the look;
+ * `scarf` recolours a hijab or shayla the character already wears.
+ */
+export const LOOKS = {
+  suit_notch: SUIT_LOOKS,
+  suit_peak: SUIT_LOOKS,
+  tux_peak: [
+    { id: 'black', label: L('أسود كلاسيكي', 'Classic black'), colors: { main: '#141417', shirt: '#f7f5f0' } },
+    { id: 'white', label: L('سترة عاجية', 'Ivory jacket'), colors: { main: '#f1eee6', shirt: '#f7f5f0' } },
+    { id: 'midnight', label: L('كحلي ليلي', 'Midnight'), colors: { main: '#1a2230', shirt: '#f7f5f0' } },
+    { id: 'wine', label: L('نبيذي', 'Wine'), colors: { main: '#5a2230', shirt: '#f7f5f0' } },
+    { id: 'emerald', label: L('زمرّدي', 'Emerald'), colors: { main: '#2f4a3a', shirt: '#f7f5f0' } },
+    { id: 'royal', label: L('أزرق ملكي', 'Royal blue'), colors: { main: '#1f3a7a', shirt: '#f7f5f0' } },
+    { id: 'plum', label: L('بنفسجي', 'Purple'), colors: { main: '#4a2f4a', shirt: '#f2f0ea' } },
+    { id: 'all_black', label: L('أسود بالكامل', 'All black'), colors: { main: '#131315', shirt: '#17171b' } },
+  ],
+  blazer: [
+    { id: 'navy', label: L('كحلي', 'Navy'), colors: { main: '#1a2230', trousers: '#8f8a80', shirt: '#f2f0ea' } },
+    { id: 'charcoal', label: L('فحمي', 'Charcoal'), colors: { main: '#25252b', trousers: '#17171b', shirt: '#f2f0ea' } },
+    { id: 'camel', label: L('جملي', 'Camel'), colors: { main: '#8a5a3c', trousers: '#1c1c20', shirt: '#f7f5f0' } },
+    { id: 'olive', label: L('زيتي', 'Olive'), colors: { main: '#2f4a3a', trousers: '#c2a27c', shirt: '#f2f0ea' } },
+    { id: 'wine', label: L('نبيذي', 'Wine'), colors: { main: '#5a2230', trousers: '#131315', shirt: '#17171b' } },
+    { id: 'grey', label: L('رمادي', 'Grey'), colors: { main: '#8f8a80', trousers: '#1a2230', shirt: '#dfe6ee' } },
+    { id: 'sky', label: L('أزرق سماوي', 'Sky blue'), colors: { main: '#3b5f9a', trousers: '#e3d5b8', shirt: '#f7f5f0' } },
+    { id: 'black', label: L('أسود', 'Black'), colors: { main: '#131315', trousers: '#131315', shirt: '#f7f5f0' } },
+  ],
+  thobe: [
+    { id: 'white_ghutra', label: L('أبيض وغترة', 'White & ghutra'), colors: { main: '#f1eee6' }, headwear: THOBE_HW.ghutra },
+    { id: 'white_shemagh', label: L('أبيض وشماغ', 'White & shemagh'), colors: { main: '#f4f2ec' }, headwear: THOBE_HW.red },
+    { id: 'cream', label: L('سكري', 'Cream'), colors: { main: '#e9e2d0' }, headwear: THOBE_HW.red },
+    { id: 'grey', label: L('رمادي شتوي', 'Winter grey'), colors: { main: '#bfc3c7' }, headwear: THOBE_HW.black },
+    { id: 'navy', label: L('كحلي شتوي', 'Winter navy'), colors: { main: '#2f3a4a' }, headwear: THOBE_HW.red },
+    { id: 'brown', label: L('بنّي', 'Brown'), colors: { main: '#4a3b2e' }, headwear: THOBE_HW.ghutra },
+    { id: 'charcoal', label: L('فحمي', 'Charcoal'), colors: { main: '#3d3f46' }, headwear: THOBE_HW.wine },
+    { id: 'black', label: L('أسود', 'Black'), colors: { main: '#17161a' }, headwear: THOBE_HW.ghutra },
+  ],
+  thobe_bisht: [
+    { id: 'black_gold', label: L('بشت أسود وزري ذهبي', 'Black & gold'), colors: { main: '#f1eee6', bisht: '#17161a', trim: '#c7a56a' }, headwear: THOBE_HW.ghutra },
+    { id: 'brown_gold', label: L('بشت بنّي', 'Brown bisht'), colors: { main: '#f1eee6', bisht: '#3b2a1e', trim: '#dcbb78' }, headwear: THOBE_HW.red },
+    { id: 'camel', label: L('بشت جملي', 'Camel bisht'), colors: { main: '#f4f2ec', bisht: '#6b5236', trim: '#dcbb78' }, headwear: THOBE_HW.ghutra },
+    { id: 'grey_silver', label: L('رمادي وزري فضي', 'Grey & silver'), colors: { main: '#f1eee6', bisht: '#4a4a50', trim: '#c9ccd2' }, headwear: THOBE_HW.ghutra },
+    { id: 'cream', label: L('بشت سكري', 'Cream bisht'), colors: { main: '#f1eee6', bisht: '#e9e2d0', trim: '#c7a56a' }, headwear: THOBE_HW.red },
+    { id: 'navy', label: L('بشت كحلي', 'Navy bisht'), colors: { main: '#f4f2ec', bisht: '#1a2230', trim: '#c7a56a' }, headwear: THOBE_HW.ghutra },
+    { id: 'night', label: L('ثوب كحلي وبشت أسود', 'Night'), colors: { main: '#2f3a4a', bisht: '#17161a', trim: '#c7a56a' }, headwear: THOBE_HW.black },
+    { id: 'rose_gold', label: L('زري وردي', 'Rose-gold trim'), colors: { main: '#f1eee6', bisht: '#17161a', trim: '#c9977a' }, headwear: THOBE_HW.wine },
+  ],
+  gown: [
+    { id: 'navy_gold', label: L('كحلي وذهبي', 'Navy & gold'), colors: { main: '#18233a', sash: '#c7a56a' }, scarf: '#18233a' },
+    { id: 'wine', label: L('نبيذي', 'Wine'), colors: { main: '#5a2230', sash: '#c7a56a' }, scarf: '#d9bfb4' },
+    { id: 'emerald', label: L('زمرّدي', 'Emerald'), colors: { main: '#243a2e', sash: '#c7a56a' }, scarf: '#e9e2d0' },
+    { id: 'black', label: L('أسود', 'Black'), colors: { main: '#131315', sash: '#c7a56a' }, scarf: '#131315' },
+    { id: 'ivory', label: L('عاجي', 'Ivory'), colors: { main: '#f1eee6', sash: '#c7a56a' }, scarf: '#cdb894' },
+    { id: 'red', label: L('أحمر', 'Red'), colors: { main: '#8b1e2d', sash: '#1d1d22' }, scarf: '#131315' },
+    { id: 'rose', label: L('وردي', 'Rose'), colors: { main: '#c97b84', sash: '#f1eee6' }, scarf: '#e8c4c4' },
+    { id: 'lilac', label: L('ليلكي', 'Lilac'), colors: { main: '#9c7bb0', sash: '#c7a56a' }, scarf: '#4a2f4a' },
+    { id: 'teal', label: L('فيروزي داكن', 'Deep teal'), colors: { main: '#2a4a55', sash: '#c7a56a' }, scarf: '#e9e2d0' },
+    { id: 'royal', label: L('أزرق ملكي', 'Royal blue'), colors: { main: '#1f3a7a', sash: '#c9ccd2' }, scarf: '#8f8a80' },
+  ],
+  abaya: [
+    { id: 'black_gold', label: L('أسود وذهبي', 'Black & gold'), colors: { main: '#131315', trim: '#c7a56a' }, scarf: '#131315' },
+    { id: 'black_silver', label: L('أسود وفضي', 'Black & silver'), colors: { main: '#131315', trim: '#c9ccd2' }, scarf: '#131315' },
+    { id: 'black_rose', label: L('أسود ووردي', 'Black & rose'), colors: { main: '#1c1c20', trim: '#c9977a' }, scarf: '#d9bfb4' },
+    { id: 'navy', label: L('كحلي', 'Navy'), colors: { main: '#1a2230', trim: '#c9ccd2' }, scarf: '#1a2230' },
+    { id: 'plum', label: L('برقوقي', 'Plum'), colors: { main: '#4a2f4a', trim: '#7b5a80' }, scarf: '#4a2f4a' },
+    { id: 'teal', label: L('أزرق بحري', 'Sea blue'), colors: { main: '#22304a', trim: '#3f7a88' }, scarf: '#2a4a55' },
+    { id: 'brown', label: L('بنّي', 'Brown'), colors: { main: '#2b2420', trim: '#dcbb78' }, scarf: '#cdb894' },
+    { id: 'beige', label: L('بيج', 'Beige'), colors: { main: '#c2a27c', trim: '#c7a56a' }, scarf: '#e9e2d0' },
+    { id: 'grey', label: L('رمادي', 'Grey'), colors: { main: '#5f6368', trim: '#c9ccd2' }, scarf: '#8f8a80' },
+    { id: 'green', label: L('أخضر', 'Green'), colors: { main: '#2f4a3a', trim: '#c7a56a' }, scarf: '#e9e2d0' },
+  ],
+  blazer_f_shawl: [
+    { id: 'black', label: L('أسود كلاسيكي', 'Classic black'), colors: { main: '#131315', top: '#ece8df', lapel: '#131315' }, scarf: '#131315' },
+    { id: 'ivory', label: L('عاجي', 'Ivory'), colors: { main: '#f1eee6', top: '#17171b', lapel: '#131315' }, scarf: '#131315' },
+    { id: 'navy', label: L('كحلي', 'Navy'), colors: { main: '#1a2230', top: '#f7f5f0', lapel: '#1a2230' }, scarf: '#d9bfb4' },
+    { id: 'wine', label: L('نبيذي', 'Wine'), colors: { main: '#5a2230', top: '#d9bfb4', lapel: '#131315' }, scarf: '#d9bfb4' },
+    { id: 'teal', label: L('فيروزي', 'Teal'), colors: { main: '#2a4a55', top: '#f2f0ea', lapel: '#2a4a55' }, scarf: '#e9e2d0' },
+    { id: 'beige', label: L('بيج', 'Beige'), colors: { main: '#d5d0c4', top: '#f7f5f0', lapel: '#d8d2c6' }, scarf: '#cdb894' },
+    { id: 'blush', label: L('وردي فاتح', 'Blush'), colors: { main: '#e8c4c4', top: '#f7f5f0', lapel: '#e8c4c4' }, scarf: '#f1eee6' },
+    { id: 'emerald', label: L('زمرّدي', 'Emerald'), colors: { main: '#2f4a3a', top: '#ece8df', lapel: '#131315' }, scarf: '#131315' },
+    { id: 'royal', label: L('أزرق ملكي', 'Royal blue'), colors: { main: '#1f3a7a', top: '#f7f5f0', lapel: '#131315' }, scarf: '#e9e2d0' },
+  ],
+};
+
+/** Apply an outfit look to an appearance (in place). `allowed` = the outfit's allowsHeadwear. */
+export function applyLook(a, look, allowed) {
+  a.clothing.outfit.colors = { ...look.colors };
+  const ok = (id) => !Array.isArray(allowed) || allowed.includes('*') || allowed.includes(id);
+  if (look.headwear && ok(look.headwear.id)) a.clothing.headwear = JSON.parse(JSON.stringify(look.headwear));
+  if (look.scarf && a.clothing.headwear && SCARF.includes(a.clothing.headwear.id)) a.clothing.headwear.colors = { main: look.scarf };
+}
+
+/** Does the appearance currently wear this look? */
+export function wearsLook(a, look) {
+  const c = a.clothing.outfit.colors || {};
+  return Object.entries(look.colors).every(([k, v]) => (c[k] || '').toLowerCase() === v)
+    && (!look.headwear || (a.clothing.headwear?.id === look.headwear.id && (a.clothing.headwear.colors?.main || '').toLowerCase() === look.headwear.colors.main));
+}

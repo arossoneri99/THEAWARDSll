@@ -18,6 +18,8 @@ const entries = Object.fromEntries((await readdir(path.join(root, 'web', 'js')))
 if (process.env.AW2_PARITY === '1') {
   // test only: the parity page and its fixtures (never part of a deploy)
   entries['parity-page'] = path.join(root, 'test', 'parity-page.js');
+  entries['preset-page'] = path.join(root, 'test', 'preset-page.js');
+  await cp(path.join(root, 'test', 'render-preset.html'), path.join(dist, 'render-preset.html'));
   await cp(path.join(root, 'test', 'render-parity.html'), path.join(dist, 'render-parity.html'));
   await cp(path.join(root, 'parity'), path.join(dist, 'parity'), { recursive: true });
 }
