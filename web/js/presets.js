@@ -385,6 +385,8 @@ export const GAME_SETS = [
 ];
 const LAYER_SLOTS = ['vest', 'feet', 'hands', 'neck'];
 const KEEP_HEAD = ['hijab', 'shayla', 'niqab'];
+/** A scarf covers the neck: a neckerchief or neck scarf is not worn under it (it would show through the drape). */
+export const coversNeck = (headwearId) => KEEP_HEAD.includes(headwearId);
 
 /** Put a whole set on (in place): outfit, hat and layers. Face, beard, body, glasses and a niqab with its scarf stay. */
 export function applySet(a, set, base, catalog) {
@@ -400,13 +402,19 @@ export function applySet(a, set, base, catalog) {
   }
   const slotOf = (id) => catalog.accessories.find((x) => x.id === id)?.slot;
   a.accessories = (a.accessories || []).filter((x) => !LAYER_SLOTS.includes(slotOf(x.id)));
-  for (const l of set.layers) if ((outfit?.layers || []).includes(slotOf(l.id))) a.accessories.push({ id: l.id, colors: { ...l.colors } });
+  const scarf = coversNeck(a.clothing.headwear?.id);
+  for (const l of set.layers) {
+    const sl = slotOf(l.id);
+    if ((outfit?.layers || []).includes(sl) && !(scarf && sl === 'neck')) a.accessories.push({ id: l.id, colors: { ...l.colors } });
+  }
 }
 
 /** Is this set worn (its outfit, and exactly its layers)? */
 export function wearsSet(a, set, base) {
   const b = base === 'F' ? 'f' : 'm';
   if (a.clothing.outfit.id !== `${set.outfit}_${b}`) return false;
-  const ids = (a.accessories || []).map((x) => x.id).filter((id) => !id.startsWith('glasses_') && !id.startsWith('niqab_')).sort().join(',');
-  return ids === set.layers.map((l) => l.id).sort().join(',');
+  const scarf = coversNeck(a.clothing.headwear?.id);
+  const layer = (id) => !(scarf && id.startsWith('neck_'));
+  const ids = (a.accessories || []).map((x) => x.id).filter((id) => !id.startsWith('glasses_') && !id.startsWith('niqab_') && layer(id)).sort().join(',');
+  return ids === set.layers.map((l) => l.id).filter(layer).sort().join(',');
 }

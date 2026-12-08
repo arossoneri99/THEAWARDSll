@@ -2,7 +2,7 @@
 import { initChrome, request, toast, dialog, signinUrl, twitchIcon, BUILD, v } from './site.js';
 import { t, label, lang, onLang, formatTime } from './i18n.js';
 import { validateAppearance, defaultAppearance, stableStringify } from '../../src/shared/avatarSchema.js';
-import { MORPH_ENDS, SHAPES, SHAPE_STRENGTH, FEATURES, FACES, faceValues, EXTRA_COLORS, LOOKS, applyLook, wearsLook, isCostume, GAME_SETS, SET_FAMILIES, applySet, wearsSet, BEARD_ENDS } from './presets.js';
+import { MORPH_ENDS, SHAPES, SHAPE_STRENGTH, FEATURES, FACES, faceValues, EXTRA_COLORS, LOOKS, applyLook, wearsLook, isCostume, GAME_SETS, SET_FAMILIES, applySet, wearsSet, BEARD_ENDS, coversNeck } from './presets.js';
 
 const LOCAL_KEY = 'aw2.studio.v1';
 const $ = (s, r = document) => r.querySelector(s);
@@ -543,6 +543,7 @@ function layerPicker(box, outfit) {
   for (const sl of layersOf(outfit.id)) {
     const items = S.catalog.accessories.filter((x) => x.slot === sl && fits(x, S.app.body));
     if (!items.length) continue;
+    if (sl === 'neck' && coversNeck(S.app.clothing.headwear?.id)) { box.append(group(t('slot.neck'), el('p', { class: 'info', text: t('slot.neckScarf') }))); continue; }
     const cur = accIn(S.app, sl);
     box.append(group([el('span', { text: t(`slot.${sl}`) }), el('span', { class: 'note', text: t('slot.note') })], thumbGrid(items, {
       square: true, none: t('g.none'), selected: cur?.id ?? null, src: (it) => `/catalog/thumbs/accessories/${it.id}.png`,
@@ -565,6 +566,7 @@ const mainOf = (item, colors) => (colors?.main || item?.colorSlots?.find((x) => 
 function setFaceCover(id) {
   // A niqab is worn over a hijab or shayla. Putting the first one on adds the scarf if needed and gives it the niqab's
   // colour, so the two read as one garment; taking the niqab off puts the earlier headwear back.
+  let droppedNeck = null;
   edit((a) => {
     const allowed = cat.outfits.get(a.clothing.outfit.id).allowsHeadwear;
     const may = (x) => !Array.isArray(allowed) || allowed.includes('*') || allowed.includes(x);
@@ -577,6 +579,7 @@ function setFaceCover(id) {
         const main = hw === 'niqab' ? mainOf(cat.headwear.get('niqab'), a.clothing.headwear.colors) : mainOf(item);
         const pick = SCARVES.includes(hw) ? hw : SCARVES.find(may);
         if (pick) a.clothing.headwear = { id: pick, colors: { ...(pick === hw ? a.clothing.headwear.colors : {}), main } };
+        if (pick && accIn(a, 'neck')) { droppedNeck = label(cat.accessories.get(accIn(a, 'neck').id)); putAccessory(a, 'neck', null); }
         S.beforeNiqab = { headwear: before, scarf: pick || hw || null };
         putAccessory(a, 'face', id, hw === 'niqab' ? { main } : undefined);
       } else {
@@ -595,6 +598,7 @@ function setFaceCover(id) {
       if (untouched) { if (b.headwear) a.clothing.headwear = b.headwear; else delete a.clothing.headwear; }
     }
   });
+  if (droppedNeck) toast(t('layer.underScarf', { items: droppedNeck }), 'ok', 6000);
   if (id) setView('head');
 }
 /** The niqab's colour; a scarf that had the same colour follows it. */
@@ -653,13 +657,18 @@ function tabOutfit(box) {
   else {
     box.append(group(t('g.headwear'), thumbGrid(hws, {
       square: true, none: t('g.none'), selected: S.app.clothing.headwear?.id ?? null, src: (it) => `/catalog/thumbs/headwear/${it.id}.png`,
-      onPick: (id) => edit((a) => {
-        if (id) a.clothing.headwear = { id }; else delete a.clothing.headwear;
-        const fc = accIn(a, 'face');
-        if (fc && SCARVES.includes(id)) a.clothing.headwear.colors = { main: mainOf(cat.accessories.get(fc.id), fc.colors) };   // the other scarf, in the niqab's colour
-        else if (fc) putAccessory(a, 'face', null);      // a niqab needs its scarf
-        S.beforeNiqab = null;
-      }),
+      onPick: (id) => {
+        const neck = coversNeck(id) ? accIn(S.app, 'neck') : null;
+        edit((a) => {
+          if (id) a.clothing.headwear = { id }; else delete a.clothing.headwear;
+          const fc = accIn(a, 'face');
+          if (fc && SCARVES.includes(id)) a.clothing.headwear.colors = { main: mainOf(cat.accessories.get(fc.id), fc.colors) };   // the other scarf, in the niqab's colour
+          else if (fc) putAccessory(a, 'face', null);      // a niqab needs its scarf
+          if (neck) putAccessory(a, 'neck', null);
+          S.beforeNiqab = null;
+        });
+        if (neck) toast(t('layer.underScarf', { items: label(cat.accessories.get(neck.id)) }), 'ok', 6000);
+      },
     })));
     if (S.app.clothing.headwear) {
       const hw = cat.headwear.get(S.app.clothing.headwear.id);
