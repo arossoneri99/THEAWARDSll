@@ -561,29 +561,67 @@ function layerPicker(box, outfit) {
 }
 
 const SCARVES = ['hijab', 'shayla'];
+const mainOf = (item, colors) => (colors?.main || item?.colorSlots?.find((x) => x.id === 'main')?.default || '#131315').toLowerCase();
 function setFaceCover(id) {
-  // a niqab is worn over a hijab or shayla: put one on if needed, and take it off again with the niqab
+  // A niqab is worn over a hijab or shayla. Putting the first one on adds the scarf if needed and gives it the niqab's
+  // colour, so the two read as one garment; taking the niqab off puts the earlier headwear back.
   edit((a) => {
-    const outfit = cat.outfits.get(a.clothing.outfit.id);
-    const allowed = outfit.allowsHeadwear || [];
+    const allowed = cat.outfits.get(a.clothing.outfit.id).allowsHeadwear;
+    const may = (x) => !Array.isArray(allowed) || allowed.includes('*') || allowed.includes(x);
     const hw = a.clothing.headwear?.id;
+    const prev = accIn(a, 'face');
     if (id) {
-      if (!SCARVES.includes(hw)) {
-        S.beforeNiqab = { headwear: a.clothing.headwear ? clone(a.clothing.headwear) : null };
-        const pick = SCARVES.find((x) => allowed.includes(x));
-        if (pick) a.clothing.headwear = { id: pick, colors: { main: hw === 'niqab' ? (a.clothing.headwear.colors?.main || '#131315') : '#131315' } };
+      const item = cat.accessories.get(id);
+      if (!prev) {
+        const before = a.clothing.headwear ? clone(a.clothing.headwear) : null;
+        const main = hw === 'niqab' ? mainOf(cat.headwear.get('niqab'), a.clothing.headwear.colors) : mainOf(item);
+        const pick = SCARVES.includes(hw) ? hw : SCARVES.find(may);
+        if (pick) a.clothing.headwear = { id: pick, colors: { ...(pick === hw ? a.clothing.headwear.colors : {}), main } };
+        S.beforeNiqab = { headwear: before, scarf: pick || hw || null };
+        putAccessory(a, 'face', id, hw === 'niqab' ? { main } : undefined);
+      } else {
+        // another cut: keep the colours the two cuts share
+        const keep = Object.fromEntries(Object.entries(prev.colors || {}).filter(([k]) => item.colorSlots?.some((x) => x.id === k)));
+        putAccessory(a, 'face', id, Object.keys(keep).length ? keep : undefined);
       }
-      const prev = accIn(a, 'face');
-      putAccessory(a, 'face', id, prev?.colors);
     } else {
       putAccessory(a, 'face', null);
-      if (S.beforeNiqab) {
-        if (S.beforeNiqab.headwear) a.clothing.headwear = S.beforeNiqab.headwear; else delete a.clothing.headwear;
-        S.beforeNiqab = null;
-      }
+      const b = S.beforeNiqab;
+      S.beforeNiqab = null;
+      // the earlier headwear returns, unless the viewer changed the scarf while the niqab was on
+      const sc = a.clothing.headwear;
+      const untouched = b && prev && (sc?.id || null) === b.scarf
+        && (!sc || !SCARVES.includes(sc.id) || mainOf(cat.headwear.get(sc.id), sc.colors) === mainOf(cat.accessories.get(prev.id), prev.colors));
+      if (untouched) { if (b.headwear) a.clothing.headwear = b.headwear; else delete a.clothing.headwear; }
     }
   });
   if (id) setView('head');
+}
+/** The niqab's colour; a scarf that had the same colour follows it. */
+function setFaceCoverColor(slot, c, opts) {
+  edit((a) => {
+    const x = accIn(a, 'face');
+    const sc = a.clothing.headwear;
+    if (slot === 'main' && sc && SCARVES.includes(sc.id) && mainOf(cat.headwear.get(sc.id), sc.colors) === mainOf(cat.accessories.get(x.id), x.colors)) sc.colors = { ...sc.colors, main: c };
+    x.colors = { ...x.colors, [slot]: c };
+  }, opts);
+}
+
+/** «أغطية الوجه»: the niqab cuts, their colour and the one-tap side view. A man's character gets a pointer instead. */
+function faceCovers(box, body, base) {
+  const covers = S.catalog.accessories.filter((x) => x.slot === 'face' && fits(x, body));
+  if (!covers.length) {
+    if (base === 'M' && S.catalog.accessories.some((x) => x.slot === 'face')) {
+      box.append(group(t('g.faceCovers'), el('p', { class: 'info', text: t('g.faceCoversWomen') }),
+        el('button', { class: 'btn btn-ghost btn-sm', type: 'button', text: t('g.faceCoversSwitch'), onclick: () => { setBase('F'); $('[data-panel]').scrollTop = 0; } })));
+    }
+    return;
+  }
+  const cur = accIn(S.app, 'face');
+  box.append(group([el('span', { text: t('g.faceCovers') }), el('span', { class: 'note', text: t('g.faceCoversNote') })], thumbGrid(covers, {
+    square: true, none: t('g.none'), selected: cur?.id ?? null, src: (it) => `/catalog/thumbs/accessories/${it.id}.png`, onPick: setFaceCover,
+  }), cur ? el('div', { class: 'form-row', style: { marginTop: '10px' } }, profileButton()) : null));
+  if (cur) box.append(group(t('g.faceCoverColors'), slotEditor(cat.accessories.get(cur.id), cur.colors, setFaceCoverColor)));
 }
 
 function tabOutfit(box) {
@@ -591,6 +629,7 @@ function tabOutfit(box) {
   const base = baseOf(S.app);
   const all = S.catalog.outfits.filter((o) => fits(o, body));
   const grid = (list) => thumbGrid(list, { wide: true, selected: S.app.clothing.outfit.id, src: (it) => `/catalog/thumbs/outfits/${it.id}.png`, onPick: setOutfit });
+  if (base === 'F') faceCovers(box, body, base);
   box.append(group([el('span', { text: t('g.gameSets') }), el('span', { class: 'note', text: t('g.gameSetsNote') })], setPicker(base)));
   box.append(group(t('g.outfitFormal'), grid(all.filter((o) => !isCostume(o.id) && !o.set))));
   const games = all.filter((o) => isCostume(o.id));
@@ -616,7 +655,9 @@ function tabOutfit(box) {
       square: true, none: t('g.none'), selected: S.app.clothing.headwear?.id ?? null, src: (it) => `/catalog/thumbs/headwear/${it.id}.png`,
       onPick: (id) => edit((a) => {
         if (id) a.clothing.headwear = { id }; else delete a.clothing.headwear;
-        if (!SCARVES.includes(id) && accIn(a, 'face')) putAccessory(a, 'face', null);      // a niqab needs its scarf
+        const fc = accIn(a, 'face');
+        if (fc && SCARVES.includes(id)) a.clothing.headwear.colors = { main: mainOf(cat.accessories.get(fc.id), fc.colors) };   // the other scarf, in the niqab's colour
+        else if (fc) putAccessory(a, 'face', null);      // a niqab needs its scarf
         S.beforeNiqab = null;
       }),
     })));
@@ -625,18 +666,7 @@ function tabOutfit(box) {
       box.append(group(t('g.headwearColors'), slotEditor(hw, S.app.clothing.headwear.colors, (slot, c, opts) => edit((a) => { a.clothing.headwear.colors = { ...a.clothing.headwear.colors, [slot]: c }; }, opts))));
     }
   }
-  // «أغطية الوجه»
-  const covers = S.catalog.accessories.filter((x) => x.slot === 'face' && fits(x, body));
-  if (covers.length) {
-    const cur = accIn(S.app, 'face');
-    box.append(group([el('span', { text: t('g.faceCovers') }), el('span', { class: 'note', text: t('g.faceCoversNote') })], thumbGrid(covers, {
-      square: true, none: t('g.none'), selected: cur?.id ?? null, src: (it) => `/catalog/thumbs/accessories/${it.id}.png`, onPick: setFaceCover,
-    }), cur ? el('div', { class: 'form-row', style: { marginTop: '10px' } }, profileButton()) : null));
-    if (cur) {
-      const it = cat.accessories.get(cur.id);
-      box.append(group(t('g.faceCoverColors'), slotEditor(it, cur.colors, (slot, c, opts) => edit((a) => { const x = accIn(a, 'face'); x.colors = { ...x.colors, [slot]: c }; }, opts))));
-    }
-  }
+  if (base !== 'F') faceCovers(box, body, base);
 }
 
 function tabExtras(box) {
