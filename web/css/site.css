@@ -367,3 +367,12 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 .sw-more { border: 0; background: none; color: var(--gold-lo); font-weight: 600; font-size: 13px; cursor: pointer; padding: 0 4px; align-self: center; text-decoration: underline; text-underline-offset: 3px; }
 .stage-tools button:disabled { opacity: .35; cursor: default; }
 .stage-tools [data-undo], .stage-tools [data-redo] { padding-inline: .7em; }
+
+.build-stamp { font: 11px/1.4 ui-monospace, Consolas, monospace; opacity: .55; margin-top: 8px; }
+.stage .build-stamp { position: absolute; left: 12px; bottom: 6px; margin: 0; z-index: 2; color: var(--muted); pointer-events: none; }
+@media (max-width: 900px) { .stage .build-stamp { display: none; } }
+
+.toast { display: flex; align-items: center; gap: 12px; }
+.toast-action { border: 0; background: var(--gold); color: var(--ink); font-weight: 700; border-radius: 8px; padding: .35em .8em; cursor: pointer; font-size: 13px; flex: none; pointer-events: auto; }
+.toasts { pointer-events: none; }
+.toast { pointer-events: auto; }

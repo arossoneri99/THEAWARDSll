@@ -1,13 +1,13 @@
 {
   "format": "awards-avatars",
   "schemaVersion": 1,
-  "catalogVersion": "2026.12.0",
+  "catalogVersion": "2026.12.2",
   "showId": "awards2",
   "exportedAt": "2026-12-06T00:00:00Z",
   "profiles": [
     {
       "schemaVersion": 1,
-      "catalogVersion": "2026.12.0",
+      "catalogVersion": "2026.12.2",
       "showId": "awards2",
       "twitchUserId": "fixture_viewer_21",
       "twitchLogin": "fixture_viewer_21",
@@ -60,7 +60,9 @@
           "mouth_corners": 0,
           "cupids_bow": 0,
           "ear_size": 0,
-          "ear_angle": 0
+          "ear_angle": 0,
+          "beard_length": 0,
+          "mustache_size": 0
         },
         "skin": "skin_04",
         "eyes": {

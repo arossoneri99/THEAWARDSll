@@ -1,13 +1,13 @@
 {
   "format": "awards-avatars",
   "schemaVersion": 1,
-  "catalogVersion": "2026.12.0",
+  "catalogVersion": "2026.12.2",
   "showId": "awards2",
   "exportedAt": "2026-12-06T00:00:00Z",
   "profiles": [
     {
       "schemaVersion": 1,
-      "catalogVersion": "2026.12.0",
+      "catalogVersion": "2026.12.2",
       "showId": "awards2",
       "twitchUserId": "900000003",
       "twitchLogin": "fixture_viewer_03",
@@ -60,7 +60,9 @@
           "mouth_corners": 1,
           "cupids_bow": 0,
           "ear_size": 0,
-          "ear_angle": 0
+          "ear_angle": 0,
+          "beard_length": 0,
+          "mustache_size": 0
         },
         "skin": "skin_07",
         "eyes": {
@@ -102,7 +104,7 @@
     },
     {
       "schemaVersion": 1,
-      "catalogVersion": "2026.12.0",
+      "catalogVersion": "2026.12.2",
       "showId": "awards2",
       "twitchUserId": "900000004",
       "twitchLogin": "fixture_viewer_04",
@@ -155,7 +157,9 @@
           "mouth_corners": 0,
           "cupids_bow": 0,
           "ear_size": 0,
-          "ear_angle": -0.8
+          "ear_angle": -0.8,
+          "beard_length": 0,
+          "mustache_size": 0
         },
         "skin": "skin_09",
         "eyes": {
@@ -190,7 +194,7 @@
     },
     {
       "schemaVersion": 1,
-      "catalogVersion": "2026.12.0",
+      "catalogVersion": "2026.12.2",
       "showId": "awards2",
       "twitchUserId": "900000005",
       "twitchLogin": "fixture_viewer_05",
@@ -243,7 +247,9 @@
           "mouth_corners": 0,
           "cupids_bow": 0,
           "ear_size": 0.6,
-          "ear_angle": 0
+          "ear_angle": 0,
+          "beard_length": 0,
+          "mustache_size": 0
         },
         "skin": "skin_02",
         "eyes": {
@@ -276,7 +282,7 @@
     },
     {
       "schemaVersion": 1,
-      "catalogVersion": "2026.12.0",
+      "catalogVersion": "2026.12.2",
       "showId": "awards2",
       "twitchUserId": "900000006",
       "twitchLogin": "fixture_viewer_06",
@@ -329,7 +335,9 @@
           "mouth_corners": 0,
           "cupids_bow": -0.2,
           "ear_size": 0,
-          "ear_angle": 0
+          "ear_angle": 0,
+          "beard_length": 0,
+          "mustache_size": 1
         },
         "skin": "skin_04",
         "eyes": {
@@ -362,9 +370,9 @@
         },
         "accessories": [
           {
-            "id": "glasses_rect",
+            "id": "niqab_classic",
             "colors": {
-              "frame": "#b9bcc2"
+              "main": "#4a2f4a"
             }
           }
         ]
@@ -372,7 +380,7 @@
     },
     {
       "schemaVersion": 1,
-      "catalogVersion": "2026.12.0",
+      "catalogVersion": "2026.12.2",
       "showId": "awards2",
       "twitchUserId": "900000007",
       "twitchLogin": "fixture_viewer_07",
@@ -425,7 +433,9 @@
           "mouth_corners": -1,
           "cupids_bow": 0,
           "ear_size": 0,
-          "ear_angle": 0
+          "ear_angle": 0,
+          "beard_length": 0.2,
+          "mustache_size": 0
         },
         "skin": "skin_06",
         "eyes": {
@@ -461,7 +471,7 @@
     },
     {
       "schemaVersion": 1,
-      "catalogVersion": "2026.12.0",
+      "catalogVersion": "2026.12.2",
       "showId": "awards2",
       "twitchUserId": "900000008",
       "twitchLogin": "fixture_viewer_08",
@@ -514,7 +524,9 @@
           "mouth_corners": 0,
           "cupids_bow": 0,
           "ear_size": 0,
-          "ear_angle": -0.6
+          "ear_angle": -0.6,
+          "beard_length": 0,
+          "mustache_size": 0
         },
         "skin": "skin_08",
         "eyes": {

@@ -1,5 +1,5 @@
 {
- "catalogVersion": "2026.12.0",
+ "catalogVersion": "2026.12.2",
  "schemaVersion": 1,
  "note": "The Awards II avatar kit. Every id below is a real kit asset. Numbers outside [min, max] are clamped; ids outside this file are rejected. Colours are \"#rrggbb\"; a slot with \"free\": false accepts its palette only (nearest entry is used). facialHair, clothing.headwear and accessories are optional (absent = none). appearance.bodyMorphs is optional (absent = the body preset).",
  "rig": {
@@ -29,7 +29,7 @@
   }
  },
  "limits": {
-  "maxAccessories": 1
+  "maxAccessories": 6
  },
  "bodies": [
   {
@@ -682,6 +682,28 @@
    "min": -1,
    "max": 1,
    "default": 0
+  },
+  {
+   "id": "beard_length",
+   "group": "beard",
+   "label": {
+    "ar": "طول اللحية",
+    "en": "Beard length"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
+  },
+  {
+   "id": "mustache_size",
+   "group": "beard",
+   "label": {
+    "ar": "كثافة الشارب",
+    "en": "Moustache"
+   },
+   "min": -1,
+   "max": 1,
+   "default": 0
   }
  ],
  "skinTones": [
@@ -1134,8 +1156,8 @@
     "M"
    ],
    "label": {
-    "ar": "لحية كاملة",
-    "en": "Full beard"
+    "ar": "لحية كاملة مستديرة",
+    "en": "Full rounded beard"
    }
   },
   {
@@ -1144,8 +1166,8 @@
     "M"
    ],
    "label": {
-    "ar": "لحية قصيرة",
-    "en": "Short beard"
+    "ar": "لحية قصيرة مستديرة",
+    "en": "Rounded short beard"
    }
   },
   {
@@ -1154,8 +1176,8 @@
     "M"
    ],
    "label": {
-    "ar": "سكسوكة",
-    "en": "Goatee"
+    "ar": "لحية دائرية",
+    "en": "Circle beard"
    }
   },
   {
@@ -1175,7 +1197,7 @@
    ],
    "label": {
     "ar": "لحية خفيفة",
-    "en": "Stubble"
+    "en": "Light stubble"
    }
   },
   {
@@ -1194,8 +1216,8 @@
     "M"
    ],
    "label": {
-    "ar": "لحية مشذّبة",
-    "en": "Trimmed beard"
+    "ar": "لحية قصيرة مربعة",
+    "en": "Short boxed beard"
    }
   },
   {
@@ -1204,7 +1226,7 @@
     "M"
    ],
    "label": {
-    "ar": "لحية نابتة",
+    "ar": "لحية نابتة كثيفة",
     "en": "Heavy stubble"
    }
   },
@@ -1214,8 +1236,8 @@
     "M"
    ],
    "label": {
-    "ar": "فان دايك",
-    "en": "Van Dyke"
+    "ar": "فان دايك (شارب + ذقن مدبّب)",
+    "en": "Van Dyke (moustache + pointed chin)"
    }
   },
   {
@@ -1234,8 +1256,8 @@
     "M"
    ],
    "label": {
-    "ar": "لحية الذقن",
-    "en": "Chin beard"
+    "ar": "سكسوكة",
+    "en": "Goatee"
    }
   },
   {
@@ -1306,6 +1328,96 @@
    "label": {
     "ar": "شارب حدوة",
     "en": "Horseshoe moustache"
+   }
+  },
+  {
+   "id": "beard_faded",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "جوانب خفيفة وذقن كثيف",
+    "en": "Faded sides, full chin"
+   }
+  },
+  {
+   "id": "beard_corporate",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "لحية رسمية مرتبة",
+    "en": "Corporate beard"
+   }
+  },
+  {
+   "id": "beard_full_square",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "لحية كاملة مربعة",
+    "en": "Full square beard"
+   }
+  },
+  {
+   "id": "beard_tapered",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "لحية متوسطة متدرجة",
+    "en": "Tapered medium beard"
+   }
+  },
+  {
+   "id": "beard_ducktail",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "لحية ذيل البطة",
+    "en": "Ducktail beard"
+   }
+  },
+  {
+   "id": "beard_pointed",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "لحية طويلة مدبّبة",
+    "en": "Pointed long beard"
+   }
+  },
+  {
+   "id": "beard_curly",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "لحية مجعّدة طبيعية",
+    "en": "Natural curly beard"
+   }
+  },
+  {
+   "id": "beard_goatee_ext",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "سكسوكة ممتدة",
+    "en": "Extended goatee"
+   }
+  },
+  {
+   "id": "beard_disconnected",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "شارب وذقن منفصلان",
+    "en": "Moustache and chin, apart"
    }
   }
  ],
@@ -2704,6 +2816,1917 @@
     "shayla",
     "niqab"
    ]
+  },
+  {
+   "id": "western_rider_m",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "راكب الدروب",
+    "en": "Trail rider"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "المعطف الطويل",
+      "en": "Duster"
+     },
+     "default": "#6b5a44",
+     "palette": [
+      "#6b5a44",
+      "#8a7356",
+      "#4a3b2e",
+      "#3b3a34",
+      "#7a6a52",
+      "#a38c6a",
+      "#2f2a24",
+      "#5a4632"
+     ],
+     "free": true
+    },
+    {
+     "id": "shirt",
+     "label": {
+      "ar": "القميص",
+      "en": "Shirt"
+     },
+     "default": "#d9cdb4",
+     "palette": [
+      "#d9cdb4",
+      "#e9e2d0",
+      "#8c2a2a",
+      "#3b5f9a",
+      "#5a6b4a",
+      "#f2f0ea",
+      "#2f3a4a",
+      "#7a5a3a"
+     ],
+     "free": true
+    },
+    {
+     "id": "denim",
+     "label": {
+      "ar": "الجينز",
+      "en": "Jeans"
+     },
+     "default": "#2c3e5c",
+     "palette": [
+      "#2c3e5c",
+      "#22304a",
+      "#3b4f6e",
+      "#1d2533",
+      "#4a5a6e",
+      "#2b2b2e"
+     ],
+     "free": true
+    },
+    {
+     "id": "leather",
+     "label": {
+      "ar": "الحزام والحذاء",
+      "en": "Belt and boots"
+     },
+     "default": "#3b2a1f",
+     "palette": [
+      "#3b2a1f",
+      "#5a3a24",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hat_cowboy_trail_m",
+    "hat_cowboy_flat_m",
+    "hat_gambler_m",
+    "cap_patrol_m",
+    "hat_boonie_m",
+    "cap_baseball_m",
+    "beanie_m"
+   ],
+   "layers": [
+    "vest",
+    "neck",
+    "hands",
+    "feet"
+   ],
+   "set": "western"
+  },
+  {
+   "id": "western_rider_f",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "راكب الدروب",
+    "en": "Trail rider"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "المعطف الطويل",
+      "en": "Duster"
+     },
+     "default": "#6b5a44",
+     "palette": [
+      "#6b5a44",
+      "#8a7356",
+      "#4a3b2e",
+      "#3b3a34",
+      "#7a6a52",
+      "#a38c6a",
+      "#2f2a24",
+      "#5a4632"
+     ],
+     "free": true
+    },
+    {
+     "id": "shirt",
+     "label": {
+      "ar": "القميص",
+      "en": "Shirt"
+     },
+     "default": "#d9cdb4",
+     "palette": [
+      "#d9cdb4",
+      "#e9e2d0",
+      "#8c2a2a",
+      "#3b5f9a",
+      "#5a6b4a",
+      "#f2f0ea",
+      "#2f3a4a",
+      "#7a5a3a"
+     ],
+     "free": true
+    },
+    {
+     "id": "denim",
+     "label": {
+      "ar": "الجينز",
+      "en": "Jeans"
+     },
+     "default": "#2c3e5c",
+     "palette": [
+      "#2c3e5c",
+      "#22304a",
+      "#3b4f6e",
+      "#1d2533",
+      "#4a5a6e",
+      "#2b2b2e"
+     ],
+     "free": true
+    },
+    {
+     "id": "leather",
+     "label": {
+      "ar": "الحزام والحذاء",
+      "en": "Belt and boots"
+     },
+     "default": "#3b2a1f",
+     "palette": [
+      "#3b2a1f",
+      "#5a3a24",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hijab",
+    "shayla",
+    "niqab",
+    "hat_cowboy_trail_f",
+    "hat_cowboy_flat_f",
+    "hat_gambler_f",
+    "cap_patrol_f",
+    "hat_boonie_f",
+    "cap_baseball_f",
+    "beanie_f"
+   ],
+   "layers": [
+    "vest",
+    "neck",
+    "hands",
+    "feet"
+   ],
+   "set": "western"
+  },
+  {
+   "id": "western_gunslinger_m",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "رامي الغرب",
+    "en": "Gunslinger"
+   },
+   "colorSlots": [
+    {
+     "id": "shirt",
+     "label": {
+      "ar": "القميص",
+      "en": "Shirt"
+     },
+     "default": "#8c2a2a",
+     "palette": [
+      "#d9cdb4",
+      "#e9e2d0",
+      "#8c2a2a",
+      "#3b5f9a",
+      "#5a6b4a",
+      "#f2f0ea",
+      "#2f3a4a",
+      "#7a5a3a"
+     ],
+     "free": true
+    },
+    {
+     "id": "yoke",
+     "label": {
+      "ar": "كتف القميص",
+      "en": "Shoulder yoke"
+     },
+     "default": "#2f2a24",
+     "palette": [
+      "#6b5a44",
+      "#8a7356",
+      "#4a3b2e",
+      "#3b3a34",
+      "#7a6a52",
+      "#a38c6a",
+      "#2f2a24",
+      "#5a4632",
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368"
+     ],
+     "free": true
+    },
+    {
+     "id": "denim",
+     "label": {
+      "ar": "الجينز",
+      "en": "Jeans"
+     },
+     "default": "#22304a",
+     "palette": [
+      "#2c3e5c",
+      "#22304a",
+      "#3b4f6e",
+      "#1d2533",
+      "#4a5a6e",
+      "#2b2b2e"
+     ],
+     "free": true
+    },
+    {
+     "id": "leather",
+     "label": {
+      "ar": "الأحزمة والحذاء",
+      "en": "Belts and boots"
+     },
+     "default": "#5a3a24",
+     "palette": [
+      "#3b2a1f",
+      "#5a3a24",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hat_cowboy_trail_m",
+    "hat_cowboy_flat_m",
+    "hat_gambler_m",
+    "cap_patrol_m",
+    "hat_boonie_m",
+    "cap_baseball_m",
+    "beanie_m"
+   ],
+   "layers": [
+    "vest",
+    "neck",
+    "hands",
+    "feet"
+   ],
+   "set": "western"
+  },
+  {
+   "id": "western_gunslinger_f",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "رامي الغرب",
+    "en": "Gunslinger"
+   },
+   "colorSlots": [
+    {
+     "id": "shirt",
+     "label": {
+      "ar": "القميص",
+      "en": "Shirt"
+     },
+     "default": "#8c2a2a",
+     "palette": [
+      "#d9cdb4",
+      "#e9e2d0",
+      "#8c2a2a",
+      "#3b5f9a",
+      "#5a6b4a",
+      "#f2f0ea",
+      "#2f3a4a",
+      "#7a5a3a"
+     ],
+     "free": true
+    },
+    {
+     "id": "yoke",
+     "label": {
+      "ar": "كتف القميص",
+      "en": "Shoulder yoke"
+     },
+     "default": "#2f2a24",
+     "palette": [
+      "#6b5a44",
+      "#8a7356",
+      "#4a3b2e",
+      "#3b3a34",
+      "#7a6a52",
+      "#a38c6a",
+      "#2f2a24",
+      "#5a4632",
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368"
+     ],
+     "free": true
+    },
+    {
+     "id": "denim",
+     "label": {
+      "ar": "الجينز",
+      "en": "Jeans"
+     },
+     "default": "#22304a",
+     "palette": [
+      "#2c3e5c",
+      "#22304a",
+      "#3b4f6e",
+      "#1d2533",
+      "#4a5a6e",
+      "#2b2b2e"
+     ],
+     "free": true
+    },
+    {
+     "id": "leather",
+     "label": {
+      "ar": "الأحزمة والحذاء",
+      "en": "Belts and boots"
+     },
+     "default": "#5a3a24",
+     "palette": [
+      "#3b2a1f",
+      "#5a3a24",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hijab",
+    "shayla",
+    "niqab",
+    "hat_cowboy_trail_f",
+    "hat_cowboy_flat_f",
+    "hat_gambler_f",
+    "cap_patrol_f",
+    "hat_boonie_f",
+    "cap_baseball_f",
+    "beanie_f"
+   ],
+   "layers": [
+    "vest",
+    "neck",
+    "hands",
+    "feet"
+   ],
+   "set": "western"
+  },
+  {
+   "id": "western_gambler_m",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "مقامر الصالون",
+    "en": "Saloon gambler"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "المعطف",
+      "en": "Frock coat"
+     },
+     "default": "#131315",
+     "palette": [
+      "#131315",
+      "#2b2420",
+      "#3b2a1f",
+      "#1a2230",
+      "#30282a",
+      "#4a2f4a",
+      "#5a2230"
+     ],
+     "free": true
+    },
+    {
+     "id": "vest",
+     "label": {
+      "ar": "الصديري",
+      "en": "Waistcoat"
+     },
+     "default": "#5a2230",
+     "palette": [
+      "#131315",
+      "#2b2420",
+      "#3b2a1f",
+      "#1a2230",
+      "#30282a",
+      "#4a2f4a",
+      "#5a2230",
+      "#c7a56a",
+      "#8c2a2a"
+     ],
+     "free": true
+    },
+    {
+     "id": "shirt",
+     "label": {
+      "ar": "القميص",
+      "en": "Shirt"
+     },
+     "default": "#f2f0ea",
+     "palette": [
+      "#f2f0ea",
+      "#f7f5f0",
+      "#dfe6ee",
+      "#e9dfd6",
+      "#17171b"
+     ],
+     "free": true
+    },
+    {
+     "id": "tie",
+     "label": {
+      "ar": "الربطة",
+      "en": "String tie"
+     },
+     "default": "#131315",
+     "palette": [
+      "#C7A56A",
+      "#8c2a2a",
+      "#22304a",
+      "#2f4a3a",
+      "#4a2f4a",
+      "#6a4a2a",
+      "#1d1d22",
+      "#5a2230",
+      "#2a4a55",
+      "#3c3c44"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hat_cowboy_trail_m",
+    "hat_cowboy_flat_m",
+    "hat_gambler_m",
+    "cap_patrol_m",
+    "hat_boonie_m",
+    "cap_baseball_m",
+    "beanie_m"
+   ],
+   "layers": [
+    "hands",
+    "feet"
+   ],
+   "set": "western"
+  },
+  {
+   "id": "western_gambler_f",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "مقامر الصالون",
+    "en": "Saloon gambler"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "المعطف",
+      "en": "Frock coat"
+     },
+     "default": "#131315",
+     "palette": [
+      "#131315",
+      "#2b2420",
+      "#3b2a1f",
+      "#1a2230",
+      "#30282a",
+      "#4a2f4a",
+      "#5a2230"
+     ],
+     "free": true
+    },
+    {
+     "id": "vest",
+     "label": {
+      "ar": "الصديري",
+      "en": "Waistcoat"
+     },
+     "default": "#5a2230",
+     "palette": [
+      "#131315",
+      "#2b2420",
+      "#3b2a1f",
+      "#1a2230",
+      "#30282a",
+      "#4a2f4a",
+      "#5a2230",
+      "#c7a56a",
+      "#8c2a2a"
+     ],
+     "free": true
+    },
+    {
+     "id": "shirt",
+     "label": {
+      "ar": "القميص",
+      "en": "Shirt"
+     },
+     "default": "#f2f0ea",
+     "palette": [
+      "#f2f0ea",
+      "#f7f5f0",
+      "#dfe6ee",
+      "#e9dfd6",
+      "#17171b"
+     ],
+     "free": true
+    },
+    {
+     "id": "tie",
+     "label": {
+      "ar": "الربطة",
+      "en": "String tie"
+     },
+     "default": "#131315",
+     "palette": [
+      "#C7A56A",
+      "#8c2a2a",
+      "#22304a",
+      "#2f4a3a",
+      "#4a2f4a",
+      "#6a4a2a",
+      "#1d1d22",
+      "#5a2230",
+      "#2a4a55",
+      "#3c3c44"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hijab",
+    "shayla",
+    "niqab",
+    "hat_cowboy_trail_f",
+    "hat_cowboy_flat_f",
+    "hat_gambler_f",
+    "cap_patrol_f",
+    "hat_boonie_f",
+    "cap_baseball_f",
+    "beanie_f"
+   ],
+   "layers": [
+    "hands",
+    "feet"
+   ],
+   "set": "western"
+  },
+  {
+   "id": "mil_field_m",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "زي ميداني",
+    "en": "Field uniform"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "السترة الميدانية",
+      "en": "Field jacket"
+     },
+     "default": "#4a5236",
+     "palette": [
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a",
+      "#c2a27c",
+      "#b89870",
+      "#a88b64",
+      "#d4bc94",
+      "#8c7656"
+     ],
+     "free": true
+    },
+    {
+     "id": "trousers",
+     "label": {
+      "ar": "البنطال",
+      "en": "Cargo trousers"
+     },
+     "default": "#5a6040",
+     "palette": [
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a",
+      "#c2a27c",
+      "#b89870",
+      "#a88b64",
+      "#d4bc94",
+      "#8c7656",
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33"
+     ],
+     "free": true
+    },
+    {
+     "id": "leather",
+     "label": {
+      "ar": "الحزام والحذاء",
+      "en": "Belt and boots"
+     },
+     "default": "#2f2a24",
+     "palette": [
+      "#3b2a1f",
+      "#5a3a24",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hat_cowboy_trail_m",
+    "hat_cowboy_flat_m",
+    "hat_gambler_m",
+    "cap_patrol_m",
+    "hat_boonie_m",
+    "cap_baseball_m",
+    "beanie_m"
+   ],
+   "layers": [
+    "vest",
+    "neck",
+    "hands",
+    "feet"
+   ],
+   "set": "mil"
+  },
+  {
+   "id": "mil_field_f",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "زي ميداني",
+    "en": "Field uniform"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "السترة الميدانية",
+      "en": "Field jacket"
+     },
+     "default": "#4a5236",
+     "palette": [
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a",
+      "#c2a27c",
+      "#b89870",
+      "#a88b64",
+      "#d4bc94",
+      "#8c7656"
+     ],
+     "free": true
+    },
+    {
+     "id": "trousers",
+     "label": {
+      "ar": "البنطال",
+      "en": "Cargo trousers"
+     },
+     "default": "#5a6040",
+     "palette": [
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a",
+      "#c2a27c",
+      "#b89870",
+      "#a88b64",
+      "#d4bc94",
+      "#8c7656",
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33"
+     ],
+     "free": true
+    },
+    {
+     "id": "leather",
+     "label": {
+      "ar": "الحزام والحذاء",
+      "en": "Belt and boots"
+     },
+     "default": "#2f2a24",
+     "palette": [
+      "#3b2a1f",
+      "#5a3a24",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hijab",
+    "shayla",
+    "niqab",
+    "hat_cowboy_trail_f",
+    "hat_cowboy_flat_f",
+    "hat_gambler_f",
+    "cap_patrol_f",
+    "hat_boonie_f",
+    "cap_baseball_f",
+    "beanie_f"
+   ],
+   "layers": [
+    "vest",
+    "neck",
+    "hands",
+    "feet"
+   ],
+   "set": "mil"
+  },
+  {
+   "id": "mil_desert_m",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "دورية صحراوية",
+    "en": "Desert patrol"
+   },
+   "colorSlots": [
+    {
+     "id": "shirt",
+     "label": {
+      "ar": "القميص",
+      "en": "Shirt"
+     },
+     "default": "#c2a27c",
+     "palette": [
+      "#c2a27c",
+      "#b89870",
+      "#a88b64",
+      "#d4bc94",
+      "#8c7656",
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a"
+     ],
+     "free": true
+    },
+    {
+     "id": "trousers",
+     "label": {
+      "ar": "البنطال",
+      "en": "Cargo trousers"
+     },
+     "default": "#b89870",
+     "palette": [
+      "#c2a27c",
+      "#b89870",
+      "#a88b64",
+      "#d4bc94",
+      "#8c7656",
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a"
+     ],
+     "free": true
+    },
+    {
+     "id": "leather",
+     "label": {
+      "ar": "الحزام والحذاء",
+      "en": "Belt and boots"
+     },
+     "default": "#8c7656",
+     "palette": [
+      "#c2a27c",
+      "#b89870",
+      "#a88b64",
+      "#d4bc94",
+      "#8c7656",
+      "#3b2a1f",
+      "#5a3a24",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hat_cowboy_trail_m",
+    "hat_cowboy_flat_m",
+    "hat_gambler_m",
+    "cap_patrol_m",
+    "hat_boonie_m",
+    "cap_baseball_m",
+    "beanie_m"
+   ],
+   "layers": [
+    "vest",
+    "neck",
+    "hands",
+    "feet"
+   ],
+   "set": "mil"
+  },
+  {
+   "id": "mil_desert_f",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "دورية صحراوية",
+    "en": "Desert patrol"
+   },
+   "colorSlots": [
+    {
+     "id": "shirt",
+     "label": {
+      "ar": "القميص",
+      "en": "Shirt"
+     },
+     "default": "#c2a27c",
+     "palette": [
+      "#c2a27c",
+      "#b89870",
+      "#a88b64",
+      "#d4bc94",
+      "#8c7656",
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a"
+     ],
+     "free": true
+    },
+    {
+     "id": "trousers",
+     "label": {
+      "ar": "البنطال",
+      "en": "Cargo trousers"
+     },
+     "default": "#b89870",
+     "palette": [
+      "#c2a27c",
+      "#b89870",
+      "#a88b64",
+      "#d4bc94",
+      "#8c7656",
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a"
+     ],
+     "free": true
+    },
+    {
+     "id": "leather",
+     "label": {
+      "ar": "الحزام والحذاء",
+      "en": "Belt and boots"
+     },
+     "default": "#8c7656",
+     "palette": [
+      "#c2a27c",
+      "#b89870",
+      "#a88b64",
+      "#d4bc94",
+      "#8c7656",
+      "#3b2a1f",
+      "#5a3a24",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hijab",
+    "shayla",
+    "niqab",
+    "hat_cowboy_trail_f",
+    "hat_cowboy_flat_f",
+    "hat_gambler_f",
+    "cap_patrol_f",
+    "hat_boonie_f",
+    "cap_baseball_f",
+    "beanie_f"
+   ],
+   "layers": [
+    "vest",
+    "neck",
+    "hands",
+    "feet"
+   ],
+   "set": "mil"
+  },
+  {
+   "id": "mil_urban_m",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "تكتيكي حضري",
+    "en": "Urban tactical"
+   },
+   "colorSlots": [
+    {
+     "id": "torso",
+     "label": {
+      "ar": "جسم القميص",
+      "en": "Shirt body"
+     },
+     "default": "#5f6368",
+     "palette": [
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33",
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a"
+     ],
+     "free": true
+    },
+    {
+     "id": "main",
+     "label": {
+      "ar": "الأكمام والياقة",
+      "en": "Sleeves and collar"
+     },
+     "default": "#2f3336",
+     "palette": [
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33",
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a"
+     ],
+     "free": true
+    },
+    {
+     "id": "trousers",
+     "label": {
+      "ar": "البنطال",
+      "en": "Cargo trousers"
+     },
+     "default": "#3b4045",
+     "palette": [
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33",
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a"
+     ],
+     "free": true
+    },
+    {
+     "id": "leather",
+     "label": {
+      "ar": "الحزام والحذاء",
+      "en": "Belt and boots"
+     },
+     "default": "#1d2023",
+     "palette": [
+      "#3b2a1f",
+      "#5a3a24",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c",
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hat_cowboy_trail_m",
+    "hat_cowboy_flat_m",
+    "hat_gambler_m",
+    "cap_patrol_m",
+    "hat_boonie_m",
+    "cap_baseball_m",
+    "beanie_m"
+   ],
+   "layers": [
+    "vest",
+    "neck",
+    "hands",
+    "feet"
+   ],
+   "set": "mil"
+  },
+  {
+   "id": "mil_urban_f",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "تكتيكي حضري",
+    "en": "Urban tactical"
+   },
+   "colorSlots": [
+    {
+     "id": "torso",
+     "label": {
+      "ar": "جسم القميص",
+      "en": "Shirt body"
+     },
+     "default": "#5f6368",
+     "palette": [
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33",
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a"
+     ],
+     "free": true
+    },
+    {
+     "id": "main",
+     "label": {
+      "ar": "الأكمام والياقة",
+      "en": "Sleeves and collar"
+     },
+     "default": "#2f3336",
+     "palette": [
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33",
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a"
+     ],
+     "free": true
+    },
+    {
+     "id": "trousers",
+     "label": {
+      "ar": "البنطال",
+      "en": "Cargo trousers"
+     },
+     "default": "#3b4045",
+     "palette": [
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33",
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a"
+     ],
+     "free": true
+    },
+    {
+     "id": "leather",
+     "label": {
+      "ar": "الحزام والحذاء",
+      "en": "Belt and boots"
+     },
+     "default": "#1d2023",
+     "palette": [
+      "#3b2a1f",
+      "#5a3a24",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c",
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hijab",
+    "shayla",
+    "niqab",
+    "hat_cowboy_trail_f",
+    "hat_cowboy_flat_f",
+    "hat_gambler_f",
+    "cap_patrol_f",
+    "hat_boonie_f",
+    "cap_baseball_f",
+    "beanie_f"
+   ],
+   "layers": [
+    "vest",
+    "neck",
+    "hands",
+    "feet"
+   ],
+   "set": "mil"
+  },
+  {
+   "id": "street_racing_m",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "جاكيت سباق",
+    "en": "Racing jacket"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "الجاكيت",
+      "en": "Jacket"
+     },
+     "default": "#8b1e2d",
+     "palette": [
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368"
+     ],
+     "free": true
+    },
+    {
+     "id": "accent",
+     "label": {
+      "ar": "الخطوط",
+      "en": "Stripes"
+     },
+     "default": "#f1eee6",
+     "palette": [
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368"
+     ],
+     "free": true
+    },
+    {
+     "id": "rib",
+     "label": {
+      "ar": "الأطراف والحذاء",
+      "en": "Ribbing and shoes"
+     },
+     "default": "#131315",
+     "palette": [
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368"
+     ],
+     "free": true
+    },
+    {
+     "id": "joggers",
+     "label": {
+      "ar": "البنطال الرياضي",
+      "en": "Joggers"
+     },
+     "default": "#131315",
+     "palette": [
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368",
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hat_cowboy_trail_m",
+    "hat_cowboy_flat_m",
+    "hat_gambler_m",
+    "cap_patrol_m",
+    "hat_boonie_m",
+    "cap_baseball_m",
+    "beanie_m"
+   ],
+   "layers": [
+    "vest",
+    "hands",
+    "neck"
+   ],
+   "set": "street"
+  },
+  {
+   "id": "street_racing_f",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "جاكيت سباق",
+    "en": "Racing jacket"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "الجاكيت",
+      "en": "Jacket"
+     },
+     "default": "#8b1e2d",
+     "palette": [
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368"
+     ],
+     "free": true
+    },
+    {
+     "id": "accent",
+     "label": {
+      "ar": "الخطوط",
+      "en": "Stripes"
+     },
+     "default": "#f1eee6",
+     "palette": [
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368"
+     ],
+     "free": true
+    },
+    {
+     "id": "rib",
+     "label": {
+      "ar": "الأطراف والحذاء",
+      "en": "Ribbing and shoes"
+     },
+     "default": "#131315",
+     "palette": [
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368"
+     ],
+     "free": true
+    },
+    {
+     "id": "joggers",
+     "label": {
+      "ar": "البنطال الرياضي",
+      "en": "Joggers"
+     },
+     "default": "#131315",
+     "palette": [
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368",
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hijab",
+    "shayla",
+    "niqab",
+    "hat_cowboy_trail_f",
+    "hat_cowboy_flat_f",
+    "hat_gambler_f",
+    "cap_patrol_f",
+    "hat_boonie_f",
+    "cap_baseball_f",
+    "beanie_f"
+   ],
+   "layers": [
+    "vest",
+    "hands",
+    "neck"
+   ],
+   "set": "street"
+  },
+  {
+   "id": "street_tech_m",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "ستريت تقني",
+    "en": "Street tech"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "السترة",
+      "en": "Shell"
+     },
+     "default": "#2f3336",
+     "palette": [
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33",
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368"
+     ],
+     "free": true
+    },
+    {
+     "id": "accent",
+     "label": {
+      "ar": "السحاب والأطراف",
+      "en": "Zip and cuffs"
+     },
+     "default": "#d96a2a",
+     "palette": [
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368"
+     ],
+     "free": true
+    },
+    {
+     "id": "joggers",
+     "label": {
+      "ar": "البنطال",
+      "en": "Joggers"
+     },
+     "default": "#1d2023",
+     "palette": [
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33",
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368"
+     ],
+     "free": true
+    },
+    {
+     "id": "shoes",
+     "label": {
+      "ar": "الحذاء",
+      "en": "Sneakers"
+     },
+     "default": "#f1eee6",
+     "palette": [
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hat_cowboy_trail_m",
+    "hat_cowboy_flat_m",
+    "hat_gambler_m",
+    "cap_patrol_m",
+    "hat_boonie_m",
+    "cap_baseball_m",
+    "beanie_m"
+   ],
+   "layers": [
+    "hands"
+   ],
+   "set": "street"
+  },
+  {
+   "id": "street_tech_f",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "ستريت تقني",
+    "en": "Street tech"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "السترة",
+      "en": "Shell"
+     },
+     "default": "#2f3336",
+     "palette": [
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33",
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368"
+     ],
+     "free": true
+    },
+    {
+     "id": "accent",
+     "label": {
+      "ar": "السحاب والأطراف",
+      "en": "Zip and cuffs"
+     },
+     "default": "#d96a2a",
+     "palette": [
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368"
+     ],
+     "free": true
+    },
+    {
+     "id": "joggers",
+     "label": {
+      "ar": "البنطال",
+      "en": "Joggers"
+     },
+     "default": "#1d2023",
+     "palette": [
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33",
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368"
+     ],
+     "free": true
+    },
+    {
+     "id": "shoes",
+     "label": {
+      "ar": "الحذاء",
+      "en": "Sneakers"
+     },
+     "default": "#f1eee6",
+     "palette": [
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hijab",
+    "shayla",
+    "niqab",
+    "hat_cowboy_trail_f",
+    "hat_cowboy_flat_f",
+    "hat_gambler_f",
+    "cap_patrol_f",
+    "hat_boonie_f",
+    "cap_baseball_f",
+    "beanie_f"
+   ],
+   "layers": [
+    "hands"
+   ],
+   "set": "street"
+  },
+  {
+   "id": "street_action_m",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "بطل المدينة",
+    "en": "Urban action"
+   },
+   "colorSlots": [
+    {
+     "id": "jacket",
+     "label": {
+      "ar": "الجاكيت الجلدي",
+      "en": "Leather jacket"
+     },
+     "default": "#17161a",
+     "palette": [
+      "#3b2a1f",
+      "#5a3a24",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c",
+      "#2f3336",
+      "#5a2230"
+     ],
+     "free": true
+    },
+    {
+     "id": "tee",
+     "label": {
+      "ar": "التيشيرت",
+      "en": "T-shirt"
+     },
+     "default": "#f1eee6",
+     "palette": [
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368"
+     ],
+     "free": true
+    },
+    {
+     "id": "denim",
+     "label": {
+      "ar": "الجينز",
+      "en": "Jeans"
+     },
+     "default": "#22304a",
+     "palette": [
+      "#2c3e5c",
+      "#22304a",
+      "#3b4f6e",
+      "#1d2533",
+      "#4a5a6e",
+      "#2b2b2e"
+     ],
+     "free": true
+    },
+    {
+     "id": "belt",
+     "label": {
+      "ar": "الحزام والحذاء",
+      "en": "Belt and boots"
+     },
+     "default": "#3b2a1f",
+     "palette": [
+      "#3b2a1f",
+      "#5a3a24",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hat_cowboy_trail_m",
+    "hat_cowboy_flat_m",
+    "hat_gambler_m",
+    "cap_patrol_m",
+    "hat_boonie_m",
+    "cap_baseball_m",
+    "beanie_m"
+   ],
+   "layers": [
+    "neck",
+    "hands",
+    "feet"
+   ],
+   "set": "street"
+  },
+  {
+   "id": "street_action_f",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "بطل المدينة",
+    "en": "Urban action"
+   },
+   "colorSlots": [
+    {
+     "id": "jacket",
+     "label": {
+      "ar": "الجاكيت الجلدي",
+      "en": "Leather jacket"
+     },
+     "default": "#17161a",
+     "palette": [
+      "#3b2a1f",
+      "#5a3a24",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c",
+      "#2f3336",
+      "#5a2230"
+     ],
+     "free": true
+    },
+    {
+     "id": "tee",
+     "label": {
+      "ar": "التيشيرت",
+      "en": "T-shirt"
+     },
+     "default": "#f1eee6",
+     "palette": [
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368"
+     ],
+     "free": true
+    },
+    {
+     "id": "denim",
+     "label": {
+      "ar": "الجينز",
+      "en": "Jeans"
+     },
+     "default": "#22304a",
+     "palette": [
+      "#2c3e5c",
+      "#22304a",
+      "#3b4f6e",
+      "#1d2533",
+      "#4a5a6e",
+      "#2b2b2e"
+     ],
+     "free": true
+    },
+    {
+     "id": "belt",
+     "label": {
+      "ar": "الحزام والحذاء",
+      "en": "Belt and boots"
+     },
+     "default": "#3b2a1f",
+     "palette": [
+      "#3b2a1f",
+      "#5a3a24",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hijab",
+    "shayla",
+    "niqab",
+    "hat_cowboy_trail_f",
+    "hat_cowboy_flat_f",
+    "hat_gambler_f",
+    "cap_patrol_f",
+    "hat_boonie_f",
+    "cap_baseball_f",
+    "beanie_f"
+   ],
+   "layers": [
+    "neck",
+    "hands",
+    "feet"
+   ],
+   "set": "street"
   }
  ],
  "headwear": [
@@ -2835,8 +4858,8 @@
     "F"
    ],
    "label": {
-    "ar": "نقاب",
-    "en": "Niqab"
+    "ar": "حجاب مع نقاب",
+    "en": "Hijab with niqab"
    },
    "colorSlots": [
     {
@@ -3138,6 +5161,770 @@
    "hidesHair": true
   },
   {
+   "id": "hat_cowboy_trail_m",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "قبعة رعاة بقر مهترئة",
+    "en": "Weathered trail hat"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "القبعة",
+      "en": "Hat"
+     },
+     "default": "#6b5a44",
+     "palette": [
+      "#6b5a44",
+      "#8a7356",
+      "#4a3b2e",
+      "#3b3a34",
+      "#7a6a52",
+      "#a38c6a",
+      "#2f2a24",
+      "#5a4632"
+     ],
+     "free": true
+    },
+    {
+     "id": "band",
+     "label": {
+      "ar": "الشريط",
+      "en": "Band"
+     },
+     "default": "#3b2a1f",
+     "palette": [
+      "#3b2a1f",
+      "#5a3a24",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c"
+     ],
+     "free": true
+    }
+   ],
+   "hidesHair": true
+  },
+  {
+   "id": "hat_cowboy_flat_m",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "قبعة رعاة بقر مسطحة",
+    "en": "Flat-top cowboy hat"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "القبعة",
+      "en": "Hat"
+     },
+     "default": "#2f2a24",
+     "palette": [
+      "#6b5a44",
+      "#8a7356",
+      "#4a3b2e",
+      "#3b3a34",
+      "#7a6a52",
+      "#a38c6a",
+      "#2f2a24",
+      "#5a4632",
+      "#131315",
+      "#e9e2d0"
+     ],
+     "free": true
+    },
+    {
+     "id": "band",
+     "label": {
+      "ar": "الشريط",
+      "en": "Band"
+     },
+     "default": "#5a3a24",
+     "palette": [
+      "#3b2a1f",
+      "#5a3a24",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c",
+      "#c7a56a"
+     ],
+     "free": true
+    }
+   ],
+   "hidesHair": true
+  },
+  {
+   "id": "hat_gambler_m",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "قبعة المقامر",
+    "en": "Gambler hat"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "القبعة",
+      "en": "Hat"
+     },
+     "default": "#131315",
+     "palette": [
+      "#131315",
+      "#2b2420",
+      "#3b2a1f",
+      "#1a2230",
+      "#30282a",
+      "#4a2f4a",
+      "#5a2230"
+     ],
+     "free": true
+    },
+    {
+     "id": "band",
+     "label": {
+      "ar": "الشريط",
+      "en": "Band"
+     },
+     "default": "#5a2230",
+     "palette": [
+      "#131315",
+      "#2b2420",
+      "#3b2a1f",
+      "#1a2230",
+      "#30282a",
+      "#4a2f4a",
+      "#5a2230",
+      "#c7a56a"
+     ],
+     "free": true
+    }
+   ],
+   "hidesHair": true
+  },
+  {
+   "id": "cap_patrol_m",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "قبعة دورية",
+    "en": "Patrol cap"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "القبعة",
+      "en": "Hat"
+     },
+     "default": "#4a5236",
+     "palette": [
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a",
+      "#c2a27c",
+      "#b89870",
+      "#a88b64",
+      "#d4bc94",
+      "#8c7656",
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33"
+     ],
+     "free": true
+    },
+    {
+     "id": "band",
+     "label": {
+      "ar": "الشريط",
+      "en": "Band"
+     },
+     "default": "#4a5236",
+     "palette": [
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a"
+     ],
+     "free": true
+    }
+   ],
+   "hidesHair": true
+  },
+  {
+   "id": "hat_boonie_m",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "قبعة صحراوية",
+    "en": "Boonie hat"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "القبعة",
+      "en": "Hat"
+     },
+     "default": "#c2a27c",
+     "palette": [
+      "#c2a27c",
+      "#b89870",
+      "#a88b64",
+      "#d4bc94",
+      "#8c7656",
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a"
+     ],
+     "free": true
+    },
+    {
+     "id": "band",
+     "label": {
+      "ar": "الشريط",
+      "en": "Band"
+     },
+     "default": "#8c7656",
+     "palette": [
+      "#c2a27c",
+      "#b89870",
+      "#a88b64",
+      "#d4bc94",
+      "#8c7656",
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a"
+     ],
+     "free": true
+    }
+   ],
+   "hidesHair": true
+  },
+  {
+   "id": "cap_baseball_m",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "كاب",
+    "en": "Baseball cap"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "القبعة",
+      "en": "Hat"
+     },
+     "default": "#131315",
+     "palette": [
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368"
+     ],
+     "free": true
+    },
+    {
+     "id": "band",
+     "label": {
+      "ar": "الشريط",
+      "en": "Band"
+     },
+     "default": "#131315",
+     "palette": [
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368"
+     ],
+     "free": true
+    }
+   ],
+   "hidesHair": true
+  },
+  {
+   "id": "beanie_m",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "طاقية صوف",
+    "en": "Beanie"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "القبعة",
+      "en": "Hat"
+     },
+     "default": "#2f3336",
+     "palette": [
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368",
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33"
+     ],
+     "free": true
+    },
+    {
+     "id": "band",
+     "label": {
+      "ar": "الشريط",
+      "en": "Band"
+     },
+     "default": "#2f3336",
+     "palette": [
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368",
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33"
+     ],
+     "free": true
+    }
+   ],
+   "hidesHair": true
+  },
+  {
+   "id": "hat_cowboy_trail_f",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "قبعة رعاة بقر مهترئة",
+    "en": "Weathered trail hat"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "القبعة",
+      "en": "Hat"
+     },
+     "default": "#6b5a44",
+     "palette": [
+      "#6b5a44",
+      "#8a7356",
+      "#4a3b2e",
+      "#3b3a34",
+      "#7a6a52",
+      "#a38c6a",
+      "#2f2a24",
+      "#5a4632"
+     ],
+     "free": true
+    },
+    {
+     "id": "band",
+     "label": {
+      "ar": "الشريط",
+      "en": "Band"
+     },
+     "default": "#3b2a1f",
+     "palette": [
+      "#3b2a1f",
+      "#5a3a24",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c"
+     ],
+     "free": true
+    }
+   ],
+   "hidesHair": true
+  },
+  {
+   "id": "hat_cowboy_flat_f",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "قبعة رعاة بقر مسطحة",
+    "en": "Flat-top cowboy hat"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "القبعة",
+      "en": "Hat"
+     },
+     "default": "#2f2a24",
+     "palette": [
+      "#6b5a44",
+      "#8a7356",
+      "#4a3b2e",
+      "#3b3a34",
+      "#7a6a52",
+      "#a38c6a",
+      "#2f2a24",
+      "#5a4632",
+      "#131315",
+      "#e9e2d0"
+     ],
+     "free": true
+    },
+    {
+     "id": "band",
+     "label": {
+      "ar": "الشريط",
+      "en": "Band"
+     },
+     "default": "#5a3a24",
+     "palette": [
+      "#3b2a1f",
+      "#5a3a24",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c",
+      "#c7a56a"
+     ],
+     "free": true
+    }
+   ],
+   "hidesHair": true
+  },
+  {
+   "id": "hat_gambler_f",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "قبعة المقامر",
+    "en": "Gambler hat"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "القبعة",
+      "en": "Hat"
+     },
+     "default": "#131315",
+     "palette": [
+      "#131315",
+      "#2b2420",
+      "#3b2a1f",
+      "#1a2230",
+      "#30282a",
+      "#4a2f4a",
+      "#5a2230"
+     ],
+     "free": true
+    },
+    {
+     "id": "band",
+     "label": {
+      "ar": "الشريط",
+      "en": "Band"
+     },
+     "default": "#5a2230",
+     "palette": [
+      "#131315",
+      "#2b2420",
+      "#3b2a1f",
+      "#1a2230",
+      "#30282a",
+      "#4a2f4a",
+      "#5a2230",
+      "#c7a56a"
+     ],
+     "free": true
+    }
+   ],
+   "hidesHair": true
+  },
+  {
+   "id": "cap_patrol_f",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "قبعة دورية",
+    "en": "Patrol cap"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "القبعة",
+      "en": "Hat"
+     },
+     "default": "#4a5236",
+     "palette": [
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a",
+      "#c2a27c",
+      "#b89870",
+      "#a88b64",
+      "#d4bc94",
+      "#8c7656",
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33"
+     ],
+     "free": true
+    },
+    {
+     "id": "band",
+     "label": {
+      "ar": "الشريط",
+      "en": "Band"
+     },
+     "default": "#4a5236",
+     "palette": [
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a"
+     ],
+     "free": true
+    }
+   ],
+   "hidesHair": true
+  },
+  {
+   "id": "hat_boonie_f",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "قبعة صحراوية",
+    "en": "Boonie hat"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "القبعة",
+      "en": "Hat"
+     },
+     "default": "#c2a27c",
+     "palette": [
+      "#c2a27c",
+      "#b89870",
+      "#a88b64",
+      "#d4bc94",
+      "#8c7656",
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a"
+     ],
+     "free": true
+    },
+    {
+     "id": "band",
+     "label": {
+      "ar": "الشريط",
+      "en": "Band"
+     },
+     "default": "#8c7656",
+     "palette": [
+      "#c2a27c",
+      "#b89870",
+      "#a88b64",
+      "#d4bc94",
+      "#8c7656",
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a"
+     ],
+     "free": true
+    }
+   ],
+   "hidesHair": true
+  },
+  {
+   "id": "cap_baseball_f",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "كاب",
+    "en": "Baseball cap"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "القبعة",
+      "en": "Hat"
+     },
+     "default": "#131315",
+     "palette": [
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368"
+     ],
+     "free": true
+    },
+    {
+     "id": "band",
+     "label": {
+      "ar": "الشريط",
+      "en": "Band"
+     },
+     "default": "#131315",
+     "palette": [
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368"
+     ],
+     "free": true
+    }
+   ],
+   "hidesHair": true
+  },
+  {
+   "id": "beanie_f",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "طاقية صوف",
+    "en": "Beanie"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "القبعة",
+      "en": "Hat"
+     },
+     "default": "#2f3336",
+     "palette": [
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368",
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33"
+     ],
+     "free": true
+    },
+    {
+     "id": "band",
+     "label": {
+      "ar": "الشريط",
+      "en": "Band"
+     },
+     "default": "#2f3336",
+     "palette": [
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368",
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33"
+     ],
+     "free": true
+    }
+   ],
+   "hidesHair": true
+  },
+  {
    "id": "ninja_mask",
    "bodies": [
     "M"
@@ -3254,6 +6041,685 @@
       "#4a3020"
      ],
      "free": false
+    }
+   ]
+  },
+  {
+   "id": "niqab_classic",
+   "slot": "face",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "نقاب يومي",
+    "en": "Niqab · everyday"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "النقاب",
+      "en": "Niqab"
+     },
+     "default": "#131315",
+     "palette": [
+      "#131315",
+      "#1c1c20",
+      "#25252b",
+      "#2b2420",
+      "#1a2230",
+      "#30282a",
+      "#4a2f4a",
+      "#5a2230",
+      "#2a4a55",
+      "#e9e2d0"
+     ],
+     "free": true
+    }
+   ]
+  },
+  {
+   "id": "niqab_long",
+   "slot": "face",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "نقاب طويل منسدل",
+    "en": "Niqab · long drape"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "النقاب",
+      "en": "Niqab"
+     },
+     "default": "#131315",
+     "palette": [
+      "#131315",
+      "#1c1c20",
+      "#25252b",
+      "#2b2420",
+      "#1a2230",
+      "#30282a",
+      "#4a2f4a",
+      "#5a2230",
+      "#2a4a55",
+      "#e9e2d0"
+     ],
+     "free": true
+    }
+   ]
+  },
+  {
+   "id": "niqab_formal",
+   "slot": "face",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "نقاب رسمي بطبقتين",
+    "en": "Niqab · layered formal"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "النقاب",
+      "en": "Niqab"
+     },
+     "default": "#131315",
+     "palette": [
+      "#131315",
+      "#1c1c20",
+      "#25252b",
+      "#2b2420",
+      "#1a2230",
+      "#30282a",
+      "#4a2f4a",
+      "#5a2230",
+      "#2a4a55",
+      "#e9e2d0"
+     ],
+     "free": true
+    },
+    {
+     "id": "trim",
+     "label": {
+      "ar": "حافة مطرزة",
+      "en": "Embroidered edge"
+     },
+     "default": "#c7a56a",
+     "palette": [
+      "#C7A56A",
+      "#dcbb78",
+      "#c9ccd2",
+      "#c9977a",
+      "#131315",
+      "#5a2230"
+     ],
+     "free": false
+    }
+   ]
+  },
+  {
+   "id": "vest_western",
+   "slot": "vest",
+   "bodies": [
+    "M",
+    "F"
+   ],
+   "label": {
+    "ar": "صديري غربي",
+    "en": "Western vest"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "صديري غربي",
+      "en": "Western vest"
+     },
+     "default": "#5a3a24",
+     "palette": [
+      "#3b2a1f",
+      "#5a3a24",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c",
+      "#6b5a44",
+      "#8a7356",
+      "#4a3b2e",
+      "#3b3a34",
+      "#7a6a52",
+      "#a38c6a",
+      "#2f2a24",
+      "#5a4632",
+      "#131315"
+     ],
+     "free": true
+    },
+    {
+     "id": "trim",
+     "label": {
+      "ar": "التفاصيل",
+      "en": "Details"
+     },
+     "default": "#c9ccd2",
+     "palette": [
+      "#C7A56A",
+      "#dcbb78",
+      "#c9ccd2",
+      "#c9977a",
+      "#131315"
+     ],
+     "free": true
+    }
+   ]
+  },
+  {
+   "id": "vest_tactical",
+   "slot": "vest",
+   "bodies": [
+    "M",
+    "F"
+   ],
+   "label": {
+    "ar": "سترة تكتيكية",
+    "en": "Utility vest"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "سترة تكتيكية",
+      "en": "Utility vest"
+     },
+     "default": "#4a5236",
+     "palette": [
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a",
+      "#c2a27c",
+      "#b89870",
+      "#a88b64",
+      "#d4bc94",
+      "#8c7656",
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33"
+     ],
+     "free": true
+    },
+    {
+     "id": "trim",
+     "label": {
+      "ar": "التفاصيل",
+      "en": "Details"
+     },
+     "default": "#3b4030",
+     "palette": [
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a",
+      "#c2a27c",
+      "#b89870",
+      "#a88b64",
+      "#d4bc94",
+      "#8c7656",
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33"
+     ],
+     "free": true
+    }
+   ]
+  },
+  {
+   "id": "plate_carrier",
+   "slot": "vest",
+   "bodies": [
+    "M",
+    "F"
+   ],
+   "label": {
+    "ar": "سترة واقية",
+    "en": "Plate carrier"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "سترة واقية",
+      "en": "Plate carrier"
+     },
+     "default": "#2f3336",
+     "palette": [
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33",
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a",
+      "#c2a27c",
+      "#b89870",
+      "#a88b64",
+      "#d4bc94",
+      "#8c7656"
+     ],
+     "free": true
+    },
+    {
+     "id": "trim",
+     "label": {
+      "ar": "التفاصيل",
+      "en": "Details"
+     },
+     "default": "#1d2023",
+     "palette": [
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33",
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a"
+     ],
+     "free": true
+    }
+   ]
+  },
+  {
+   "id": "boots_western",
+   "slot": "feet",
+   "bodies": [
+    "M",
+    "F"
+   ],
+   "label": {
+    "ar": "جزمة رعاة بقر",
+    "en": "Western boots"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "جزمة رعاة بقر",
+      "en": "Western boots"
+     },
+     "default": "#5a3a24",
+     "palette": [
+      "#3b2a1f",
+      "#5a3a24",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c",
+      "#131315",
+      "#8c7656"
+     ],
+     "free": true
+    },
+    {
+     "id": "trim",
+     "label": {
+      "ar": "التفاصيل",
+      "en": "Details"
+     },
+     "default": "#2f2a24",
+     "palette": [
+      "#3b2a1f",
+      "#5a3a24",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c"
+     ],
+     "free": true
+    }
+   ]
+  },
+  {
+   "id": "boots_combat",
+   "slot": "feet",
+   "bodies": [
+    "M",
+    "F"
+   ],
+   "label": {
+    "ar": "جزمة عسكرية",
+    "en": "Combat boots"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "جزمة عسكرية",
+      "en": "Combat boots"
+     },
+     "default": "#17161a",
+     "palette": [
+      "#3b2a1f",
+      "#5a3a24",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c",
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33"
+     ],
+     "free": true
+    },
+    {
+     "id": "trim",
+     "label": {
+      "ar": "التفاصيل",
+      "en": "Details"
+     },
+     "default": "#1d2023",
+     "palette": [
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33"
+     ],
+     "free": true
+    }
+   ]
+  },
+  {
+   "id": "boots_desert",
+   "slot": "feet",
+   "bodies": [
+    "M",
+    "F"
+   ],
+   "label": {
+    "ar": "جزمة صحراوية",
+    "en": "Desert boots"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "جزمة صحراوية",
+      "en": "Desert boots"
+     },
+     "default": "#b89870",
+     "palette": [
+      "#c2a27c",
+      "#b89870",
+      "#a88b64",
+      "#d4bc94",
+      "#8c7656"
+     ],
+     "free": true
+    },
+    {
+     "id": "trim",
+     "label": {
+      "ar": "التفاصيل",
+      "en": "Details"
+     },
+     "default": "#5a4632",
+     "palette": [
+      "#6b5a44",
+      "#8a7356",
+      "#4a3b2e",
+      "#3b3a34",
+      "#7a6a52",
+      "#a38c6a",
+      "#2f2a24",
+      "#5a4632"
+     ],
+     "free": true
+    }
+   ]
+  },
+  {
+   "id": "gloves_leather",
+   "slot": "hands",
+   "bodies": [
+    "M",
+    "F"
+   ],
+   "label": {
+    "ar": "قفازات جلدية",
+    "en": "Leather gloves"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "قفازات جلدية",
+      "en": "Leather gloves"
+     },
+     "default": "#3b2a1f",
+     "palette": [
+      "#3b2a1f",
+      "#5a3a24",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c"
+     ],
+     "free": true
+    },
+    {
+     "id": "trim",
+     "label": {
+      "ar": "التفاصيل",
+      "en": "Details"
+     },
+     "default": "#3b2a1f",
+     "palette": [
+      "#3b2a1f",
+      "#5a3a24",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c"
+     ],
+     "free": true
+    }
+   ]
+  },
+  {
+   "id": "gloves_tactical",
+   "slot": "hands",
+   "bodies": [
+    "M",
+    "F"
+   ],
+   "label": {
+    "ar": "قفازات تكتيكية",
+    "en": "Tactical gloves"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "قفازات تكتيكية",
+      "en": "Tactical gloves"
+     },
+     "default": "#2f3336",
+     "palette": [
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33",
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a",
+      "#c2a27c",
+      "#b89870",
+      "#a88b64",
+      "#d4bc94",
+      "#8c7656"
+     ],
+     "free": true
+    },
+    {
+     "id": "trim",
+     "label": {
+      "ar": "التفاصيل",
+      "en": "Details"
+     },
+     "default": "#1d2023",
+     "palette": [
+      "#2f3336",
+      "#3b4045",
+      "#1d2023",
+      "#4a5055",
+      "#5f6368",
+      "#2a2e33"
+     ],
+     "free": true
+    }
+   ]
+  },
+  {
+   "id": "neck_bandana",
+   "slot": "neck",
+   "bodies": [
+    "M",
+    "F"
+   ],
+   "label": {
+    "ar": "منديل الرقبة",
+    "en": "Neckerchief"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "منديل الرقبة",
+      "en": "Neckerchief"
+     },
+     "default": "#8c2a2a",
+     "palette": [
+      "#d9cdb4",
+      "#e9e2d0",
+      "#8c2a2a",
+      "#3b5f9a",
+      "#5a6b4a",
+      "#f2f0ea",
+      "#2f3a4a",
+      "#7a5a3a",
+      "#131315",
+      "#f1eee6",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#d96a2a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#d9a441",
+      "#5f6368"
+     ],
+     "free": true
+    },
+    {
+     "id": "trim",
+     "label": {
+      "ar": "التفاصيل",
+      "en": "Details"
+     },
+     "default": "#8c2a2a",
+     "palette": [
+      "#d9cdb4",
+      "#e9e2d0",
+      "#8c2a2a",
+      "#3b5f9a",
+      "#5a6b4a",
+      "#f2f0ea",
+      "#2f3a4a",
+      "#7a5a3a"
+     ],
+     "free": true
+    }
+   ]
+  },
+  {
+   "id": "neck_scarf",
+   "slot": "neck",
+   "bodies": [
+    "M",
+    "F"
+   ],
+   "label": {
+    "ar": "وشاح صحراوي",
+    "en": "Desert scarf"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "وشاح صحراوي",
+      "en": "Desert scarf"
+     },
+     "default": "#c2a27c",
+     "palette": [
+      "#c2a27c",
+      "#b89870",
+      "#a88b64",
+      "#d4bc94",
+      "#8c7656",
+      "#4a5236",
+      "#5a6040",
+      "#3b4030",
+      "#6b6a4a",
+      "#2f3328",
+      "#4a4a3a",
+      "#131315",
+      "#e9e2d0"
+     ],
+     "free": true
+    },
+    {
+     "id": "trim",
+     "label": {
+      "ar": "التفاصيل",
+      "en": "Details"
+     },
+     "default": "#c2a27c",
+     "palette": [
+      "#c2a27c",
+      "#b89870",
+      "#a88b64",
+      "#d4bc94",
+      "#8c7656"
+     ],
+     "free": true
     }
    ]
   }

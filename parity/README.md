@@ -1,4 +1,4 @@
-# Visual parity fixtures (catalog 2026.12.0)
+# Visual parity fixtures (catalog 2026.12.2)
 
 Six fictional avatar records (`fixtures/kit_fixture_NN.json`, also as one portable envelope
 `fixtures/all.awards-avatars.json`) and what the Program's assembler makes of them (`renders/`, listed in `parity.json`).

@@ -1,14 +1,14 @@
-import { initChrome } from './site.js';
+import { initChrome, v } from './site.js';
 import { label, onLang } from './i18n.js';
 
 initChrome();
 
 const box = document.querySelector('[data-wardrobe]');
 if (box) {
-  fetch('/catalog/catalog.json').then((r) => r.json()).then((catalog) => {
+  fetch(v('/catalog/catalog.json')).then((r) => r.json()).then((catalog) => {
     const items = [
-      ...catalog.outfits.map((it) => ({ it, src: `/catalog/thumbs/outfits/${it.id}.png` })),
-      ...catalog.headwear.map((it) => ({ it, src: `/catalog/thumbs/headwear/${it.id}.png` })),
+      ...catalog.outfits.map((it) => ({ it, src: v(`/catalog/thumbs/outfits/${it.id}.png`) })),
+      ...catalog.headwear.map((it) => ({ it, src: v(`/catalog/thumbs/headwear/${it.id}.png`) })),
     ];
     const render = () => {
       box.textContent = '';

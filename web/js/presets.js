@@ -335,3 +335,78 @@ export function wearsLook(a, look) {
   return Object.entries(look.colors).every(([k, v]) => (c[k] || '').toLowerCase() === v)
     && (!look.headwear || (a.clothing.headwear?.id === look.headwear.id && (a.clothing.headwear.colors?.main || '').toLowerCase() === look.headwear.colors.main));
 }
+
+// ------------------------------------------------------------------------------------------------- «أطقم الألعاب»
+/** Words at the ends of the beard controls. */
+export const BEARD_ENDS = {
+  beard_length: [{ ar: 'أقصر', en: 'Shorter' }, { ar: 'أطول', en: 'Longer' }],
+  mustache_size: [{ ar: 'أخف', en: 'Lighter' }, { ar: 'أكثف', en: 'Fuller' }],
+};
+
+export const SET_FAMILIES = [
+  { id: 'western', label: L('الغرب الأمريكي', 'Western frontier') },
+  { id: 'military', label: L('عسكري حديث', 'Modern military') },
+  { id: 'street', label: L('ألعاب الشارع', 'Street and gaming') },
+];
+
+/**
+ * Complete game-inspired sets (original designs). outfit = the kit outfit without its _m / _f; hat = headwear without _m / _f;
+ * layers = accessory ids (vest / feet / hands / neck slots), each with its colours. Any garment can be swapped for the same
+ * slot of another set in the studio.
+ */
+export const GAME_SETS = [
+  { id: 'rider', family: 'western', label: L('راكب الدروب', 'Trail rider'), outfit: 'western_rider',
+    colors: { main: '#6b5a44', shirt: '#d9cdb4', denim: '#2c3e5c', leather: '#3b2a1f' }, hat: { id: 'hat_cowboy_trail', colors: { main: '#6b5a44', band: '#3b2a1f' } },
+    layers: [{ id: 'neck_bandana', colors: { main: '#8c2a2a', trim: '#8c2a2a' } }, { id: 'gloves_leather', colors: { main: '#5a3a24', trim: '#5a3a24' } }, { id: 'boots_western', colors: { main: '#5a3a24', trim: '#2f2a24' } }] },
+  { id: 'gunslinger', family: 'western', label: L('رامي الغرب', 'Gunslinger'), outfit: 'western_gunslinger',
+    colors: { shirt: '#8c2a2a', yoke: '#2f2a24', denim: '#22304a', leather: '#5a3a24' }, hat: { id: 'hat_cowboy_flat', colors: { main: '#2f2a24', band: '#5a3a24' } },
+    layers: [{ id: 'vest_western', colors: { main: '#17161a', trim: '#c9ccd2' } }, { id: 'neck_bandana', colors: { main: '#131315', trim: '#131315' } }, { id: 'boots_western', colors: { main: '#17161a', trim: '#2f2a24' } }] },
+  { id: 'gambler', family: 'western', label: L('مقامر الصالون', 'Saloon gambler'), outfit: 'western_gambler',
+    colors: { main: '#131315', vest: '#5a2230', shirt: '#f2f0ea', tie: '#131315' }, hat: { id: 'hat_gambler', colors: { main: '#131315', band: '#5a2230' } },
+    layers: [{ id: 'boots_western', colors: { main: '#131315', trim: '#17161a' } }] },
+  { id: 'field', family: 'military', label: L('زي ميداني', 'Field uniform'), outfit: 'mil_field',
+    colors: { main: '#4a5236', trousers: '#5a6040', leather: '#2f2a24' }, hat: { id: 'cap_patrol', colors: { main: '#4a5236', band: '#4a5236' } },
+    layers: [{ id: 'gloves_tactical', colors: { main: '#3b4030', trim: '#2f3328' } }, { id: 'boots_combat', colors: { main: '#17161a', trim: '#1d2023' } }] },
+  { id: 'desert', family: 'military', label: L('دورية صحراوية', 'Desert patrol'), outfit: 'mil_desert',
+    colors: { shirt: '#c2a27c', trousers: '#b89870', leather: '#8c7656' }, hat: { id: 'hat_boonie', colors: { main: '#c2a27c', band: '#8c7656' } },
+    layers: [{ id: 'vest_tactical', colors: { main: '#a88b64', trim: '#8c7656' } }, { id: 'neck_scarf', colors: { main: '#d4bc94', trim: '#c2a27c' } },
+      { id: 'gloves_tactical', colors: { main: '#b89870', trim: '#8c7656' } }, { id: 'boots_desert', colors: { main: '#b89870', trim: '#5a4632' } }] },
+  { id: 'urban', family: 'military', label: L('تكتيكي حضري', 'Urban tactical'), outfit: 'mil_urban',
+    colors: { torso: '#5f6368', main: '#2f3336', trousers: '#3b4045', leather: '#1d2023' }, hat: { id: 'cap_baseball', colors: { main: '#1d2023', band: '#1d2023' } },
+    layers: [{ id: 'plate_carrier', colors: { main: '#2f3336', trim: '#1d2023' } }, { id: 'gloves_tactical', colors: { main: '#1d2023', trim: '#1d2023' } }, { id: 'boots_combat', colors: { main: '#17161a', trim: '#1d2023' } }] },
+  { id: 'racing', family: 'street', label: L('جاكيت سباق', 'Racing jacket'), outfit: 'street_racing',
+    colors: { main: '#8b1e2d', accent: '#f1eee6', rib: '#131315', joggers: '#131315' }, hat: { id: 'cap_baseball', colors: { main: '#131315', band: '#131315' } }, layers: [] },
+  { id: 'tech', family: 'street', label: L('ستريت تقني', 'Street tech'), outfit: 'street_tech',
+    colors: { main: '#2f3336', accent: '#d96a2a', joggers: '#1d2023', shoes: '#f1eee6' }, hat: { id: 'beanie', colors: { main: '#1d2023', band: '#1d2023' } },
+    layers: [{ id: 'gloves_tactical', colors: { main: '#1d2023', trim: '#d96a2a' } }] },
+  { id: 'action', family: 'street', label: L('بطل المدينة', 'Urban action'), outfit: 'street_action',
+    colors: { jacket: '#17161a', tee: '#f1eee6', denim: '#22304a', belt: '#3b2a1f' }, hat: null,
+    layers: [{ id: 'gloves_leather', colors: { main: '#17161a', trim: '#17161a' } }, { id: 'boots_combat', colors: { main: '#17161a', trim: '#1d2023' } }] },
+];
+const LAYER_SLOTS = ['vest', 'feet', 'hands', 'neck'];
+const KEEP_HEAD = ['hijab', 'shayla', 'niqab'];
+
+/** Put a whole set on (in place): outfit, hat and layers. Face, beard, body, glasses and a niqab with its scarf stay. */
+export function applySet(a, set, base, catalog) {
+  const b = base === 'F' ? 'f' : 'm';
+  const outfitId = `${set.outfit}_${b}`;
+  const outfit = catalog.outfits.find((o) => o.id === outfitId);
+  a.clothing.outfit = { id: outfitId, colors: { ...set.colors } };
+  const allowed = outfit?.allowsHeadwear || [];
+  const keep = a.clothing.headwear && KEEP_HEAD.includes(a.clothing.headwear.id) && allowed.includes(a.clothing.headwear.id);
+  if (!keep) {
+    if (set.hat && allowed.includes(`${set.hat.id}_${b}`)) a.clothing.headwear = { id: `${set.hat.id}_${b}`, colors: { ...set.hat.colors } };
+    else delete a.clothing.headwear;
+  }
+  const slotOf = (id) => catalog.accessories.find((x) => x.id === id)?.slot;
+  a.accessories = (a.accessories || []).filter((x) => !LAYER_SLOTS.includes(slotOf(x.id)));
+  for (const l of set.layers) if ((outfit?.layers || []).includes(slotOf(l.id))) a.accessories.push({ id: l.id, colors: { ...l.colors } });
+}
+
+/** Is this set worn (its outfit, and exactly its layers)? */
+export function wearsSet(a, set, base) {
+  const b = base === 'F' ? 'f' : 'm';
+  if (a.clothing.outfit.id !== `${set.outfit}_${b}`) return false;
+  const ids = (a.accessories || []).map((x) => x.id).filter((id) => !id.startsWith('glasses_') && !id.startsWith('niqab_')).sort().join(',');
+  return ids === set.layers.map((l) => l.id).sort().join(',');
+}

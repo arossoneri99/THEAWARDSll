@@ -1,5 +1,5 @@
 {
- "catalogVersion": "2026.12.0",
+ "catalogVersion": "2026.12.2",
  "rigHeight": 1.75,
  "expressionKeys": [
   "blink",
@@ -16,6 +16,246 @@
   1.1
  ],
  "parts": {
+  "accessories/boots_combat:F": {
+   "file": "acc_boots_combat_F.glb",
+   "bytes": 145908,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Glasses",
+     "lod1": "Glasses_LOD1",
+     "kind": "body",
+     "tris": [
+      1168,
+      758
+     ],
+     "verts": 748,
+     "morphs": [],
+     "expressions": [],
+     "materials": [
+      "main",
+      "trim"
+     ]
+    }
+   ],
+   "dyn": [],
+   "materials": {
+    "main": {
+     "class": "Satin",
+     "color": "#3b2a1f",
+     "rough": 0.48,
+     "metal": 0.0,
+     "slot": "main"
+    },
+    "trim": {
+     "class": "Cloth",
+     "color": "#1c1a18",
+     "rough": 0.6,
+     "metal": 0.0,
+     "slot": "trim"
+    }
+   }
+  },
+  "accessories/boots_combat:M": {
+   "file": "acc_boots_combat_M.glb",
+   "bytes": 146064,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Glasses",
+     "lod1": "Glasses_LOD1",
+     "kind": "body",
+     "tris": [
+      1168,
+      758
+     ],
+     "verts": 748,
+     "morphs": [],
+     "expressions": [],
+     "materials": [
+      "main",
+      "trim"
+     ]
+    }
+   ],
+   "dyn": [],
+   "materials": {
+    "main": {
+     "class": "Satin",
+     "color": "#3b2a1f",
+     "rough": 0.48,
+     "metal": 0.0,
+     "slot": "main"
+    },
+    "trim": {
+     "class": "Cloth",
+     "color": "#1c1a18",
+     "rough": 0.6,
+     "metal": 0.0,
+     "slot": "trim"
+    }
+   }
+  },
+  "accessories/boots_desert:F": {
+   "file": "acc_boots_desert_F.glb",
+   "bytes": 146148,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Glasses",
+     "lod1": "Glasses_LOD1",
+     "kind": "body",
+     "tris": [
+      1168,
+      758
+     ],
+     "verts": 748,
+     "morphs": [],
+     "expressions": [],
+     "materials": [
+      "main",
+      "trim"
+     ]
+    }
+   ],
+   "dyn": [],
+   "materials": {
+    "main": {
+     "class": "Satin",
+     "color": "#3b2a1f",
+     "rough": 0.48,
+     "metal": 0.0,
+     "slot": "main"
+    },
+    "trim": {
+     "class": "Cloth",
+     "color": "#1c1a18",
+     "rough": 0.6,
+     "metal": 0.0,
+     "slot": "trim"
+    }
+   }
+  },
+  "accessories/boots_desert:M": {
+   "file": "acc_boots_desert_M.glb",
+   "bytes": 146304,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Glasses",
+     "lod1": "Glasses_LOD1",
+     "kind": "body",
+     "tris": [
+      1168,
+      758
+     ],
+     "verts": 748,
+     "morphs": [],
+     "expressions": [],
+     "materials": [
+      "main",
+      "trim"
+     ]
+    }
+   ],
+   "dyn": [],
+   "materials": {
+    "main": {
+     "class": "Satin",
+     "color": "#3b2a1f",
+     "rough": 0.48,
+     "metal": 0.0,
+     "slot": "main"
+    },
+    "trim": {
+     "class": "Cloth",
+     "color": "#1c1a18",
+     "rough": 0.6,
+     "metal": 0.0,
+     "slot": "trim"
+    }
+   }
+  },
+  "accessories/boots_western:F": {
+   "file": "acc_boots_western_F.glb",
+   "bytes": 127512,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Glasses",
+     "lod1": "Glasses_LOD1",
+     "kind": "body",
+     "tris": [
+      1124,
+      730
+     ],
+     "verts": 606,
+     "morphs": [],
+     "expressions": [],
+     "materials": [
+      "main",
+      "trim"
+     ]
+    }
+   ],
+   "dyn": [],
+   "materials": {
+    "main": {
+     "class": "Satin",
+     "color": "#3b2a1f",
+     "rough": 0.48,
+     "metal": 0.0,
+     "slot": "main"
+    },
+    "trim": {
+     "class": "Cloth",
+     "color": "#1c1a18",
+     "rough": 0.6,
+     "metal": 0.0,
+     "slot": "trim"
+    }
+   }
+  },
+  "accessories/boots_western:M": {
+   "file": "acc_boots_western_M.glb",
+   "bytes": 127512,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Glasses",
+     "lod1": "Glasses_LOD1",
+     "kind": "body",
+     "tris": [
+      1124,
+      730
+     ],
+     "verts": 606,
+     "morphs": [],
+     "expressions": [],
+     "materials": [
+      "main",
+      "trim"
+     ]
+    }
+   ],
+   "dyn": [],
+   "materials": {
+    "main": {
+     "class": "Satin",
+     "color": "#3b2a1f",
+     "rough": 0.48,
+     "metal": 0.0,
+     "slot": "main"
+    },
+    "trim": {
+     "class": "Cloth",
+     "color": "#1c1a18",
+     "rough": 0.6,
+     "metal": 0.0,
+     "slot": "trim"
+    }
+   }
+  },
   "accessories/glasses_aviator:F": {
    "file": "acc_glasses_aviator_F.glb",
    "bytes": 689436,
@@ -466,6 +706,973 @@
     }
    }
   },
+  "accessories/gloves_leather:F": {
+   "file": "acc_gloves_leather_F.glb",
+   "bytes": 574668,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Glasses",
+     "lod1": "Glasses_LOD1",
+     "kind": "body",
+     "tris": [
+      7056,
+      3175
+     ],
+     "verts": 3602,
+     "morphs": [],
+     "expressions": [],
+     "materials": [
+      "main"
+     ]
+    }
+   ],
+   "dyn": [],
+   "materials": {
+    "main": {
+     "class": "Satin",
+     "color": "#3b2a1f",
+     "rough": 0.48,
+     "metal": 0.0,
+     "slot": "main"
+    }
+   }
+  },
+  "accessories/gloves_leather:M": {
+   "file": "acc_gloves_leather_M.glb",
+   "bytes": 576188,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Glasses",
+     "lod1": "Glasses_LOD1",
+     "kind": "body",
+     "tris": [
+      7056,
+      3175
+     ],
+     "verts": 3602,
+     "morphs": [],
+     "expressions": [],
+     "materials": [
+      "main"
+     ]
+    }
+   ],
+   "dyn": [],
+   "materials": {
+    "main": {
+     "class": "Satin",
+     "color": "#3b2a1f",
+     "rough": 0.48,
+     "metal": 0.0,
+     "slot": "main"
+    }
+   }
+  },
+  "accessories/gloves_tactical:F": {
+   "file": "acc_gloves_tactical_F.glb",
+   "bytes": 585176,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Glasses",
+     "lod1": "Glasses_LOD1",
+     "kind": "body",
+     "tris": [
+      7080,
+      3185
+     ],
+     "verts": 3618,
+     "morphs": [],
+     "expressions": [],
+     "materials": [
+      "main",
+      "trim"
+     ]
+    }
+   ],
+   "dyn": [],
+   "materials": {
+    "main": {
+     "class": "Satin",
+     "color": "#3b2a1f",
+     "rough": 0.48,
+     "metal": 0.0,
+     "slot": "main"
+    },
+    "trim": {
+     "class": "Cloth",
+     "color": "#1c1a18",
+     "rough": 0.6,
+     "metal": 0.0,
+     "slot": "trim"
+    }
+   }
+  },
+  "accessories/gloves_tactical:M": {
+   "file": "acc_gloves_tactical_M.glb",
+   "bytes": 586212,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Glasses",
+     "lod1": "Glasses_LOD1",
+     "kind": "body",
+     "tris": [
+      7080,
+      3185
+     ],
+     "verts": 3618,
+     "morphs": [],
+     "expressions": [],
+     "materials": [
+      "main",
+      "trim"
+     ]
+    }
+   ],
+   "dyn": [],
+   "materials": {
+    "main": {
+     "class": "Satin",
+     "color": "#3b2a1f",
+     "rough": 0.48,
+     "metal": 0.0,
+     "slot": "main"
+    },
+    "trim": {
+     "class": "Cloth",
+     "color": "#1c1a18",
+     "rough": 0.6,
+     "metal": 0.0,
+     "slot": "trim"
+    }
+   }
+  },
+  "accessories/neck_bandana:F": {
+   "file": "acc_neck_bandana_F.glb",
+   "bytes": 240744,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Glasses",
+     "lod1": "Glasses_LOD1",
+     "kind": "body",
+     "tris": [
+      440,
+      260
+     ],
+     "verts": 270,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "chin_length",
+      "chin_pointed",
+      "eye_height",
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "main"
+     ]
+    }
+   ],
+   "dyn": [],
+   "materials": {
+    "main": {
+     "class": "Cloth",
+     "color": "#4a4a3a",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.35,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    }
+   }
+  },
+  "accessories/neck_bandana:M": {
+   "file": "acc_neck_bandana_M.glb",
+   "bytes": 254740,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Glasses",
+     "lod1": "Glasses_LOD1",
+     "kind": "body",
+     "tris": [
+      440,
+      260
+     ],
+     "verts": 270,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "chin_length",
+      "chin_forward",
+      "chin_pointed",
+      "eye_height",
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "main"
+     ]
+    }
+   ],
+   "dyn": [],
+   "materials": {
+    "main": {
+     "class": "Cloth",
+     "color": "#4a4a3a",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.35,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    }
+   }
+  },
+  "accessories/neck_scarf:F": {
+   "file": "acc_neck_scarf_F.glb",
+   "bytes": 525260,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Glasses",
+     "lod1": "Glasses_LOD1",
+     "kind": "body",
+     "tris": [
+      1260,
+      377
+     ],
+     "verts": 756,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "chin_length",
+      "chin_pointed",
+      "eye_height",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "main"
+     ]
+    }
+   ],
+   "dyn": [],
+   "materials": {
+    "main": {
+     "class": "Cloth",
+     "color": "#4a4a3a",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.35,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    }
+   }
+  },
+  "accessories/neck_scarf:M": {
+   "file": "acc_neck_scarf_M.glb",
+   "bytes": 568928,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Glasses",
+     "lod1": "Glasses_LOD1",
+     "kind": "body",
+     "tris": [
+      1260,
+      378
+     ],
+     "verts": 756,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "jaw_width",
+      "chin_length",
+      "chin_forward",
+      "chin_pointed",
+      "eye_height",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "main"
+     ]
+    }
+   ],
+   "dyn": [],
+   "materials": {
+    "main": {
+     "class": "Cloth",
+     "color": "#4a4a3a",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.35,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    }
+   }
+  },
+  "accessories/niqab_classic:F": {
+   "file": "acc_niqab_classic_F.glb",
+   "bytes": 3206260,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Glasses",
+     "lod1": "Glasses_LOD1",
+     "kind": "body",
+     "tris": [
+      5922,
+      2071
+     ],
+     "verts": 3460,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "jaw_width",
+      "jaw_angle",
+      "chin_length",
+      "chin_forward",
+      "chin_pointed",
+      "cheek_fullness",
+      "cheekbones",
+      "brow_height",
+      "brow_tilt",
+      "brow_depth",
+      "eye_spacing",
+      "eye_height",
+      "eye_openness",
+      "eye_bags",
+      "nose_width",
+      "nose_length",
+      "nose_projection",
+      "nose_bridge",
+      "nose_tip",
+      "nostril_width",
+      "mouth_width",
+      "mouth_height",
+      "lip_upper",
+      "lip_lower",
+      "lip_height",
+      "mouth_corners",
+      "cupids_bow",
+      "ear_size",
+      "ear_angle",
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "veil"
+     ]
+    }
+   ],
+   "dyn": [],
+   "materials": {
+    "veil": {
+     "class": "Cloth",
+     "color": "#131315",
+     "rough": 0.9,
+     "metal": 0.0,
+     "normal": "T_Weave_crepe_N",
+     "normalStrength": 0.2,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    }
+   }
+  },
+  "accessories/niqab_formal:F": {
+   "file": "acc_niqab_formal_F.glb",
+   "bytes": 7227796,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Glasses",
+     "lod1": "Glasses_LOD1",
+     "kind": "body",
+     "tris": [
+      12540,
+      4388
+     ],
+     "verts": 7721,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "jaw_width",
+      "jaw_angle",
+      "chin_length",
+      "chin_forward",
+      "chin_pointed",
+      "cheek_fullness",
+      "cheekbones",
+      "brow_height",
+      "brow_tilt",
+      "brow_depth",
+      "eye_size",
+      "eye_spacing",
+      "eye_height",
+      "eye_openness",
+      "eye_bags",
+      "nose_width",
+      "nose_length",
+      "nose_projection",
+      "nose_bridge",
+      "nose_tip",
+      "nostril_width",
+      "mouth_width",
+      "mouth_height",
+      "lip_upper",
+      "lip_lower",
+      "lip_height",
+      "mouth_corners",
+      "cupids_bow",
+      "ear_size",
+      "ear_angle",
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "veil",
+      "trim"
+     ]
+    }
+   ],
+   "dyn": [],
+   "materials": {
+    "veil": {
+     "class": "Cloth",
+     "color": "#131315",
+     "rough": 0.9,
+     "metal": 0.0,
+     "normal": "T_Weave_crepe_N",
+     "normalStrength": 0.2,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    },
+    "trim": {
+     "class": "Satin",
+     "color": "#c7a56a",
+     "rough": 0.42,
+     "metal": 0.0,
+     "doubleSided": true,
+     "slot": "trim"
+    }
+   }
+  },
+  "accessories/niqab_long:F": {
+   "file": "acc_niqab_long_F.glb",
+   "bytes": 3056608,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Glasses",
+     "lod1": "Glasses_LOD1",
+     "kind": "body",
+     "tris": [
+      5970,
+      2088
+     ],
+     "verts": 3486,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "jaw_width",
+      "jaw_angle",
+      "chin_length",
+      "chin_forward",
+      "chin_pointed",
+      "cheek_fullness",
+      "cheekbones",
+      "brow_height",
+      "brow_tilt",
+      "brow_depth",
+      "eye_spacing",
+      "eye_height",
+      "eye_openness",
+      "eye_bags",
+      "nose_width",
+      "nose_length",
+      "nose_projection",
+      "nose_bridge",
+      "nose_tip",
+      "nostril_width",
+      "mouth_width",
+      "mouth_height",
+      "lip_upper",
+      "lip_lower",
+      "lip_height",
+      "mouth_corners",
+      "cupids_bow",
+      "ear_size",
+      "ear_angle",
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "veil"
+     ]
+    }
+   ],
+   "dyn": [],
+   "materials": {
+    "veil": {
+     "class": "Cloth",
+     "color": "#131315",
+     "rough": 0.9,
+     "metal": 0.0,
+     "normal": "T_Weave_crepe_N",
+     "normalStrength": 0.2,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    }
+   }
+  },
+  "accessories/plate_carrier:F": {
+   "file": "acc_plate_carrier_F.glb",
+   "bytes": 317840,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Glasses",
+     "lod1": "Glasses_LOD1",
+     "kind": "body",
+     "tris": [
+      1438,
+      431
+     ],
+     "verts": 912,
+     "morphs": [
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_age",
+      "forehead_height",
+      "chin_length",
+      "chin_pointed",
+      "eye_height",
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "main",
+      "trim"
+     ]
+    }
+   ],
+   "dyn": [],
+   "materials": {
+    "main": {
+     "class": "Cloth",
+     "color": "#4a4a3a",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.35,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    },
+    "trim": {
+     "class": "Cloth",
+     "color": "#2b2420",
+     "rough": 0.6,
+     "metal": 0.0,
+     "slot": "trim"
+    }
+   }
+  },
+  "accessories/plate_carrier:M": {
+   "file": "acc_plate_carrier_M.glb",
+   "bytes": 346728,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Glasses",
+     "lod1": "Glasses_LOD1",
+     "kind": "body",
+     "tris": [
+      1312,
+      393
+     ],
+     "verts": 846,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "chin_length",
+      "chin_pointed",
+      "eye_height",
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "main",
+      "trim"
+     ]
+    }
+   ],
+   "dyn": [],
+   "materials": {
+    "main": {
+     "class": "Cloth",
+     "color": "#4a4a3a",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.35,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    },
+    "trim": {
+     "class": "Cloth",
+     "color": "#2b2420",
+     "rough": 0.6,
+     "metal": 0.0,
+     "slot": "trim"
+    }
+   }
+  },
+  "accessories/vest_tactical:F": {
+   "file": "acc_vest_tactical_F.glb",
+   "bytes": 381008,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Glasses",
+     "lod1": "Glasses_LOD1",
+     "kind": "body",
+     "tris": [
+      1908,
+      572
+     ],
+     "verts": 1119,
+     "morphs": [
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_age",
+      "forehead_height",
+      "chin_length",
+      "chin_pointed",
+      "eye_height",
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "main",
+      "trim"
+     ]
+    }
+   ],
+   "dyn": [],
+   "materials": {
+    "main": {
+     "class": "Cloth",
+     "color": "#4a4a3a",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.35,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    },
+    "trim": {
+     "class": "Cloth",
+     "color": "#2b2420",
+     "rough": 0.6,
+     "metal": 0.0,
+     "slot": "trim"
+    }
+   }
+  },
+  "accessories/vest_tactical:M": {
+   "file": "acc_vest_tactical_M.glb",
+   "bytes": 417076,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Glasses",
+     "lod1": "Glasses_LOD1",
+     "kind": "body",
+     "tris": [
+      1888,
+      566
+     ],
+     "verts": 1115,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "chin_length",
+      "chin_pointed",
+      "eye_height",
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "main",
+      "trim"
+     ]
+    }
+   ],
+   "dyn": [],
+   "materials": {
+    "main": {
+     "class": "Cloth",
+     "color": "#4a4a3a",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.35,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    },
+    "trim": {
+     "class": "Cloth",
+     "color": "#2b2420",
+     "rough": 0.6,
+     "metal": 0.0,
+     "slot": "trim"
+    }
+   }
+  },
+  "accessories/vest_western:F": {
+   "file": "acc_vest_western_F.glb",
+   "bytes": 409584,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Glasses",
+     "lod1": "Glasses_LOD1",
+     "kind": "body",
+     "tris": [
+      2118,
+      635
+     ],
+     "verts": 1217,
+     "morphs": [
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "chin_length",
+      "chin_pointed",
+      "eye_height",
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "main",
+      "trim"
+     ]
+    }
+   ],
+   "dyn": [],
+   "materials": {
+    "main": {
+     "class": "Cloth",
+     "color": "#4a4a3a",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.35,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    },
+    "trim": {
+     "class": "Cloth",
+     "color": "#2b2420",
+     "rough": 0.6,
+     "metal": 0.0,
+     "slot": "trim"
+    }
+   }
+  },
+  "accessories/vest_western:M": {
+   "file": "acc_vest_western_M.glb",
+   "bytes": 431448,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Glasses",
+     "lod1": "Glasses_LOD1",
+     "kind": "body",
+     "tris": [
+      2102,
+      630
+     ],
+     "verts": 1213,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "chin_length",
+      "chin_pointed",
+      "eye_height",
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "main",
+      "trim"
+     ]
+    }
+   ],
+   "dyn": [],
+   "materials": {
+    "main": {
+     "class": "Cloth",
+     "color": "#4a4a3a",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.35,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    },
+    "trim": {
+     "class": "Cloth",
+     "color": "#2b2420",
+     "rough": 0.6,
+     "metal": 0.0,
+     "slot": "trim"
+    }
+   }
+  },
   "base/F": {
    "file": "base_F.glb",
    "bytes": 5166788,
@@ -794,7 +2001,7 @@
   },
   "facialHair/beard_anchor": {
    "file": "beard_beard_anchor.glb",
-   "bytes": 442316,
+   "bytes": 460196,
    "base": "M",
    "meshes": [
     {
@@ -838,7 +2045,9 @@
       "lip_lower",
       "lip_height",
       "mouth_corners",
-      "cupids_bow"
+      "cupids_bow",
+      "beard_length",
+      "mustache_size"
      ],
      "expressions": [
       "smile",
@@ -868,7 +2077,7 @@
   },
   "facialHair/beard_boxed": {
    "file": "beard_beard_boxed.glb",
-   "bytes": 845028,
+   "bytes": 665672,
    "base": "M",
    "meshes": [
     {
@@ -876,10 +2085,10 @@
      "lod1": "Beard_LOD1",
      "kind": "face",
      "tris": [
-      1323,
-      395
+      955,
+      285
      ],
-     "verts": 846,
+     "verts": 599,
      "morphs": [
       "head_width",
       "face_length",
@@ -914,7 +2123,9 @@
       "mouth_corners",
       "cupids_bow",
       "ear_size",
-      "ear_angle"
+      "ear_angle",
+      "beard_length",
+      "mustache_size"
      ],
      "expressions": [
       "eyesWide",
@@ -946,7 +2157,7 @@
   },
   "facialHair/beard_chin": {
    "file": "beard_beard_chin.glb",
-   "bytes": 278664,
+   "bytes": 286532,
    "base": "M",
    "meshes": [
     {
@@ -982,7 +2193,8 @@
       "mouth_height",
       "lip_lower",
       "lip_height",
-      "mouth_corners"
+      "mouth_corners",
+      "beard_length"
      ],
      "expressions": [
       "smile",
@@ -1012,7 +2224,7 @@
   },
   "facialHair/beard_chinstrap": {
    "file": "beard_beard_chinstrap.glb",
-   "bytes": 309584,
+   "bytes": 297808,
    "base": "M",
    "meshes": [
     {
@@ -1020,10 +2232,10 @@
      "lod1": "Beard_LOD1",
      "kind": "face",
      "tris": [
-      386,
-      259
+      349,
+      260
      ],
-     "verts": 252,
+     "verts": 221,
      "morphs": [
       "head_width",
       "face_length",
@@ -1048,7 +2260,8 @@
       "mouth_height",
       "lip_height",
       "mouth_corners",
-      "ear_size"
+      "ear_size",
+      "beard_length"
      ],
      "expressions": [
       "smile",
@@ -1076,9 +2289,9 @@
     }
    }
   },
-  "facialHair/beard_full": {
-   "file": "beard_beard_full.glb",
-   "bytes": 856608,
+  "facialHair/beard_corporate": {
+   "file": "beard_beard_corporate.glb",
+   "bytes": 474656,
    "base": "M",
    "meshes": [
     {
@@ -1086,10 +2299,82 @@
      "lod1": "Beard_LOD1",
      "kind": "face",
      "tris": [
-      1343,
-      400
+      699,
+      259
      ],
-     "verts": 856,
+     "verts": 434,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "jaw_width",
+      "jaw_angle",
+      "chin_length",
+      "chin_forward",
+      "chin_pointed",
+      "cheek_fullness",
+      "cheekbones",
+      "eye_height",
+      "mouth_width",
+      "mouth_height",
+      "lip_lower",
+      "lip_height",
+      "mouth_corners",
+      "ear_size",
+      "ear_angle",
+      "beard_length"
+     ],
+     "expressions": [
+      "eyesWide",
+      "browUp",
+      "smile",
+      "jawOpen",
+      "mouthO",
+      "mouthE"
+     ],
+     "materials": [
+      "hair"
+     ]
+    }
+   ],
+   "dyn": [],
+   "paint": "corporate",
+   "materials": {
+    "hair": {
+     "class": "Hair",
+     "color": "#2a1d16",
+     "rough": 0.55,
+     "metal": 0.0,
+     "normal": "T_Hair_Strand_N",
+     "normalStrength": 0.8,
+     "uvScale": 1.0,
+     "tint": "facialHair"
+    }
+   }
+  },
+  "facialHair/beard_curly": {
+   "file": "beard_beard_curly.glb",
+   "bytes": 668044,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Beard",
+     "lod1": "Beard_LOD1",
+     "kind": "face",
+     "tris": [
+      975,
+      291
+     ],
+     "verts": 609,
      "morphs": [
       "head_width",
       "face_length",
@@ -1124,7 +2409,324 @@
       "mouth_corners",
       "cupids_bow",
       "ear_size",
-      "ear_angle"
+      "ear_angle",
+      "beard_length",
+      "mustache_size"
+     ],
+     "expressions": [
+      "eyesWide",
+      "browUp",
+      "smile",
+      "jawOpen",
+      "mouthO",
+      "mouthE"
+     ],
+     "materials": [
+      "hair"
+     ]
+    }
+   ],
+   "dyn": [],
+   "paint": "curly",
+   "materials": {
+    "hair": {
+     "class": "Hair",
+     "color": "#2a1d16",
+     "rough": 0.55,
+     "metal": 0.0,
+     "normal": "T_Hair_Strand_N",
+     "normalStrength": 0.8,
+     "uvScale": 1.0,
+     "tint": "facialHair"
+    }
+   }
+  },
+  "facialHair/beard_disconnected": {
+   "file": "beard_beard_disconnected.glb",
+   "bytes": 471556,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Beard",
+     "lod1": "Beard_LOD1",
+     "kind": "face",
+     "tris": [
+      526,
+      260
+     ],
+     "verts": 358,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "jaw_width",
+      "jaw_angle",
+      "chin_length",
+      "chin_forward",
+      "chin_pointed",
+      "cheek_fullness",
+      "cheekbones",
+      "eye_height",
+      "nose_width",
+      "nose_length",
+      "nose_projection",
+      "nose_bridge",
+      "nose_tip",
+      "mouth_width",
+      "mouth_height",
+      "lip_upper",
+      "lip_lower",
+      "lip_height",
+      "mouth_corners",
+      "cupids_bow",
+      "beard_length",
+      "mustache_size"
+     ],
+     "expressions": [
+      "smile",
+      "jawOpen",
+      "mouthO",
+      "mouthE"
+     ],
+     "materials": [
+      "hair"
+     ]
+    }
+   ],
+   "dyn": [],
+   "paint": "disconnected",
+   "materials": {
+    "hair": {
+     "class": "Hair",
+     "color": "#2a1d16",
+     "rough": 0.55,
+     "metal": 0.0,
+     "normal": "T_Hair_Strand_N",
+     "normalStrength": 0.8,
+     "uvScale": 1.0,
+     "tint": "facialHair"
+    }
+   }
+  },
+  "facialHair/beard_ducktail": {
+   "file": "beard_beard_ducktail.glb",
+   "bytes": 675968,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Beard",
+     "lod1": "Beard_LOD1",
+     "kind": "face",
+     "tris": [
+      975,
+      292
+     ],
+     "verts": 609,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "jaw_width",
+      "jaw_angle",
+      "chin_length",
+      "chin_forward",
+      "chin_pointed",
+      "cheek_fullness",
+      "cheekbones",
+      "eye_height",
+      "nose_width",
+      "nose_length",
+      "nose_projection",
+      "nose_bridge",
+      "nose_tip",
+      "mouth_width",
+      "mouth_height",
+      "lip_upper",
+      "lip_lower",
+      "lip_height",
+      "mouth_corners",
+      "cupids_bow",
+      "ear_size",
+      "ear_angle",
+      "beard_length",
+      "mustache_size"
+     ],
+     "expressions": [
+      "eyesWide",
+      "browUp",
+      "smile",
+      "jawOpen",
+      "mouthO",
+      "mouthE"
+     ],
+     "materials": [
+      "hair"
+     ]
+    }
+   ],
+   "dyn": [],
+   "paint": "ducktail",
+   "materials": {
+    "hair": {
+     "class": "Hair",
+     "color": "#2a1d16",
+     "rough": 0.55,
+     "metal": 0.0,
+     "normal": "T_Hair_Strand_N",
+     "normalStrength": 0.8,
+     "uvScale": 1.0,
+     "tint": "facialHair"
+    }
+   }
+  },
+  "facialHair/beard_faded": {
+   "file": "beard_beard_faded.glb",
+   "bytes": 608640,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Beard",
+     "lod1": "Beard_LOD1",
+     "kind": "face",
+     "tris": [
+      856,
+      260
+     ],
+     "verts": 540,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "jaw_width",
+      "jaw_angle",
+      "chin_length",
+      "chin_forward",
+      "chin_pointed",
+      "cheek_fullness",
+      "cheekbones",
+      "eye_height",
+      "nose_width",
+      "nose_length",
+      "nose_projection",
+      "nose_bridge",
+      "nose_tip",
+      "mouth_width",
+      "mouth_height",
+      "lip_upper",
+      "lip_lower",
+      "lip_height",
+      "mouth_corners",
+      "cupids_bow",
+      "ear_size",
+      "beard_length",
+      "mustache_size"
+     ],
+     "expressions": [
+      "eyesWide",
+      "browUp",
+      "smile",
+      "jawOpen",
+      "mouthO",
+      "mouthE"
+     ],
+     "materials": [
+      "hair"
+     ]
+    }
+   ],
+   "dyn": [],
+   "paint": "faded",
+   "materials": {
+    "hair": {
+     "class": "Hair",
+     "color": "#2a1d16",
+     "rough": 0.55,
+     "metal": 0.0,
+     "normal": "T_Hair_Strand_N",
+     "normalStrength": 0.8,
+     "uvScale": 1.0,
+     "tint": "facialHair"
+    }
+   }
+  },
+  "facialHair/beard_full": {
+   "file": "beard_beard_full.glb",
+   "bytes": 674804,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Beard",
+     "lod1": "Beard_LOD1",
+     "kind": "face",
+     "tris": [
+      975,
+      292
+     ],
+     "verts": 609,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "jaw_width",
+      "jaw_angle",
+      "chin_length",
+      "chin_forward",
+      "chin_pointed",
+      "cheek_fullness",
+      "cheekbones",
+      "eye_height",
+      "nose_width",
+      "nose_length",
+      "nose_projection",
+      "nose_bridge",
+      "nose_tip",
+      "mouth_width",
+      "mouth_height",
+      "lip_upper",
+      "lip_lower",
+      "lip_height",
+      "mouth_corners",
+      "cupids_bow",
+      "ear_size",
+      "ear_angle",
+      "beard_length",
+      "mustache_size"
      ],
      "expressions": [
       "eyesWide",
@@ -1154,9 +2756,89 @@
     }
    }
   },
+  "facialHair/beard_full_square": {
+   "file": "beard_beard_full_square.glb",
+   "bytes": 663460,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Beard",
+     "lod1": "Beard_LOD1",
+     "kind": "face",
+     "tris": [
+      975,
+      291
+     ],
+     "verts": 609,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "jaw_width",
+      "jaw_angle",
+      "chin_length",
+      "chin_forward",
+      "chin_pointed",
+      "cheek_fullness",
+      "cheekbones",
+      "eye_height",
+      "nose_width",
+      "nose_length",
+      "nose_projection",
+      "nose_bridge",
+      "nose_tip",
+      "mouth_width",
+      "mouth_height",
+      "lip_upper",
+      "lip_lower",
+      "lip_height",
+      "mouth_corners",
+      "cupids_bow",
+      "ear_size",
+      "ear_angle",
+      "beard_length",
+      "mustache_size"
+     ],
+     "expressions": [
+      "eyesWide",
+      "browUp",
+      "smile",
+      "jawOpen",
+      "mouthO",
+      "mouthE"
+     ],
+     "materials": [
+      "hair"
+     ]
+    }
+   ],
+   "dyn": [],
+   "paint": "full_square",
+   "materials": {
+    "hair": {
+     "class": "Hair",
+     "color": "#2a1d16",
+     "rough": 0.55,
+     "metal": 0.0,
+     "normal": "T_Hair_Strand_N",
+     "normalStrength": 0.8,
+     "uvScale": 1.0,
+     "tint": "facialHair"
+    }
+   }
+  },
   "facialHair/beard_goatee": {
    "file": "beard_beard_goatee.glb",
-   "bytes": 500544,
+   "bytes": 520884,
    "base": "M",
    "meshes": [
     {
@@ -1200,7 +2882,9 @@
       "lip_lower",
       "lip_height",
       "mouth_corners",
-      "cupids_bow"
+      "cupids_bow",
+      "beard_length",
+      "mustache_size"
      ],
      "expressions": [
       "smile",
@@ -1228,9 +2912,9 @@
     }
    }
   },
-  "facialHair/beard_long": {
-   "file": "beard_beard_long.glb",
-   "bytes": 840652,
+  "facialHair/beard_goatee_ext": {
+   "file": "beard_beard_goatee_ext.glb",
+   "bytes": 559588,
    "base": "M",
    "meshes": [
     {
@@ -1238,10 +2922,10 @@
      "lod1": "Beard_LOD1",
      "kind": "face",
      "tris": [
-      1343,
-      400
+      734,
+      260
      ],
-     "verts": 856,
+     "verts": 478,
      "morphs": [
       "head_width",
       "face_length",
@@ -1276,7 +2960,86 @@
       "mouth_corners",
       "cupids_bow",
       "ear_size",
-      "ear_angle"
+      "beard_length",
+      "mustache_size"
+     ],
+     "expressions": [
+      "smile",
+      "jawOpen",
+      "mouthO",
+      "mouthE"
+     ],
+     "materials": [
+      "hair"
+     ]
+    }
+   ],
+   "dyn": [],
+   "paint": "goatee_ext",
+   "materials": {
+    "hair": {
+     "class": "Hair",
+     "color": "#2a1d16",
+     "rough": 0.55,
+     "metal": 0.0,
+     "normal": "T_Hair_Strand_N",
+     "normalStrength": 0.8,
+     "uvScale": 1.0,
+     "tint": "facialHair"
+    }
+   }
+  },
+  "facialHair/beard_long": {
+   "file": "beard_beard_long.glb",
+   "bytes": 664076,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Beard",
+     "lod1": "Beard_LOD1",
+     "kind": "face",
+     "tris": [
+      975,
+      291
+     ],
+     "verts": 609,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "jaw_width",
+      "jaw_angle",
+      "chin_length",
+      "chin_forward",
+      "chin_pointed",
+      "cheek_fullness",
+      "cheekbones",
+      "eye_height",
+      "nose_width",
+      "nose_length",
+      "nose_projection",
+      "nose_bridge",
+      "nose_tip",
+      "mouth_width",
+      "mouth_height",
+      "lip_upper",
+      "lip_lower",
+      "lip_height",
+      "mouth_corners",
+      "cupids_bow",
+      "ear_size",
+      "ear_angle",
+      "beard_length",
+      "mustache_size"
      ],
      "expressions": [
       "eyesWide",
@@ -1308,7 +3071,7 @@
   },
   "facialHair/beard_mustache": {
    "file": "beard_beard_mustache.glb",
-   "bytes": 319544,
+   "bytes": 334548,
    "base": "M",
    "meshes": [
     {
@@ -1348,7 +3111,9 @@
       "lip_upper",
       "lip_height",
       "mouth_corners",
-      "cupids_bow"
+      "cupids_bow",
+      "beard_length",
+      "mustache_size"
      ],
      "expressions": [
       "smile",
@@ -1378,7 +3143,7 @@
   },
   "facialHair/beard_mutton": {
    "file": "beard_beard_mutton.glb",
-   "bytes": 567564,
+   "bytes": 502316,
    "base": "M",
    "meshes": [
     {
@@ -1386,10 +3151,10 @@
      "lod1": "Beard_LOD1",
      "kind": "face",
      "tris": [
-      719,
+      559,
       259
      ],
-     "verts": 519,
+     "verts": 398,
      "morphs": [
       "head_width",
       "face_length",
@@ -1423,7 +3188,9 @@
       "mouth_corners",
       "cupids_bow",
       "ear_size",
-      "ear_angle"
+      "ear_angle",
+      "beard_length",
+      "mustache_size"
      ],
      "expressions": [
       "smile",
@@ -1451,9 +3218,9 @@
     }
    }
   },
-  "facialHair/beard_short": {
-   "file": "beard_beard_short.glb",
-   "bytes": 844184,
+  "facialHair/beard_pointed": {
+   "file": "beard_beard_pointed.glb",
+   "bytes": 675072,
    "base": "M",
    "meshes": [
     {
@@ -1461,10 +3228,10 @@
      "lod1": "Beard_LOD1",
      "kind": "face",
      "tris": [
-      1323,
-      395
+      975,
+      292
      ],
-     "verts": 846,
+     "verts": 609,
      "morphs": [
       "head_width",
       "face_length",
@@ -1499,7 +3266,89 @@
       "mouth_corners",
       "cupids_bow",
       "ear_size",
-      "ear_angle"
+      "ear_angle",
+      "beard_length",
+      "mustache_size"
+     ],
+     "expressions": [
+      "eyesWide",
+      "browUp",
+      "smile",
+      "jawOpen",
+      "mouthO",
+      "mouthE"
+     ],
+     "materials": [
+      "hair"
+     ]
+    }
+   ],
+   "dyn": [],
+   "paint": "pointed",
+   "materials": {
+    "hair": {
+     "class": "Hair",
+     "color": "#2a1d16",
+     "rough": 0.55,
+     "metal": 0.0,
+     "normal": "T_Hair_Strand_N",
+     "normalStrength": 0.8,
+     "uvScale": 1.0,
+     "tint": "facialHair"
+    }
+   }
+  },
+  "facialHair/beard_short": {
+   "file": "beard_beard_short.glb",
+   "bytes": 665684,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Beard",
+     "lod1": "Beard_LOD1",
+     "kind": "face",
+     "tris": [
+      955,
+      285
+     ],
+     "verts": 599,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "jaw_width",
+      "jaw_angle",
+      "chin_length",
+      "chin_forward",
+      "chin_pointed",
+      "cheek_fullness",
+      "cheekbones",
+      "eye_height",
+      "nose_width",
+      "nose_length",
+      "nose_projection",
+      "nose_bridge",
+      "nose_tip",
+      "mouth_width",
+      "mouth_height",
+      "lip_upper",
+      "lip_lower",
+      "lip_height",
+      "mouth_corners",
+      "cupids_bow",
+      "ear_size",
+      "ear_angle",
+      "beard_length",
+      "mustache_size"
      ],
      "expressions": [
       "eyesWide",
@@ -1531,7 +3380,7 @@
   },
   "facialHair/beard_soul": {
    "file": "beard_beard_soul.glb",
-   "bytes": 65732,
+   "bytes": 67748,
    "base": "M",
    "meshes": [
     {
@@ -1563,7 +3412,8 @@
       "mouth_height",
       "lip_lower",
       "lip_height",
-      "mouth_corners"
+      "mouth_corners",
+      "beard_length"
      ],
      "expressions": [
       "smile",
@@ -1607,9 +3457,89 @@
    "dyn": [],
    "materials": {}
   },
+  "facialHair/beard_tapered": {
+   "file": "beard_beard_tapered.glb",
+   "bytes": 670988,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Beard",
+     "lod1": "Beard_LOD1",
+     "kind": "face",
+     "tris": [
+      975,
+      292
+     ],
+     "verts": 609,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "jaw_width",
+      "jaw_angle",
+      "chin_length",
+      "chin_forward",
+      "chin_pointed",
+      "cheek_fullness",
+      "cheekbones",
+      "eye_height",
+      "nose_width",
+      "nose_length",
+      "nose_projection",
+      "nose_bridge",
+      "nose_tip",
+      "mouth_width",
+      "mouth_height",
+      "lip_upper",
+      "lip_lower",
+      "lip_height",
+      "mouth_corners",
+      "cupids_bow",
+      "ear_size",
+      "ear_angle",
+      "beard_length",
+      "mustache_size"
+     ],
+     "expressions": [
+      "eyesWide",
+      "browUp",
+      "smile",
+      "jawOpen",
+      "mouthO",
+      "mouthE"
+     ],
+     "materials": [
+      "hair"
+     ]
+    }
+   ],
+   "dyn": [],
+   "paint": "tapered",
+   "materials": {
+    "hair": {
+     "class": "Hair",
+     "color": "#2a1d16",
+     "rough": 0.55,
+     "metal": 0.0,
+     "normal": "T_Hair_Strand_N",
+     "normalStrength": 0.8,
+     "uvScale": 1.0,
+     "tint": "facialHair"
+    }
+   }
+  },
   "facialHair/beard_vandyke": {
    "file": "beard_beard_vandyke.glb",
-   "bytes": 426376,
+   "bytes": 443936,
    "base": "M",
    "meshes": [
     {
@@ -1653,7 +3583,9 @@
       "lip_lower",
       "lip_height",
       "mouth_corners",
-      "cupids_bow"
+      "cupids_bow",
+      "beard_length",
+      "mustache_size"
      ],
      "expressions": [
       "smile",
@@ -1683,7 +3615,7 @@
   },
   "facialHair/mustache_handlebar": {
    "file": "beard_mustache_handlebar.glb",
-   "bytes": 324240,
+   "bytes": 339940,
    "base": "M",
    "meshes": [
     {
@@ -1722,7 +3654,9 @@
       "lip_upper",
       "lip_height",
       "mouth_corners",
-      "cupids_bow"
+      "cupids_bow",
+      "beard_length",
+      "mustache_size"
      ],
      "expressions": [
       "smile",
@@ -1752,7 +3686,7 @@
   },
   "facialHair/mustache_horseshoe": {
    "file": "beard_mustache_horseshoe.glb",
-   "bytes": 457440,
+   "bytes": 476236,
    "base": "M",
    "meshes": [
     {
@@ -1795,7 +3729,9 @@
       "lip_lower",
       "lip_height",
       "mouth_corners",
-      "cupids_bow"
+      "cupids_bow",
+      "beard_length",
+      "mustache_size"
      ],
      "expressions": [
       "smile",
@@ -1825,7 +3761,7 @@
   },
   "facialHair/mustache_pencil": {
    "file": "beard_mustache_pencil.glb",
-   "bytes": 198064,
+   "bytes": 207020,
    "base": "M",
    "meshes": [
     {
@@ -1861,7 +3797,9 @@
       "lip_upper",
       "lip_height",
       "mouth_corners",
-      "cupids_bow"
+      "cupids_bow",
+      "beard_length",
+      "mustache_size"
      ],
      "expressions": [
       "smile",
@@ -1891,7 +3829,7 @@
   },
   "facialHair/mustache_thick": {
    "file": "beard_mustache_thick.glb",
-   "bytes": 356012,
+   "bytes": 375252,
    "base": "M",
    "meshes": [
     {
@@ -1932,7 +3870,9 @@
       "lip_upper",
       "lip_height",
       "mouth_corners",
-      "cupids_bow"
+      "cupids_bow",
+      "beard_length",
+      "mustache_size"
      ],
      "expressions": [
       "smile",
@@ -2599,6 +4539,500 @@
    },
    "top": 1.7625
   },
+  "headwear/beanie_f": {
+   "file": "headwear_beanie_f.glb",
+   "bytes": 1668876,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Headwear",
+     "lod1": "Headwear_LOD1",
+     "kind": "body",
+     "tris": [
+      3757,
+      901
+     ],
+     "verts": 2085,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "jaw_width",
+      "jaw_angle",
+      "chin_length",
+      "chin_forward",
+      "chin_pointed",
+      "cheek_fullness",
+      "cheekbones",
+      "brow_height",
+      "brow_tilt",
+      "brow_depth",
+      "eye_spacing",
+      "eye_height",
+      "ear_size",
+      "ear_angle",
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "hat",
+      "band",
+      "hair"
+     ]
+    }
+   ],
+   "dyn": [
+    {
+     "name": "Dyn_Hair_1",
+     "parent": "Spine2",
+     "stiffness": 0.5,
+     "damping": 0.55,
+     "gravity": 0.4
+    }
+   ],
+   "legacy": "beanie",
+   "materials": {
+    "hat": {
+     "class": "Cloth",
+     "color": "#1f3a7a",
+     "rough": 0.75,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    },
+    "band": {
+     "class": "Satin",
+     "color": "#c7a56a",
+     "rough": 0.35,
+     "metal": 0.0,
+     "doubleSided": true,
+     "slot": "band"
+    },
+    "hair": {
+     "class": "Hair",
+     "color": "#2a1d16",
+     "rough": 0.55,
+     "metal": 0.0,
+     "normal": "T_Hair_Strand_N",
+     "normalStrength": 0.8,
+     "uvScale": 1.0,
+     "tint": "hair"
+    }
+   },
+   "top": 1.7619
+  },
+  "headwear/beanie_m": {
+   "file": "headwear_beanie_m.glb",
+   "bytes": 774872,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Headwear",
+     "lod1": "Headwear_LOD1",
+     "kind": "body",
+     "tris": [
+      1863,
+      447
+     ],
+     "verts": 1072,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "chin_length",
+      "chin_pointed",
+      "brow_height",
+      "brow_tilt",
+      "brow_depth",
+      "eye_height",
+      "ear_size",
+      "ear_angle"
+     ],
+     "expressions": [],
+     "materials": [
+      "hat",
+      "band",
+      "hair"
+     ]
+    }
+   ],
+   "dyn": [],
+   "legacy": "beanie",
+   "materials": {
+    "hat": {
+     "class": "Cloth",
+     "color": "#1f3a7a",
+     "rough": 0.75,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    },
+    "band": {
+     "class": "Satin",
+     "color": "#c7a56a",
+     "rough": 0.35,
+     "metal": 0.0,
+     "doubleSided": true,
+     "slot": "band"
+    },
+    "hair": {
+     "class": "Hair",
+     "color": "#2a1d16",
+     "rough": 0.55,
+     "metal": 0.0,
+     "normal": "T_Hair_Strand_N",
+     "normalStrength": 0.8,
+     "uvScale": 1.0,
+     "tint": "hair"
+    }
+   },
+   "top": 1.7556
+  },
+  "headwear/cap_baseball_f": {
+   "file": "headwear_cap_baseball_f.glb",
+   "bytes": 1872396,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Headwear",
+     "lod1": "Headwear_LOD1",
+     "kind": "body",
+     "tris": [
+      4103,
+      984
+     ],
+     "verts": 2215,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "jaw_width",
+      "jaw_angle",
+      "chin_length",
+      "chin_forward",
+      "chin_pointed",
+      "cheek_fullness",
+      "cheekbones",
+      "brow_height",
+      "brow_tilt",
+      "brow_depth",
+      "eye_size",
+      "eye_spacing",
+      "eye_height",
+      "eye_openness",
+      "ear_size",
+      "ear_angle",
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "hat",
+      "hair"
+     ]
+    }
+   ],
+   "dyn": [
+    {
+     "name": "Dyn_Hair_1",
+     "parent": "Spine2",
+     "stiffness": 0.5,
+     "damping": 0.55,
+     "gravity": 0.4
+    }
+   ],
+   "legacy": "cap_baseball",
+   "materials": {
+    "hat": {
+     "class": "Cloth",
+     "color": "#1f3a7a",
+     "rough": 0.75,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    },
+    "hair": {
+     "class": "Hair",
+     "color": "#2a1d16",
+     "rough": 0.55,
+     "metal": 0.0,
+     "normal": "T_Hair_Strand_N",
+     "normalStrength": 0.8,
+     "uvScale": 1.0,
+     "tint": "hair"
+    }
+   },
+   "top": 1.765
+  },
+  "headwear/cap_baseball_m": {
+   "file": "headwear_cap_baseball_m.glb",
+   "bytes": 898508,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Headwear",
+     "lod1": "Headwear_LOD1",
+     "kind": "body",
+     "tris": [
+      1981,
+      475
+     ],
+     "verts": 1117,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "chin_length",
+      "chin_pointed",
+      "brow_height",
+      "brow_tilt",
+      "brow_depth",
+      "eye_spacing",
+      "eye_height",
+      "eye_openness",
+      "ear_size",
+      "ear_angle"
+     ],
+     "expressions": [],
+     "materials": [
+      "hat",
+      "hair"
+     ]
+    }
+   ],
+   "dyn": [],
+   "legacy": "cap_baseball",
+   "materials": {
+    "hat": {
+     "class": "Cloth",
+     "color": "#1f3a7a",
+     "rough": 0.75,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    },
+    "hair": {
+     "class": "Hair",
+     "color": "#2a1d16",
+     "rough": 0.55,
+     "metal": 0.0,
+     "normal": "T_Hair_Strand_N",
+     "normalStrength": 0.8,
+     "uvScale": 1.0,
+     "tint": "hair"
+    }
+   },
+   "top": 1.765
+  },
+  "headwear/cap_patrol_f": {
+   "file": "headwear_cap_patrol_f.glb",
+   "bytes": 1890248,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Headwear",
+     "lod1": "Headwear_LOD1",
+     "kind": "body",
+     "tris": [
+      4123,
+      989
+     ],
+     "verts": 2225,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "jaw_width",
+      "jaw_angle",
+      "chin_length",
+      "chin_forward",
+      "chin_pointed",
+      "cheek_fullness",
+      "cheekbones",
+      "brow_height",
+      "brow_tilt",
+      "brow_depth",
+      "eye_size",
+      "eye_spacing",
+      "eye_height",
+      "eye_openness",
+      "ear_size",
+      "ear_angle",
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "hat",
+      "hair"
+     ]
+    }
+   ],
+   "dyn": [
+    {
+     "name": "Dyn_Hair_1",
+     "parent": "Spine2",
+     "stiffness": 0.5,
+     "damping": 0.55,
+     "gravity": 0.4
+    }
+   ],
+   "legacy": "cap_patrol",
+   "materials": {
+    "hat": {
+     "class": "Cloth",
+     "color": "#1f3a7a",
+     "rough": 0.75,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    },
+    "hair": {
+     "class": "Hair",
+     "color": "#2a1d16",
+     "rough": 0.55,
+     "metal": 0.0,
+     "normal": "T_Hair_Strand_N",
+     "normalStrength": 0.8,
+     "uvScale": 1.0,
+     "tint": "hair"
+    }
+   },
+   "top": 1.757
+  },
+  "headwear/cap_patrol_m": {
+   "file": "headwear_cap_patrol_m.glb",
+   "bytes": 899796,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Headwear",
+     "lod1": "Headwear_LOD1",
+     "kind": "body",
+     "tris": [
+      1984,
+      475
+     ],
+     "verts": 1118,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "chin_length",
+      "chin_pointed",
+      "brow_height",
+      "brow_tilt",
+      "brow_depth",
+      "eye_spacing",
+      "eye_height",
+      "eye_openness",
+      "ear_size",
+      "ear_angle"
+     ],
+     "expressions": [],
+     "materials": [
+      "hat",
+      "hair"
+     ]
+    }
+   ],
+   "dyn": [],
+   "legacy": "cap_patrol",
+   "materials": {
+    "hat": {
+     "class": "Cloth",
+     "color": "#1f3a7a",
+     "rough": 0.75,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    },
+    "hair": {
+     "class": "Hair",
+     "color": "#2a1d16",
+     "rough": 0.55,
+     "metal": 0.0,
+     "normal": "T_Hair_Strand_N",
+     "normalStrength": 0.8,
+     "uvScale": 1.0,
+     "tint": "hair"
+    }
+   },
+   "top": 1.757
+  },
   "headwear/crown_f": {
    "file": "headwear_crown_f.glb",
    "bytes": 2569048,
@@ -2859,6 +5293,707 @@
    },
    "top": 1.7541
   },
+  "headwear/hat_boonie_f": {
+   "file": "headwear_hat_boonie_f.glb",
+   "bytes": 2045804,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Headwear",
+     "lod1": "Headwear_LOD1",
+     "kind": "body",
+     "tris": [
+      4351,
+      1044
+     ],
+     "verts": 2387,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "jaw_width",
+      "jaw_angle",
+      "chin_length",
+      "chin_forward",
+      "chin_pointed",
+      "cheek_fullness",
+      "cheekbones",
+      "brow_height",
+      "brow_tilt",
+      "brow_depth",
+      "eye_size",
+      "eye_spacing",
+      "eye_height",
+      "eye_openness",
+      "ear_size",
+      "ear_angle",
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "hat",
+      "band",
+      "hair"
+     ]
+    }
+   ],
+   "dyn": [
+    {
+     "name": "Dyn_Hair_1",
+     "parent": "Spine2",
+     "stiffness": 0.5,
+     "damping": 0.55,
+     "gravity": 0.4
+    }
+   ],
+   "legacy": "hat_boonie",
+   "materials": {
+    "hat": {
+     "class": "Cloth",
+     "color": "#1f3a7a",
+     "rough": 0.75,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    },
+    "band": {
+     "class": "Satin",
+     "color": "#c7a56a",
+     "rough": 0.35,
+     "metal": 0.0,
+     "doubleSided": true,
+     "slot": "band"
+    },
+    "hair": {
+     "class": "Hair",
+     "color": "#2a1d16",
+     "rough": 0.55,
+     "metal": 0.0,
+     "normal": "T_Hair_Strand_N",
+     "normalStrength": 0.8,
+     "uvScale": 1.0,
+     "tint": "hair"
+    }
+   },
+   "top": 1.767
+  },
+  "headwear/hat_boonie_m": {
+   "file": "headwear_hat_boonie_m.glb",
+   "bytes": 1050088,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Headwear",
+     "lod1": "Headwear_LOD1",
+     "kind": "body",
+     "tris": [
+      2184,
+      524
+     ],
+     "verts": 1264,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "chin_length",
+      "chin_pointed",
+      "brow_height",
+      "brow_tilt",
+      "brow_depth",
+      "eye_size",
+      "eye_spacing",
+      "eye_height",
+      "eye_openness",
+      "ear_size",
+      "ear_angle"
+     ],
+     "expressions": [],
+     "materials": [
+      "hat",
+      "band",
+      "hair"
+     ]
+    }
+   ],
+   "dyn": [],
+   "legacy": "hat_boonie",
+   "materials": {
+    "hat": {
+     "class": "Cloth",
+     "color": "#1f3a7a",
+     "rough": 0.75,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    },
+    "band": {
+     "class": "Satin",
+     "color": "#c7a56a",
+     "rough": 0.35,
+     "metal": 0.0,
+     "doubleSided": true,
+     "slot": "band"
+    },
+    "hair": {
+     "class": "Hair",
+     "color": "#2a1d16",
+     "rough": 0.55,
+     "metal": 0.0,
+     "normal": "T_Hair_Strand_N",
+     "normalStrength": 0.8,
+     "uvScale": 1.0,
+     "tint": "hair"
+    }
+   },
+   "top": 1.767
+  },
+  "headwear/hat_cowboy_flat_f": {
+   "file": "headwear_hat_cowboy_flat_f.glb",
+   "bytes": 2015296,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Headwear",
+     "lod1": "Headwear_LOD1",
+     "kind": "body",
+     "tris": [
+      4399,
+      1055
+     ],
+     "verts": 2411,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "jaw_width",
+      "jaw_angle",
+      "chin_length",
+      "chin_forward",
+      "chin_pointed",
+      "cheek_fullness",
+      "cheekbones",
+      "brow_height",
+      "brow_tilt",
+      "brow_depth",
+      "eye_spacing",
+      "eye_height",
+      "ear_size",
+      "ear_angle",
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "hat",
+      "band",
+      "hair"
+     ]
+    }
+   ],
+   "dyn": [
+    {
+     "name": "Dyn_Hair_1",
+     "parent": "Spine2",
+     "stiffness": 0.5,
+     "damping": 0.55,
+     "gravity": 0.4
+    }
+   ],
+   "legacy": "hat_cowboy_flat",
+   "materials": {
+    "hat": {
+     "class": "Cloth",
+     "color": "#1f3a7a",
+     "rough": 0.75,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    },
+    "band": {
+     "class": "Satin",
+     "color": "#c7a56a",
+     "rough": 0.35,
+     "metal": 0.0,
+     "doubleSided": true,
+     "slot": "band"
+    },
+    "hair": {
+     "class": "Hair",
+     "color": "#2a1d16",
+     "rough": 0.55,
+     "metal": 0.0,
+     "normal": "T_Hair_Strand_N",
+     "normalStrength": 0.8,
+     "uvScale": 1.0,
+     "tint": "hair"
+    }
+   },
+   "top": 1.791
+  },
+  "headwear/hat_cowboy_flat_m": {
+   "file": "headwear_hat_cowboy_flat_m.glb",
+   "bytes": 976932,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Headwear",
+     "lod1": "Headwear_LOD1",
+     "kind": "body",
+     "tris": [
+      2194,
+      526
+     ],
+     "verts": 1267,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "chin_length",
+      "chin_pointed",
+      "brow_height",
+      "brow_tilt",
+      "brow_depth",
+      "eye_height",
+      "ear_size",
+      "ear_angle"
+     ],
+     "expressions": [],
+     "materials": [
+      "hat",
+      "band",
+      "hair"
+     ]
+    }
+   ],
+   "dyn": [],
+   "legacy": "hat_cowboy_flat",
+   "materials": {
+    "hat": {
+     "class": "Cloth",
+     "color": "#1f3a7a",
+     "rough": 0.75,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    },
+    "band": {
+     "class": "Satin",
+     "color": "#c7a56a",
+     "rough": 0.35,
+     "metal": 0.0,
+     "doubleSided": true,
+     "slot": "band"
+    },
+    "hair": {
+     "class": "Hair",
+     "color": "#2a1d16",
+     "rough": 0.55,
+     "metal": 0.0,
+     "normal": "T_Hair_Strand_N",
+     "normalStrength": 0.8,
+     "uvScale": 1.0,
+     "tint": "hair"
+    }
+   },
+   "top": 1.791
+  },
+  "headwear/hat_cowboy_trail_f": {
+   "file": "headwear_hat_cowboy_trail_f.glb",
+   "bytes": 1939852,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Headwear",
+     "lod1": "Headwear_LOD1",
+     "kind": "body",
+     "tris": [
+      4399,
+      1054
+     ],
+     "verts": 2411,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "jaw_width",
+      "jaw_angle",
+      "chin_length",
+      "chin_forward",
+      "chin_pointed",
+      "cheek_fullness",
+      "cheekbones",
+      "brow_height",
+      "brow_tilt",
+      "brow_depth",
+      "eye_spacing",
+      "eye_height",
+      "ear_size",
+      "ear_angle",
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "hat",
+      "band",
+      "hair"
+     ]
+    }
+   ],
+   "dyn": [
+    {
+     "name": "Dyn_Hair_1",
+     "parent": "Spine2",
+     "stiffness": 0.5,
+     "damping": 0.55,
+     "gravity": 0.4
+    }
+   ],
+   "legacy": "hat_cowboy_trail",
+   "materials": {
+    "hat": {
+     "class": "Cloth",
+     "color": "#1f3a7a",
+     "rough": 0.75,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    },
+    "band": {
+     "class": "Satin",
+     "color": "#c7a56a",
+     "rough": 0.35,
+     "metal": 0.0,
+     "doubleSided": true,
+     "slot": "band"
+    },
+    "hair": {
+     "class": "Hair",
+     "color": "#2a1d16",
+     "rough": 0.55,
+     "metal": 0.0,
+     "normal": "T_Hair_Strand_N",
+     "normalStrength": 0.8,
+     "uvScale": 1.0,
+     "tint": "hair"
+    }
+   },
+   "top": 1.811
+  },
+  "headwear/hat_cowboy_trail_m": {
+   "file": "headwear_hat_cowboy_trail_m.glb",
+   "bytes": 940540,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Headwear",
+     "lod1": "Headwear_LOD1",
+     "kind": "body",
+     "tris": [
+      2194,
+      526
+     ],
+     "verts": 1267,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "chin_length",
+      "chin_pointed",
+      "brow_height",
+      "brow_tilt",
+      "brow_depth",
+      "eye_height",
+      "ear_size",
+      "ear_angle"
+     ],
+     "expressions": [],
+     "materials": [
+      "hat",
+      "band",
+      "hair"
+     ]
+    }
+   ],
+   "dyn": [],
+   "legacy": "hat_cowboy_trail",
+   "materials": {
+    "hat": {
+     "class": "Cloth",
+     "color": "#1f3a7a",
+     "rough": 0.75,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    },
+    "band": {
+     "class": "Satin",
+     "color": "#c7a56a",
+     "rough": 0.35,
+     "metal": 0.0,
+     "doubleSided": true,
+     "slot": "band"
+    },
+    "hair": {
+     "class": "Hair",
+     "color": "#2a1d16",
+     "rough": 0.55,
+     "metal": 0.0,
+     "normal": "T_Hair_Strand_N",
+     "normalStrength": 0.8,
+     "uvScale": 1.0,
+     "tint": "hair"
+    }
+   },
+   "top": 1.811
+  },
+  "headwear/hat_gambler_f": {
+   "file": "headwear_hat_gambler_f.glb",
+   "bytes": 2018608,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Headwear",
+     "lod1": "Headwear_LOD1",
+     "kind": "body",
+     "tris": [
+      4423,
+      1060
+     ],
+     "verts": 2423,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "jaw_width",
+      "jaw_angle",
+      "chin_length",
+      "chin_forward",
+      "chin_pointed",
+      "cheek_fullness",
+      "cheekbones",
+      "brow_height",
+      "brow_tilt",
+      "brow_depth",
+      "eye_spacing",
+      "eye_height",
+      "ear_size",
+      "ear_angle",
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "hat",
+      "band",
+      "hair"
+     ]
+    }
+   ],
+   "dyn": [
+    {
+     "name": "Dyn_Hair_1",
+     "parent": "Spine2",
+     "stiffness": 0.5,
+     "damping": 0.55,
+     "gravity": 0.4
+    }
+   ],
+   "legacy": "hat_gambler",
+   "materials": {
+    "hat": {
+     "class": "Cloth",
+     "color": "#1f3a7a",
+     "rough": 0.75,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    },
+    "band": {
+     "class": "Satin",
+     "color": "#c7a56a",
+     "rough": 0.35,
+     "metal": 0.0,
+     "doubleSided": true,
+     "slot": "band"
+    },
+    "hair": {
+     "class": "Hair",
+     "color": "#2a1d16",
+     "rough": 0.55,
+     "metal": 0.0,
+     "normal": "T_Hair_Strand_N",
+     "normalStrength": 0.8,
+     "uvScale": 1.0,
+     "tint": "hair"
+    }
+   },
+   "top": 1.769
+  },
+  "headwear/hat_gambler_m": {
+   "file": "headwear_hat_gambler_m.glb",
+   "bytes": 962364,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Headwear",
+     "lod1": "Headwear_LOD1",
+     "kind": "body",
+     "tris": [
+      2196,
+      526
+     ],
+     "verts": 1268,
+     "morphs": [
+      "head_width",
+      "face_length",
+      "head_depth",
+      "face_oval",
+      "face_round",
+      "face_square",
+      "face_rectangular",
+      "face_heart",
+      "face_diamond",
+      "face_fullness",
+      "face_age",
+      "forehead_height",
+      "chin_length",
+      "chin_pointed",
+      "brow_height",
+      "brow_tilt",
+      "brow_depth",
+      "eye_height",
+      "ear_size",
+      "ear_angle"
+     ],
+     "expressions": [],
+     "materials": [
+      "hat",
+      "band",
+      "hair"
+     ]
+    }
+   ],
+   "dyn": [],
+   "legacy": "hat_gambler",
+   "materials": {
+    "hat": {
+     "class": "Cloth",
+     "color": "#1f3a7a",
+     "rough": 0.75,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "doubleSided": true,
+     "slot": "main"
+    },
+    "band": {
+     "class": "Satin",
+     "color": "#c7a56a",
+     "rough": 0.35,
+     "metal": 0.0,
+     "doubleSided": true,
+     "slot": "band"
+    },
+    "hair": {
+     "class": "Hair",
+     "color": "#2a1d16",
+     "rough": 0.55,
+     "metal": 0.0,
+     "normal": "T_Hair_Strand_N",
+     "normalStrength": 0.8,
+     "uvScale": 1.0,
+     "tint": "hair"
+    }
+   },
+   "top": 1.769
+  },
   "headwear/hat_wizard_f": {
    "file": "headwear_hat_wizard_f.glb",
    "bytes": 2084424,
@@ -3035,7 +6170,7 @@
   },
   "headwear/hijab": {
    "file": "headwear_hijab.glb",
-   "bytes": 1393416,
+   "bytes": 1583976,
    "base": "F",
    "meshes": [
     {
@@ -3044,7 +6179,7 @@
      "kind": "body",
      "tris": [
       3725,
-      893
+      894
      ],
      "verts": 1902,
      "morphs": [
@@ -3078,11 +6213,28 @@
      ],
      "expressions": [],
      "materials": [
-      "scarf"
+      "scarf",
+      "scarf@r3",
+      "scarf@r2",
+      "scarf@r1"
      ]
     }
    ],
    "dyn": [],
+   "hiddenBy": {
+    "accessories/niqab_classic:F": [
+     "r3"
+    ],
+    "accessories/niqab_long:F": [
+     "r1",
+     "r2",
+     "r3"
+    ],
+    "accessories/niqab_formal:F": [
+     "r2",
+     "r3"
+    ]
+   },
    "legacy": "hijab",
    "materials": {
     "scarf": {
@@ -3269,7 +6421,7 @@
   },
   "headwear/shayla": {
    "file": "headwear_shayla.glb",
-   "bytes": 1382024,
+   "bytes": 1592688,
    "base": "F",
    "meshes": [
     {
@@ -3312,7 +6464,10 @@
      ],
      "expressions": [],
      "materials": [
-      "scarf"
+      "scarf",
+      "scarf@r3",
+      "scarf@r2",
+      "scarf@r1"
      ]
     }
    ],
@@ -3325,6 +6480,20 @@
      "gravity": 0.6
     }
    ],
+   "hiddenBy": {
+    "accessories/niqab_classic:F": [
+     "r3"
+    ],
+    "accessories/niqab_long:F": [
+     "r1",
+     "r2",
+     "r3"
+    ],
+    "accessories/niqab_formal:F": [
+     "r2",
+     "r3"
+    ]
+   },
    "legacy": "shayla",
    "materials": {
     "scarf": {
@@ -4529,6 +7698,569 @@
    },
    "hiddenBy": {}
   },
+  "outfits/mil_desert_f": {
+   "file": "outfit_mil_desert_f.glb",
+   "bytes": 689744,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Outfit",
+     "lod1": "Outfit_LOD1",
+     "kind": "body",
+     "tris": [
+      6710,
+      1342
+     ],
+     "verts": 3702,
+     "morphs": [
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "cloth2",
+      "leather",
+      "cloth3",
+      "sole",
+      "cloth2@r4",
+      "cloth2@r2",
+      "cloth3@r1",
+      "cloth3@r3",
+      "leather@r3",
+      "sole@r3"
+     ]
+    }
+   ],
+   "dyn": [],
+   "legacy": "blazer",
+   "long": false,
+   "skirt": false,
+   "cloak": false,
+   "materials": {
+    "cloth2": {
+     "class": "Cloth",
+     "color": "#e9e2d0",
+     "rough": 0.74,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.25,
+     "uvScale": 6.0,
+     "slot": "shirt"
+    },
+    "leather": {
+     "class": "Cloth",
+     "color": "#2b2420",
+     "rough": 0.42,
+     "metal": 0.0,
+     "slot": "leather"
+    },
+    "cloth3": {
+     "class": "Cloth",
+     "color": "#2c3e5c",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.45,
+     "uvScale": 6.0,
+     "slot": "trousers"
+    },
+    "sole": {
+     "class": "Cloth",
+     "color": "#e8e4dc",
+     "rough": 0.55,
+     "metal": 0.0
+    }
+   },
+   "hiddenBy": {
+    "headwear/hijab": [
+     "r4"
+    ],
+    "headwear/shayla": [
+     "r2",
+     "r4"
+    ],
+    "headwear/niqab": [
+     "r4"
+    ],
+    "accessories/boots_western:F": [
+     "r1",
+     "r3"
+    ],
+    "accessories/boots_combat:F": [
+     "r3"
+    ],
+    "accessories/boots_desert:F": [
+     "r3"
+    ]
+   }
+  },
+  "outfits/mil_desert_m": {
+   "file": "outfit_mil_desert_m.glb",
+   "bytes": 666020,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Outfit",
+     "lod1": "Outfit_LOD1",
+     "kind": "body",
+     "tris": [
+      6710,
+      1342
+     ],
+     "verts": 3702,
+     "morphs": [
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "cloth2",
+      "leather",
+      "cloth3",
+      "sole",
+      "cloth3@r1",
+      "cloth3@r2",
+      "leather@r2",
+      "sole@r2"
+     ]
+    }
+   ],
+   "dyn": [],
+   "legacy": "blazer",
+   "long": false,
+   "skirt": false,
+   "cloak": false,
+   "materials": {
+    "cloth2": {
+     "class": "Cloth",
+     "color": "#e9e2d0",
+     "rough": 0.74,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.25,
+     "uvScale": 6.0,
+     "slot": "shirt"
+    },
+    "leather": {
+     "class": "Cloth",
+     "color": "#2b2420",
+     "rough": 0.42,
+     "metal": 0.0,
+     "slot": "leather"
+    },
+    "cloth3": {
+     "class": "Cloth",
+     "color": "#2c3e5c",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.45,
+     "uvScale": 6.0,
+     "slot": "trousers"
+    },
+    "sole": {
+     "class": "Cloth",
+     "color": "#e8e4dc",
+     "rough": 0.55,
+     "metal": 0.0
+    }
+   },
+   "hiddenBy": {
+    "accessories/boots_western:M": [
+     "r1",
+     "r2"
+    ],
+    "accessories/boots_combat:M": [
+     "r2"
+    ],
+    "accessories/boots_desert:M": [
+     "r2"
+    ]
+   }
+  },
+  "outfits/mil_field_f": {
+   "file": "outfit_mil_field_f.glb",
+   "bytes": 750360,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Outfit",
+     "lod1": "Outfit_LOD1",
+     "kind": "body",
+     "tris": [
+      7406,
+      1481
+     ],
+     "verts": 4054,
+     "morphs": [
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "cloth",
+      "leather",
+      "cloth3",
+      "sole",
+      "cloth@r4",
+      "cloth@r2",
+      "cloth3@r1",
+      "cloth3@r3",
+      "leather@r3",
+      "sole@r3"
+     ]
+    }
+   ],
+   "dyn": [],
+   "legacy": "blazer",
+   "long": false,
+   "skirt": false,
+   "cloak": false,
+   "materials": {
+    "cloth": {
+     "class": "Cloth",
+     "color": "#1c1c20",
+     "rough": 0.72,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "slot": "main"
+    },
+    "leather": {
+     "class": "Cloth",
+     "color": "#2b2420",
+     "rough": 0.42,
+     "metal": 0.0,
+     "slot": "leather"
+    },
+    "cloth3": {
+     "class": "Cloth",
+     "color": "#2c3e5c",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.45,
+     "uvScale": 6.0,
+     "slot": "trousers"
+    },
+    "sole": {
+     "class": "Cloth",
+     "color": "#e8e4dc",
+     "rough": 0.55,
+     "metal": 0.0
+    }
+   },
+   "hiddenBy": {
+    "headwear/hijab": [
+     "r4"
+    ],
+    "headwear/shayla": [
+     "r2",
+     "r4"
+    ],
+    "headwear/niqab": [
+     "r4"
+    ],
+    "accessories/boots_western:F": [
+     "r1",
+     "r3"
+    ],
+    "accessories/boots_combat:F": [
+     "r3"
+    ],
+    "accessories/boots_desert:F": [
+     "r3"
+    ]
+   }
+  },
+  "outfits/mil_field_m": {
+   "file": "outfit_mil_field_m.glb",
+   "bytes": 726336,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Outfit",
+     "lod1": "Outfit_LOD1",
+     "kind": "body",
+     "tris": [
+      7406,
+      1480
+     ],
+     "verts": 4054,
+     "morphs": [
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "cloth",
+      "leather",
+      "cloth3",
+      "sole",
+      "cloth3@r1",
+      "cloth3@r2",
+      "leather@r2",
+      "sole@r2"
+     ]
+    }
+   ],
+   "dyn": [],
+   "legacy": "blazer",
+   "long": false,
+   "skirt": false,
+   "cloak": false,
+   "materials": {
+    "cloth": {
+     "class": "Cloth",
+     "color": "#1c1c20",
+     "rough": 0.72,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "slot": "main"
+    },
+    "leather": {
+     "class": "Cloth",
+     "color": "#2b2420",
+     "rough": 0.42,
+     "metal": 0.0,
+     "slot": "leather"
+    },
+    "cloth3": {
+     "class": "Cloth",
+     "color": "#2c3e5c",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.45,
+     "uvScale": 6.0,
+     "slot": "trousers"
+    },
+    "sole": {
+     "class": "Cloth",
+     "color": "#e8e4dc",
+     "rough": 0.55,
+     "metal": 0.0
+    }
+   },
+   "hiddenBy": {
+    "accessories/boots_western:M": [
+     "r1",
+     "r2"
+    ],
+    "accessories/boots_combat:M": [
+     "r2"
+    ],
+    "accessories/boots_desert:M": [
+     "r2"
+    ]
+   }
+  },
+  "outfits/mil_urban_f": {
+   "file": "outfit_mil_urban_f.glb",
+   "bytes": 640108,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Outfit",
+     "lod1": "Outfit_LOD1",
+     "kind": "body",
+     "tris": [
+      6212,
+      1241
+     ],
+     "verts": 3408,
+     "morphs": [
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "cloth2",
+      "cloth",
+      "leather",
+      "cloth3",
+      "sole",
+      "cloth2@r4",
+      "cloth2@r2",
+      "cloth@r4",
+      "cloth3@r1",
+      "cloth3@r3",
+      "leather@r3",
+      "sole@r3"
+     ]
+    }
+   ],
+   "dyn": [],
+   "legacy": "blazer",
+   "long": false,
+   "skirt": false,
+   "cloak": false,
+   "materials": {
+    "cloth2": {
+     "class": "Cloth",
+     "color": "#e9e2d0",
+     "rough": 0.74,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.25,
+     "uvScale": 6.0,
+     "slot": "torso"
+    },
+    "cloth": {
+     "class": "Cloth",
+     "color": "#1c1c20",
+     "rough": 0.72,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "slot": "main"
+    },
+    "leather": {
+     "class": "Cloth",
+     "color": "#2b2420",
+     "rough": 0.42,
+     "metal": 0.0,
+     "slot": "leather"
+    },
+    "cloth3": {
+     "class": "Cloth",
+     "color": "#2c3e5c",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.45,
+     "uvScale": 6.0,
+     "slot": "trousers"
+    },
+    "sole": {
+     "class": "Cloth",
+     "color": "#e8e4dc",
+     "rough": 0.55,
+     "metal": 0.0
+    }
+   },
+   "hiddenBy": {
+    "headwear/hijab": [
+     "r4"
+    ],
+    "headwear/shayla": [
+     "r2",
+     "r4"
+    ],
+    "headwear/niqab": [
+     "r4"
+    ],
+    "accessories/boots_western:F": [
+     "r1",
+     "r3"
+    ],
+    "accessories/boots_combat:F": [
+     "r3"
+    ],
+    "accessories/boots_desert:F": [
+     "r3"
+    ]
+   }
+  },
+  "outfits/mil_urban_m": {
+   "file": "outfit_mil_urban_m.glb",
+   "bytes": 615212,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Outfit",
+     "lod1": "Outfit_LOD1",
+     "kind": "body",
+     "tris": [
+      6212,
+      1242
+     ],
+     "verts": 3408,
+     "morphs": [
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "cloth2",
+      "cloth",
+      "leather",
+      "cloth3",
+      "sole",
+      "cloth3@r1",
+      "cloth3@r2",
+      "leather@r2",
+      "sole@r2"
+     ]
+    }
+   ],
+   "dyn": [],
+   "legacy": "blazer",
+   "long": false,
+   "skirt": false,
+   "cloak": false,
+   "materials": {
+    "cloth2": {
+     "class": "Cloth",
+     "color": "#e9e2d0",
+     "rough": 0.74,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.25,
+     "uvScale": 6.0,
+     "slot": "torso"
+    },
+    "cloth": {
+     "class": "Cloth",
+     "color": "#1c1c20",
+     "rough": 0.72,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "slot": "main"
+    },
+    "leather": {
+     "class": "Cloth",
+     "color": "#2b2420",
+     "rough": 0.42,
+     "metal": 0.0,
+     "slot": "leather"
+    },
+    "cloth3": {
+     "class": "Cloth",
+     "color": "#2c3e5c",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.45,
+     "uvScale": 6.0,
+     "slot": "trousers"
+    },
+    "sole": {
+     "class": "Cloth",
+     "color": "#e8e4dc",
+     "rough": 0.55,
+     "metal": 0.0
+    }
+   },
+   "hiddenBy": {
+    "accessories/boots_western:M": [
+     "r1",
+     "r2"
+    ],
+    "accessories/boots_combat:M": [
+     "r2"
+    ],
+    "accessories/boots_desert:M": [
+     "r2"
+    ]
+   }
+  },
   "outfits/ninja_f": {
    "file": "outfit_ninja_f.glb",
    "bytes": 664560,
@@ -4978,6 +8710,567 @@
    },
    "hiddenBy": {}
   },
+  "outfits/street_action_f": {
+   "file": "outfit_street_action_f.glb",
+   "bytes": 1012968,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Outfit",
+     "lod1": "Outfit_LOD1",
+     "kind": "body",
+     "tris": [
+      9886,
+      1976
+     ],
+     "verts": 5435,
+     "morphs": [
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "leather",
+      "button",
+      "cloth2",
+      "cloth3",
+      "belt",
+      "leather@r4",
+      "leather@r2",
+      "cloth2@r4",
+      "cloth2@r2",
+      "cloth3@r1",
+      "cloth3@r3",
+      "belt@r3"
+     ]
+    }
+   ],
+   "dyn": [],
+   "legacy": "blazer",
+   "long": false,
+   "skirt": false,
+   "cloak": false,
+   "materials": {
+    "leather": {
+     "class": "Cloth",
+     "color": "#2b2420",
+     "rough": 0.42,
+     "metal": 0.0,
+     "slot": "jacket"
+    },
+    "button": {
+     "class": "Metal",
+     "color": "#c7a56a",
+     "rough": 0.35,
+     "metal": 1.0
+    },
+    "cloth2": {
+     "class": "Cloth",
+     "color": "#e9e2d0",
+     "rough": 0.74,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.25,
+     "uvScale": 6.0,
+     "slot": "tee"
+    },
+    "cloth3": {
+     "class": "Cloth",
+     "color": "#2c3e5c",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.45,
+     "uvScale": 6.0,
+     "slot": "denim"
+    },
+    "belt": {
+     "class": "Cloth",
+     "color": "#3b2a1f",
+     "rough": 0.46,
+     "metal": 0.0,
+     "slot": "belt"
+    }
+   },
+   "hiddenBy": {
+    "headwear/hijab": [
+     "r4"
+    ],
+    "headwear/shayla": [
+     "r2",
+     "r4"
+    ],
+    "headwear/niqab": [
+     "r4"
+    ],
+    "accessories/boots_western:F": [
+     "r1",
+     "r3"
+    ],
+    "accessories/boots_combat:F": [
+     "r3"
+    ],
+    "accessories/boots_desert:F": [
+     "r3"
+    ]
+   }
+  },
+  "outfits/street_action_m": {
+   "file": "outfit_street_action_m.glb",
+   "bytes": 964112,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Outfit",
+     "lod1": "Outfit_LOD1",
+     "kind": "body",
+     "tris": [
+      9896,
+      1979
+     ],
+     "verts": 5442,
+     "morphs": [
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "leather",
+      "button",
+      "cloth2",
+      "cloth3",
+      "belt",
+      "cloth3@r1",
+      "cloth3@r2",
+      "belt@r2"
+     ]
+    }
+   ],
+   "dyn": [],
+   "legacy": "blazer",
+   "long": false,
+   "skirt": false,
+   "cloak": false,
+   "materials": {
+    "leather": {
+     "class": "Cloth",
+     "color": "#2b2420",
+     "rough": 0.42,
+     "metal": 0.0,
+     "slot": "jacket"
+    },
+    "button": {
+     "class": "Metal",
+     "color": "#c7a56a",
+     "rough": 0.35,
+     "metal": 1.0
+    },
+    "cloth2": {
+     "class": "Cloth",
+     "color": "#e9e2d0",
+     "rough": 0.74,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.25,
+     "uvScale": 6.0,
+     "slot": "tee"
+    },
+    "cloth3": {
+     "class": "Cloth",
+     "color": "#2c3e5c",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.45,
+     "uvScale": 6.0,
+     "slot": "denim"
+    },
+    "belt": {
+     "class": "Cloth",
+     "color": "#3b2a1f",
+     "rough": 0.46,
+     "metal": 0.0,
+     "slot": "belt"
+    }
+   },
+   "hiddenBy": {
+    "accessories/boots_western:M": [
+     "r1",
+     "r2"
+    ],
+    "accessories/boots_combat:M": [
+     "r2"
+    ],
+    "accessories/boots_desert:M": [
+     "r2"
+    ]
+   }
+  },
+  "outfits/street_racing_f": {
+   "file": "outfit_street_racing_f.glb",
+   "bytes": 833432,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Outfit",
+     "lod1": "Outfit_LOD1",
+     "kind": "body",
+     "tris": [
+      7870,
+      1573
+     ],
+     "verts": 4663,
+     "morphs": [
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "cloth",
+      "accent",
+      "cloth2",
+      "metal",
+      "cloth3",
+      "sole",
+      "cloth@r2",
+      "cloth@r1",
+      "accent@r1",
+      "accent@r2",
+      "cloth2@r2",
+      "metal@r2"
+     ]
+    }
+   ],
+   "dyn": [],
+   "legacy": "suit",
+   "long": false,
+   "skirt": false,
+   "cloak": false,
+   "materials": {
+    "cloth": {
+     "class": "Cloth",
+     "color": "#1c1c20",
+     "rough": 0.72,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "slot": "main"
+    },
+    "accent": {
+     "class": "Satin",
+     "color": "#c7a56a",
+     "rough": 0.4,
+     "metal": 0.0,
+     "slot": "accent"
+    },
+    "cloth2": {
+     "class": "Cloth",
+     "color": "#e9e2d0",
+     "rough": 0.74,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.25,
+     "uvScale": 6.0,
+     "slot": "rib"
+    },
+    "metal": {
+     "class": "Metal",
+     "color": "#b9bcc2",
+     "rough": 0.32,
+     "metal": 1.0
+    },
+    "cloth3": {
+     "class": "Cloth",
+     "color": "#2c3e5c",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.45,
+     "uvScale": 6.0,
+     "slot": "joggers"
+    },
+    "sole": {
+     "class": "Cloth",
+     "color": "#e8e4dc",
+     "rough": 0.55,
+     "metal": 0.0
+    }
+   },
+   "hiddenBy": {
+    "headwear/hijab": [
+     "r2"
+    ],
+    "headwear/shayla": [
+     "r1",
+     "r2"
+    ],
+    "headwear/niqab": [
+     "r2"
+    ]
+   }
+  },
+  "outfits/street_racing_m": {
+   "file": "outfit_street_racing_m.glb",
+   "bytes": 790752,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Outfit",
+     "lod1": "Outfit_LOD1",
+     "kind": "body",
+     "tris": [
+      7870,
+      1574
+     ],
+     "verts": 4663,
+     "morphs": [
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "cloth",
+      "accent",
+      "cloth2",
+      "metal",
+      "cloth3",
+      "sole"
+     ]
+    }
+   ],
+   "dyn": [],
+   "legacy": "suit",
+   "long": false,
+   "skirt": false,
+   "cloak": false,
+   "materials": {
+    "cloth": {
+     "class": "Cloth",
+     "color": "#1c1c20",
+     "rough": 0.72,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "slot": "main"
+    },
+    "accent": {
+     "class": "Satin",
+     "color": "#c7a56a",
+     "rough": 0.4,
+     "metal": 0.0,
+     "slot": "accent"
+    },
+    "cloth2": {
+     "class": "Cloth",
+     "color": "#e9e2d0",
+     "rough": 0.74,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.25,
+     "uvScale": 6.0,
+     "slot": "rib"
+    },
+    "metal": {
+     "class": "Metal",
+     "color": "#b9bcc2",
+     "rough": 0.32,
+     "metal": 1.0
+    },
+    "cloth3": {
+     "class": "Cloth",
+     "color": "#2c3e5c",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.45,
+     "uvScale": 6.0,
+     "slot": "joggers"
+    },
+    "sole": {
+     "class": "Cloth",
+     "color": "#e8e4dc",
+     "rough": 0.55,
+     "metal": 0.0
+    }
+   },
+   "hiddenBy": {}
+  },
+  "outfits/street_tech_f": {
+   "file": "outfit_street_tech_f.glb",
+   "bytes": 683744,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Outfit",
+     "lod1": "Outfit_LOD1",
+     "kind": "body",
+     "tris": [
+      7220,
+      1444
+     ],
+     "verts": 3956,
+     "morphs": [
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "cloth",
+      "accent",
+      "cloth3",
+      "cloth2",
+      "sole",
+      "cloth@r2",
+      "cloth@r1",
+      "accent@r2"
+     ]
+    }
+   ],
+   "dyn": [],
+   "legacy": "suit",
+   "long": true,
+   "skirt": false,
+   "cloak": false,
+   "materials": {
+    "cloth": {
+     "class": "Cloth",
+     "color": "#1c1c20",
+     "rough": 0.72,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "slot": "main"
+    },
+    "accent": {
+     "class": "Satin",
+     "color": "#c7a56a",
+     "rough": 0.4,
+     "metal": 0.0,
+     "slot": "accent"
+    },
+    "cloth3": {
+     "class": "Cloth",
+     "color": "#2c3e5c",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.45,
+     "uvScale": 6.0,
+     "slot": "joggers"
+    },
+    "cloth2": {
+     "class": "Cloth",
+     "color": "#e9e2d0",
+     "rough": 0.74,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.25,
+     "uvScale": 6.0,
+     "slot": "shoes"
+    },
+    "sole": {
+     "class": "Cloth",
+     "color": "#e8e4dc",
+     "rough": 0.55,
+     "metal": 0.0
+    }
+   },
+   "hiddenBy": {
+    "headwear/hijab": [
+     "r2"
+    ],
+    "headwear/shayla": [
+     "r1",
+     "r2"
+    ],
+    "headwear/niqab": [
+     "r2"
+    ]
+   }
+  },
+  "outfits/street_tech_m": {
+   "file": "outfit_street_tech_m.glb",
+   "bytes": 655352,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Outfit",
+     "lod1": "Outfit_LOD1",
+     "kind": "body",
+     "tris": [
+      7232,
+      1446
+     ],
+     "verts": 3968,
+     "morphs": [
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "cloth",
+      "accent",
+      "cloth3",
+      "cloth2",
+      "sole"
+     ]
+    }
+   ],
+   "dyn": [],
+   "legacy": "suit",
+   "long": true,
+   "skirt": false,
+   "cloak": false,
+   "materials": {
+    "cloth": {
+     "class": "Cloth",
+     "color": "#1c1c20",
+     "rough": 0.72,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "slot": "main"
+    },
+    "accent": {
+     "class": "Satin",
+     "color": "#c7a56a",
+     "rough": 0.4,
+     "metal": 0.0,
+     "slot": "accent"
+    },
+    "cloth3": {
+     "class": "Cloth",
+     "color": "#2c3e5c",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.45,
+     "uvScale": 6.0,
+     "slot": "joggers"
+    },
+    "cloth2": {
+     "class": "Cloth",
+     "color": "#e9e2d0",
+     "rough": 0.74,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.25,
+     "uvScale": 6.0,
+     "slot": "shoes"
+    },
+    "sole": {
+     "class": "Cloth",
+     "color": "#e8e4dc",
+     "rough": 0.55,
+     "metal": 0.0
+    }
+   },
+   "hiddenBy": {}
+  },
   "outfits/suit_notch": {
    "file": "outfit_suit_notch.glb",
    "bytes": 726884,
@@ -5345,6 +9638,629 @@
    },
    "hiddenBy": {}
   },
+  "outfits/western_gambler_f": {
+   "file": "outfit_western_gambler_f.glb",
+   "bytes": 1162512,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Outfit",
+     "lod1": "Outfit_LOD1",
+     "kind": "body",
+     "tris": [
+      11064,
+      2212
+     ],
+     "verts": 6178,
+     "morphs": [
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "cloth",
+      "button",
+      "cloth2",
+      "satin",
+      "cloth3",
+      "metal",
+      "leather",
+      "cloth@r5",
+      "cloth@r2",
+      "cloth2@r5",
+      "cloth2@r2",
+      "satin@r5",
+      "satin@r2",
+      "cloth3@r5",
+      "cloth3@r2",
+      "cloth@r1",
+      "cloth@r3",
+      "cloth@r4",
+      "leather@r4"
+     ]
+    }
+   ],
+   "dyn": [],
+   "legacy": "suit",
+   "long": true,
+   "skirt": false,
+   "cloak": false,
+   "materials": {
+    "cloth": {
+     "class": "Cloth",
+     "color": "#1c1c20",
+     "rough": 0.72,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "slot": "main"
+    },
+    "button": {
+     "class": "Metal",
+     "color": "#c7a56a",
+     "rough": 0.35,
+     "metal": 1.0
+    },
+    "cloth2": {
+     "class": "Cloth",
+     "color": "#e9e2d0",
+     "rough": 0.74,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.25,
+     "uvScale": 6.0,
+     "slot": "shirt"
+    },
+    "satin": {
+     "class": "Satin",
+     "color": "#131315",
+     "rough": 0.3,
+     "metal": 0.0,
+     "slot": "tie"
+    },
+    "cloth3": {
+     "class": "Cloth",
+     "color": "#2c3e5c",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.45,
+     "uvScale": 6.0,
+     "slot": "vest"
+    },
+    "metal": {
+     "class": "Metal",
+     "color": "#b9bcc2",
+     "rough": 0.32,
+     "metal": 1.0
+    },
+    "leather": {
+     "class": "Cloth",
+     "color": "#2b2420",
+     "rough": 0.42,
+     "metal": 0.0
+    }
+   },
+   "hiddenBy": {
+    "headwear/hijab": [
+     "r5"
+    ],
+    "headwear/shayla": [
+     "r2",
+     "r5"
+    ],
+    "headwear/niqab": [
+     "r5"
+    ],
+    "accessories/boots_western:F": [
+     "r1",
+     "r3",
+     "r4"
+    ],
+    "accessories/boots_combat:F": [
+     "r3",
+     "r4"
+    ],
+    "accessories/boots_desert:F": [
+     "r4"
+    ]
+   }
+  },
+  "outfits/western_gambler_m": {
+   "file": "outfit_western_gambler_m.glb",
+   "bytes": 1085508,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Outfit",
+     "lod1": "Outfit_LOD1",
+     "kind": "body",
+     "tris": [
+      11082,
+      2215
+     ],
+     "verts": 6189,
+     "morphs": [
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "cloth",
+      "button",
+      "cloth2",
+      "satin",
+      "cloth3",
+      "metal",
+      "leather",
+      "cloth@r1",
+      "cloth@r2",
+      "cloth@r3",
+      "leather@r3"
+     ]
+    }
+   ],
+   "dyn": [],
+   "legacy": "suit",
+   "long": true,
+   "skirt": false,
+   "cloak": false,
+   "materials": {
+    "cloth": {
+     "class": "Cloth",
+     "color": "#1c1c20",
+     "rough": 0.72,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "slot": "main"
+    },
+    "button": {
+     "class": "Metal",
+     "color": "#c7a56a",
+     "rough": 0.35,
+     "metal": 1.0
+    },
+    "cloth2": {
+     "class": "Cloth",
+     "color": "#e9e2d0",
+     "rough": 0.74,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.25,
+     "uvScale": 6.0,
+     "slot": "shirt"
+    },
+    "satin": {
+     "class": "Satin",
+     "color": "#131315",
+     "rough": 0.3,
+     "metal": 0.0,
+     "slot": "tie"
+    },
+    "cloth3": {
+     "class": "Cloth",
+     "color": "#2c3e5c",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.45,
+     "uvScale": 6.0,
+     "slot": "vest"
+    },
+    "metal": {
+     "class": "Metal",
+     "color": "#b9bcc2",
+     "rough": 0.32,
+     "metal": 1.0
+    },
+    "leather": {
+     "class": "Cloth",
+     "color": "#2b2420",
+     "rough": 0.42,
+     "metal": 0.0
+    }
+   },
+   "hiddenBy": {
+    "accessories/boots_western:M": [
+     "r1",
+     "r2",
+     "r3"
+    ],
+    "accessories/boots_combat:M": [
+     "r2",
+     "r3"
+    ],
+    "accessories/boots_desert:M": [
+     "r3"
+    ]
+   }
+  },
+  "outfits/western_gunslinger_f": {
+   "file": "outfit_western_gunslinger_f.glb",
+   "bytes": 696684,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Outfit",
+     "lod1": "Outfit_LOD1",
+     "kind": "body",
+     "tris": [
+      6524,
+      1304
+     ],
+     "verts": 3727,
+     "morphs": [
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "cloth2",
+      "accent",
+      "cloth3",
+      "leather",
+      "metal",
+      "cloth2@r4",
+      "cloth2@r2",
+      "accent@r4",
+      "cloth3@r1",
+      "cloth3@r3",
+      "leather@r3"
+     ]
+    }
+   ],
+   "dyn": [],
+   "legacy": "blazer",
+   "long": false,
+   "skirt": false,
+   "cloak": false,
+   "materials": {
+    "cloth2": {
+     "class": "Cloth",
+     "color": "#e9e2d0",
+     "rough": 0.74,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.25,
+     "uvScale": 6.0,
+     "slot": "shirt"
+    },
+    "accent": {
+     "class": "Satin",
+     "color": "#c7a56a",
+     "rough": 0.4,
+     "metal": 0.0,
+     "slot": "yoke"
+    },
+    "cloth3": {
+     "class": "Cloth",
+     "color": "#2c3e5c",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.45,
+     "uvScale": 6.0,
+     "slot": "denim"
+    },
+    "leather": {
+     "class": "Cloth",
+     "color": "#2b2420",
+     "rough": 0.42,
+     "metal": 0.0,
+     "slot": "leather"
+    },
+    "metal": {
+     "class": "Metal",
+     "color": "#b9bcc2",
+     "rough": 0.32,
+     "metal": 1.0
+    }
+   },
+   "hiddenBy": {
+    "headwear/hijab": [
+     "r4"
+    ],
+    "headwear/shayla": [
+     "r2",
+     "r4"
+    ],
+    "headwear/niqab": [
+     "r4"
+    ],
+    "accessories/boots_western:F": [
+     "r1",
+     "r3"
+    ],
+    "accessories/boots_combat:F": [
+     "r3"
+    ],
+    "accessories/boots_desert:F": [
+     "r3"
+    ]
+   }
+  },
+  "outfits/western_gunslinger_m": {
+   "file": "outfit_western_gunslinger_m.glb",
+   "bytes": 672300,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Outfit",
+     "lod1": "Outfit_LOD1",
+     "kind": "body",
+     "tris": [
+      6524,
+      1304
+     ],
+     "verts": 3727,
+     "morphs": [
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "cloth2",
+      "accent",
+      "cloth3",
+      "leather",
+      "metal",
+      "cloth3@r1",
+      "cloth3@r2",
+      "leather@r2"
+     ]
+    }
+   ],
+   "dyn": [],
+   "legacy": "blazer",
+   "long": false,
+   "skirt": false,
+   "cloak": false,
+   "materials": {
+    "cloth2": {
+     "class": "Cloth",
+     "color": "#e9e2d0",
+     "rough": 0.74,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.25,
+     "uvScale": 6.0,
+     "slot": "shirt"
+    },
+    "accent": {
+     "class": "Satin",
+     "color": "#c7a56a",
+     "rough": 0.4,
+     "metal": 0.0,
+     "slot": "yoke"
+    },
+    "cloth3": {
+     "class": "Cloth",
+     "color": "#2c3e5c",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.45,
+     "uvScale": 6.0,
+     "slot": "denim"
+    },
+    "leather": {
+     "class": "Cloth",
+     "color": "#2b2420",
+     "rough": 0.42,
+     "metal": 0.0,
+     "slot": "leather"
+    },
+    "metal": {
+     "class": "Metal",
+     "color": "#b9bcc2",
+     "rough": 0.32,
+     "metal": 1.0
+    }
+   },
+   "hiddenBy": {
+    "accessories/boots_western:M": [
+     "r1",
+     "r2"
+    ],
+    "accessories/boots_combat:M": [
+     "r2"
+    ],
+    "accessories/boots_desert:M": [
+     "r2"
+    ]
+   }
+  },
+  "outfits/western_rider_f": {
+   "file": "outfit_western_rider_f.glb",
+   "bytes": 1036568,
+   "base": "F",
+   "meshes": [
+    {
+     "name": "Outfit",
+     "lod1": "Outfit_LOD1",
+     "kind": "body",
+     "tris": [
+      10467,
+      2093
+     ],
+     "verts": 5817,
+     "morphs": [
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "cloth2",
+      "cloth3",
+      "leather",
+      "cloth",
+      "cloth2@r4",
+      "cloth2@r2",
+      "cloth3@r1",
+      "cloth3@r3",
+      "cloth@r4",
+      "cloth@r2",
+      "leather@r3"
+     ]
+    }
+   ],
+   "dyn": [],
+   "legacy": "blazer",
+   "long": true,
+   "skirt": false,
+   "cloak": false,
+   "materials": {
+    "cloth2": {
+     "class": "Cloth",
+     "color": "#e9e2d0",
+     "rough": 0.74,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.25,
+     "uvScale": 6.0,
+     "slot": "shirt"
+    },
+    "cloth3": {
+     "class": "Cloth",
+     "color": "#2c3e5c",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.45,
+     "uvScale": 6.0,
+     "slot": "denim"
+    },
+    "leather": {
+     "class": "Cloth",
+     "color": "#2b2420",
+     "rough": 0.42,
+     "metal": 0.0,
+     "slot": "leather"
+    },
+    "cloth": {
+     "class": "Cloth",
+     "color": "#1c1c20",
+     "rough": 0.72,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "slot": "main"
+    }
+   },
+   "hiddenBy": {
+    "headwear/hijab": [
+     "r4"
+    ],
+    "headwear/shayla": [
+     "r2",
+     "r4"
+    ],
+    "headwear/niqab": [
+     "r4"
+    ],
+    "accessories/boots_western:F": [
+     "r1",
+     "r3"
+    ],
+    "accessories/boots_combat:F": [
+     "r3"
+    ],
+    "accessories/boots_desert:F": [
+     "r3"
+    ]
+   }
+  },
+  "outfits/western_rider_m": {
+   "file": "outfit_western_rider_m.glb",
+   "bytes": 981180,
+   "base": "M",
+   "meshes": [
+    {
+     "name": "Outfit",
+     "lod1": "Outfit_LOD1",
+     "kind": "body",
+     "tris": [
+      10490,
+      2098
+     ],
+     "verts": 5822,
+     "morphs": [
+      "body_build",
+      "body_shoulders"
+     ],
+     "expressions": [],
+     "materials": [
+      "cloth2",
+      "cloth3",
+      "leather",
+      "cloth",
+      "cloth3@r1",
+      "cloth3@r2",
+      "leather@r2"
+     ]
+    }
+   ],
+   "dyn": [],
+   "legacy": "blazer",
+   "long": true,
+   "skirt": false,
+   "cloak": false,
+   "materials": {
+    "cloth2": {
+     "class": "Cloth",
+     "color": "#e9e2d0",
+     "rough": 0.74,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.25,
+     "uvScale": 6.0,
+     "slot": "shirt"
+    },
+    "cloth3": {
+     "class": "Cloth",
+     "color": "#2c3e5c",
+     "rough": 0.8,
+     "metal": 0.0,
+     "normal": "T_Weave_plain_N",
+     "normalStrength": 0.45,
+     "uvScale": 6.0,
+     "slot": "denim"
+    },
+    "leather": {
+     "class": "Cloth",
+     "color": "#2b2420",
+     "rough": 0.42,
+     "metal": 0.0,
+     "slot": "leather"
+    },
+    "cloth": {
+     "class": "Cloth",
+     "color": "#1c1c20",
+     "rough": 0.72,
+     "metal": 0.0,
+     "normal": "T_Weave_fine_N",
+     "normalStrength": 0.3,
+     "uvScale": 6.0,
+     "slot": "main"
+    }
+   },
+   "hiddenBy": {
+    "accessories/boots_western:M": [
+     "r1",
+     "r2"
+    ],
+    "accessories/boots_combat:M": [
+     "r2"
+    ],
+    "accessories/boots_desert:M": [
+     "r2"
+    ]
+   }
+  },
   "outfits/wizard_f": {
    "file": "outfit_wizard_f.glb",
    "bytes": 725444,
@@ -5634,6 +10550,42 @@
    "stubble_heavy": {
     "mask": "tex/beard_stubble_heavy.png",
     "density": 0.62
+   },
+   "faded": {
+    "mask": "tex/beard_faded.png",
+    "density": 0.9
+   },
+   "corporate": {
+    "mask": "tex/beard_corporate.png",
+    "density": 0.9
+   },
+   "full_square": {
+    "mask": "tex/beard_full_square.png",
+    "density": 0.94
+   },
+   "tapered": {
+    "mask": "tex/beard_tapered.png",
+    "density": 0.93
+   },
+   "ducktail": {
+    "mask": "tex/beard_ducktail.png",
+    "density": 0.92
+   },
+   "pointed": {
+    "mask": "tex/beard_pointed.png",
+    "density": 0.93
+   },
+   "curly": {
+    "mask": "tex/beard_curly.png",
+    "density": 0.95
+   },
+   "goatee_ext": {
+    "mask": "tex/beard_goatee_ext.png",
+    "density": 0.92
+   },
+   "disconnected": {
+    "mask": "tex/beard_disconnected.png",
+    "density": 0.92
    }
   },
   "brows": {
@@ -5674,24 +10626,33 @@
    "scalp_pulled": 33309,
    "scalp_buzz": 36092,
    "scalp_thin": 43502,
-   "beard_full": 19052,
-   "beard_short": 19307,
+   "beard_full": 10254,
+   "beard_short": 10498,
    "beard_goatee": 12058,
    "beard_mustache": 3825,
-   "beard_stubble": 22371,
-   "beard_long": 19052,
-   "beard_boxed": 19307,
+   "beard_stubble": 18943,
+   "beard_long": 10254,
+   "beard_boxed": 10498,
    "beard_vandyke": 9411,
    "beard_anchor": 11019,
    "beard_chin": 9783,
-   "beard_chinstrap": 11776,
-   "beard_mutton": 23660,
+   "beard_chinstrap": 6740,
+   "beard_mutton": 16648,
    "beard_soul": 2040,
    "beard_handlebar": 3404,
    "beard_mthick": 4236,
    "beard_pencil": 2534,
    "beard_horseshoe": 8532,
-   "beard_stubble_heavy": 22371,
+   "beard_stubble_heavy": 18943,
+   "beard_faded": 20983,
+   "beard_corporate": 12882,
+   "beard_full_square": 10254,
+   "beard_tapered": 10254,
+   "beard_ducktail": 10254,
+   "beard_pointed": 10254,
+   "beard_curly": 10254,
+   "beard_goatee_ext": 11819,
+   "beard_disconnected": 11610,
    "brow_natural": 3620,
    "brow_soft": 3446,
    "brow_arched": 3505,

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "awards-avatars/avatar.schema.json",
   "title": "The Awards II — published avatar record and envelope",
-  "description": "Generated from the avatar catalog 2026.12.0. A document is one record or one envelope. The app is stricter than a JSON Schema can say in two places: an item must be available for the chosen body, and headwear must be allowed by the outfit (see AVATAR_CONTRACT.md). Numbers outside a range are clamped by the app, but a service must publish them inside the range.",
+  "description": "Generated from the avatar catalog 2026.12.2. A document is one record or one envelope. The app is stricter than a JSON Schema can say in two places: an item must be available for the chosen body, and headwear must be allowed by the outfit (see AVATAR_CONTRACT.md). Numbers outside a range are clamped by the app, but a service must publish them inside the range.",
   "oneOf": [
     {
       "$ref": "#/$defs/record"
@@ -399,6 +399,18 @@
               "minimum": -1,
               "maximum": 1,
               "default": 0
+            },
+            "beard_length": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "mustache_size": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
             }
           }
         },
@@ -543,7 +555,16 @@
                 "mustache_handlebar",
                 "mustache_thick",
                 "mustache_pencil",
-                "mustache_horseshoe"
+                "mustache_horseshoe",
+                "beard_faded",
+                "beard_corporate",
+                "beard_full_square",
+                "beard_tapered",
+                "beard_ducktail",
+                "beard_pointed",
+                "beard_curly",
+                "beard_goatee_ext",
+                "beard_disconnected"
               ],
               "description": "Facial hair id of the catalog; must be available for the chosen body."
             },
@@ -600,7 +621,25 @@
                     "pirate_m",
                     "pirate_f",
                     "space_m",
-                    "space_f"
+                    "space_f",
+                    "western_rider_m",
+                    "western_rider_f",
+                    "western_gunslinger_m",
+                    "western_gunslinger_f",
+                    "western_gambler_m",
+                    "western_gambler_f",
+                    "mil_field_m",
+                    "mil_field_f",
+                    "mil_desert_m",
+                    "mil_desert_f",
+                    "mil_urban_m",
+                    "mil_urban_f",
+                    "street_racing_m",
+                    "street_racing_f",
+                    "street_tech_m",
+                    "street_tech_f",
+                    "street_action_m",
+                    "street_action_f"
                   ],
                   "description": "Outfit id of the catalog. Must be available for the chosen body (catalog \"bodies\" of the item lists body bases \"M\" / \"F\" or body ids)."
                 },
@@ -622,7 +661,17 @@
                       "belt",
                       "accent",
                       "cape",
-                      "wrap"
+                      "wrap",
+                      "denim",
+                      "leather",
+                      "yoke",
+                      "vest",
+                      "torso",
+                      "rib",
+                      "joggers",
+                      "shoes",
+                      "jacket",
+                      "tee"
                     ]
                   },
                   "additionalProperties": {
@@ -651,6 +700,20 @@
                     "hat_wizard_f",
                     "crown_f",
                     "tricorn_f",
+                    "hat_cowboy_trail_m",
+                    "hat_cowboy_flat_m",
+                    "hat_gambler_m",
+                    "cap_patrol_m",
+                    "hat_boonie_m",
+                    "cap_baseball_m",
+                    "beanie_m",
+                    "hat_cowboy_trail_f",
+                    "hat_cowboy_flat_f",
+                    "hat_gambler_f",
+                    "cap_patrol_f",
+                    "hat_boonie_f",
+                    "cap_baseball_f",
+                    "beanie_f",
                     "ninja_mask"
                   ],
                   "description": "Headwear id of the catalog. Must be available for the chosen body (catalog \"bodies\" of the item lists body bases \"M\" / \"F\" or body ids)."
@@ -676,7 +739,7 @@
         },
         "accessories": {
           "type": "array",
-          "maxItems": 1,
+          "maxItems": 6,
           "items": {
             "type": "object",
             "required": [
@@ -688,7 +751,20 @@
                 "enum": [
                   "glasses_rect",
                   "glasses_round",
-                  "glasses_aviator"
+                  "glasses_aviator",
+                  "niqab_classic",
+                  "niqab_long",
+                  "niqab_formal",
+                  "vest_western",
+                  "vest_tactical",
+                  "plate_carrier",
+                  "boots_western",
+                  "boots_combat",
+                  "boots_desert",
+                  "gloves_leather",
+                  "gloves_tactical",
+                  "neck_bandana",
+                  "neck_scarf"
                 ],
                 "description": "Accessory id of the catalog. Must be available for the chosen body (catalog \"bodies\" of the item lists body bases \"M\" / \"F\" or body ids)."
               },
@@ -697,7 +773,9 @@
                 "description": "Colour per slot of this item, \"#rrggbb\". Slots the item does not have are ignored; missing slots take the catalog default; a slot with \"free\": false takes its palette only.",
                 "propertyNames": {
                   "enum": [
-                    "frame"
+                    "frame",
+                    "main",
+                    "trim"
                   ]
                 },
                 "additionalProperties": {
