@@ -1,13 +1,13 @@
 {
   "format": "awards-avatars",
   "schemaVersion": 1,
-  "catalogVersion": "2026.12.0",
+  "catalogVersion": "2026.12.2",
   "showId": "awards2",
   "exportedAt": "2026-12-06T00:00:00Z",
   "profiles": [
     {
       "schemaVersion": 1,
-      "catalogVersion": "2026.12.0",
+      "catalogVersion": "2026.12.2",
       "showId": "awards2",
       "twitchUserId": "900000009",
       "twitchLogin": "fixture_viewer_09",

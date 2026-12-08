@@ -1,4 +1,9 @@
 // Shared page chrome: language toggle, signed-in user menu, toasts, dialogs, JSON requests.
+/** The build this page belongs to (set by scripts/build.mjs). Every catalog / picture URL carries it, so a browser
+ * never mixes files of two releases from its cache. */
+// eslint-disable-next-line no-undef
+export const BUILD = typeof __AW2_BUILD__ !== 'undefined' ? __AW2_BUILD__ : 'dev';
+export const v = (url) => `${url}${url.includes('?') ? '&' : '?'}v=${BUILD}`;
 import { t, applyI18n, setLang, lang, onLang } from './i18n.js';
 
 export async function request(method, path, body) {
@@ -17,12 +22,19 @@ export async function request(method, path, body) {
   return data;
 }
 
-export function toast(text, kind = 'ok', ms = 3200) {
+export function toast(text, kind = 'ok', ms = 3200, action = null) {
   let box = document.querySelector('.toasts');
   if (!box) { box = document.createElement('div'); box.className = 'toasts'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite'); document.body.append(box); }
   const el = document.createElement('div');
   el.className = `toast ${kind}`;
-  el.textContent = text;
+  el.append(document.createTextNode(text));
+  if (action) {
+    // a toast that can take its change back (e.g. «تراجع» after a garment swap)
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'toast-action'; b.textContent = action.label;
+    b.addEventListener('click', () => { el.remove(); action.onClick(); });
+    el.append(b);
+  }
   box.append(el);
   setTimeout(() => el.remove(), ms);
 }
@@ -59,6 +71,13 @@ export const twitchIcon = () => TWITCH_SVG;
 /** Fill the header's account area. → the /me answer (or a signed-out stand-in when the server cannot be reached). */
 export async function initChrome({ onDelete } = {}) {
   applyI18n();
+  // which release this page is (also in /version.json): visible, so preview and production can be told apart
+  const stampHost = document.querySelector('.site-footer .wrap, .site-footer') || document.querySelector('.stage');
+  if (stampHost && !document.querySelector('.build-stamp')) {
+    const st = document.createElement('div');
+    st.className = 'build-stamp'; st.dir = 'ltr'; st.textContent = `build ${BUILD}`;
+    stampHost.append(st);
+  }
   for (const b of document.querySelectorAll('[data-lang-toggle]')) {
     b.addEventListener('click', () => setLang(lang() === 'ar' ? 'en' : 'ar'));
   }

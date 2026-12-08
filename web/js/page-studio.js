@@ -1,8 +1,8 @@
 // The character studio: editor panel + 3D view + draft / publish.
-import { initChrome, request, toast, dialog, signinUrl, twitchIcon } from './site.js';
+import { initChrome, request, toast, dialog, signinUrl, twitchIcon, BUILD, v } from './site.js';
 import { t, label, lang, onLang, formatTime } from './i18n.js';
 import { validateAppearance, defaultAppearance, stableStringify } from '../../src/shared/avatarSchema.js';
-import { MORPH_ENDS, SHAPES, SHAPE_STRENGTH, FEATURES, FACES, faceValues, EXTRA_COLORS, LOOKS, applyLook, wearsLook, isCostume } from './presets.js';
+import { MORPH_ENDS, SHAPES, SHAPE_STRENGTH, FEATURES, FACES, faceValues, EXTRA_COLORS, LOOKS, applyLook, wearsLook, isCostume, GAME_SETS, SET_FAMILIES, applySet, wearsSet, BEARD_ENDS, coversNeck } from './presets.js';
 
 const LOCAL_KEY = 'aw2.studio.v1';
 const $ = (s, r = document) => r.querySelector(s);
@@ -62,8 +62,8 @@ function normalise(app) {
 // ------------------------------------------------------------------------------------------------- boot
 async function boot() {
   const [catalog, kit, me] = await Promise.all([
-    fetch('/catalog/catalog.json').then((r) => r.json()),
-    fetch('/catalog/kit.json').then((r) => r.json()),
+    fetch(v('/catalog/catalog.json')).then((r) => r.json()),
+    fetch(v('/catalog/kit.json')).then((r) => r.json()),
     initChrome({ onDelete: deleteMyData }),
   ]);
   S.catalog = catalog; S.kit = kit; S.me = me || { user: null };
@@ -94,7 +94,7 @@ async function boot() {
   const bar = $('[data-progress]');
   try {
     const { AvatarView } = await import('./avatar3d.js');
-    S.view = new AvatarView(canvas, { kit, catalog, onProgress: (f) => { bar.style.width = `${Math.round(f * 100)}%`; } });
+    S.view = new AvatarView(canvas, { kit, catalog, version: BUILD, onProgress: (f) => { bar.style.width = `${Math.round(f * 100)}%`; } });
     await S.view.setAppearance(S.app);
     loader.classList.add('done');
   } catch (err) {
@@ -177,16 +177,40 @@ function setBase(base) {
   commit(next);
 }
 
+// ---- accessories by slot (eyes = glasses, face = niqab, vest / feet / hands / neck = layers of the game sets)
+const accSlot = (id) => cat.accessories.get(id)?.slot || 'eyes';
+const accIn = (app, slot) => (app.accessories || []).find((x) => accSlot(x.id) === slot) || null;
+function putAccessory(a, slot, id, colors) {
+  a.accessories = (a.accessories || []).filter((x) => accSlot(x.id) !== slot);
+  if (id) a.accessories.push(colors ? { id, colors: { ...colors } } : { id });
+}
+const LAYER_SLOTS = ['vest', 'feet', 'hands', 'neck'];
+const layersOf = (outfitId) => cat.outfits.get(outfitId)?.layers || [];
+
+/** An edit that can be taken back from the toast: tells what changed and offers «تراجع». */
+function editWithUndo(fn, message) {
+  const before = clone(S.app);
+  edit(fn);
+  if (message) toast(message, 'ok', 7000, { label: t('hist.undo'), onClick: () => { if (stableStringify(S.undo[S.undo.length - 1]) === stableStringify(before)) undo(); else { S.undo.push(S.app); restore(before); } } });
+}
+
 function setOutfit(id) {
+  const dropped = [];
   edit((a) => {
     a.clothing.outfit = { id };
     const hw = a.clothing.headwear?.id;
     const allowed = cat.outfits.get(id).allowsHeadwear;
     if (hw && Array.isArray(allowed) && !allowed.includes('*') && !allowed.includes(hw)) {
       delete a.clothing.headwear;
-      toast(t('hw.dropped'));
+      dropped.push(label(cat.headwear.get(hw)));
+    }
+    const ok = layersOf(id);
+    for (const sl of LAYER_SLOTS) {
+      const cur = accIn(a, sl);
+      if (cur && !ok.includes(sl)) { putAccessory(a, sl, null); dropped.push(label(cat.accessories.get(cur.id))); }
     }
   });
+  if (dropped.length) toast(t('layer.dropped', { items: dropped.join('، ') }), 'ok', 6000);
 }
 
 function setHairColor(id) {
@@ -202,7 +226,7 @@ function setHairColor(id) {
 function randomFace() {
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   edit((a) => {
-    for (const m of S.catalog.faceMorphs) a.face[m.id] = m.default;
+    for (const m of faceOnly()) a.face[m.id] = m.default;
     for (const f of FEATURES) {
       const st = Math.random() < 0.3 ? f.styles[0] : pick(f.styles);
       const k = 0.6 + Math.random() * 0.4;
@@ -237,7 +261,8 @@ function applyStyle(f, style) {
     }
   });
 }
-const currentFace = () => FACES.find((fc) => { const v = faceValues(fc, S.catalog.faceMorphs); return S.catalog.faceMorphs.every((m) => near(S.app.face[m.id], v[m.id])); }) || null;
+const faceOnly = () => S.catalog.faceMorphs.filter((m) => m.group !== 'beard');
+const currentFace = () => FACES.find((fc) => { const v = faceValues(fc, faceOnly()); return faceOnly().every((m) => near(S.app.face[m.id], v[m.id])); }) || null;
 
 // ------------------------------------------------------------------------------------------------- panel UI
 function buildTabs() {
@@ -271,7 +296,7 @@ function thumbGrid(items, { selected, onPick, src, wide = false, square = false,
   }
   for (const it of items) {
     grid.append(el('button', { class: `thumb${square ? ' sq' : ''}`, type: 'button', title: label(it), 'aria-pressed': String(selected === it.id), onclick: () => onPick(it.id) },
-      el('img', { src: src(it), alt: '', width: 256, height: square ? 256 : 384 }), el('span', { text: label(it) })));
+      el('img', { src: v(src(it)), alt: '', width: 256, height: square ? 256 : 384 }), el('span', { text: label(it) })));
   }
   return grid;
 }
@@ -280,7 +305,7 @@ function swatches(items, { selected, onPick, img = null }) {
   const row = el('div', { class: 'swatches' });
   for (const it of items) {
     const b = el('button', { class: `sw${img ? ' img' : ''}`, type: 'button', title: label(it), 'aria-label': label(it), 'aria-pressed': String(selected === it.id), onclick: () => onPick(it.id) });
-    if (img) b.style.backgroundImage = `url("${img(it)}")`;
+    if (img) b.style.backgroundImage = `url("${v(img(it))}")`;
     else b.style.background = it.hex;
     row.append(b);
   }
@@ -384,11 +409,11 @@ function tabBody(box) {
 function tabFace(box) {
   const base = baseOf(S.app);
   const pic = (name) => `/img/presets/${base}/${name}.webp`;
-  const anyChanged = S.catalog.faceMorphs.some((m) => !near(S.app.face[m.id], m.default));
+  const anyChanged = faceOnly().some((m) => !near(S.app.face[m.id], m.default));
   box.append(el('p', { class: 'info', text: t('g.faceIntro') }));
   box.append(el('div', { class: 'form-row face-actions' },
     el('button', { class: 'btn btn-ghost btn-sm', type: 'button', text: `🎲 ${t('g.random')}`, onclick: randomFace }),
-    anyChanged ? el('button', { class: 'btn btn-ghost btn-sm', type: 'button', text: t('g.resetFace'), onclick: () => edit((a) => { for (const m of S.catalog.faceMorphs) a.face[m.id] = m.default; }) }) : null));
+    anyChanged ? el('button', { class: 'btn btn-ghost btn-sm', type: 'button', text: t('g.resetFace'), onclick: () => edit((a) => { for (const m of faceOnly()) a.face[m.id] = m.default; }) }) : null));
 
   const section = (id, title, current, body) => {
     const det = el('details', { class: 'acc feat', open: S.openFeature === id });
@@ -406,8 +431,34 @@ function tabFace(box) {
   const cf = currentFace();
   section('faces', t('g.readyFaces'), cf ? label(cf) : t('g.customStyle'), [
     thumbGrid(FACES, { square: true, selected: cf?.id ?? null, src: (it) => pic(`face_${it.id}`),
-      onPick: (id) => edit((a) => { a.face = faceValues(FACES.find((x) => x.id === id), S.catalog.faceMorphs); }) }),
+      onPick: (id) => edit((a) => { Object.assign(a.face, faceValues(FACES.find((x) => x.id === id), faceOnly())); }) }),
   ]);
+
+  // «اللحية والشارب» (men): styles with pictures, length / moustache controls, colour, a one-tap side view
+  if (base === 'M') {
+    const beards = S.catalog.facialHair.filter((h) => fits(h, S.app.body));
+    const isMous = (h) => h.id.startsWith('mustache_') || h.id === 'beard_mustache';
+    const pickBeard = (id) => { edit((a) => { if (id) a.facialHair = { style: id, color: a.facialHair?.color || a.hair.color }; else delete a.facialHair; }); setView('head'); };
+    const opts = (none) => ({ square: true, none, selected: S.app.facialHair?.style ?? null, src: (it) => `/catalog/thumbs/facialHair/${it.id}.png`, onPick: pickBeard });
+    const fh = S.app.facialHair;
+    const body = [el('div', { class: 'form-row', style: { marginBottom: '10px' } }, profileButton()),
+      el('div', { class: 'sub', text: t('g.facialHair') }), thumbGrid(beards.filter((h) => !isMous(h)), opts(t('g.cleanShaven'))),
+      el('div', { class: 'sub', text: t('g.mustache') }), thumbGrid(beards.filter(isMous), opts(null))];
+    if (fh) {
+      const shell = !!S.kit.parts[`facialHair/${fh.style}`]?.file;
+      if (shell) {
+        const sl = el('div', { class: 'sliders fine' });
+        for (const m of S.catalog.faceMorphs.filter((x) => x.group === 'beard')) {
+          const set = (v, o) => edit((a) => { a.face[m.id] = v; }, o);
+          sl.append(wordSlider({ title: label(m), min: m.min, max: m.max, value: S.app.face[m.id] ?? 0, neutral: m.default, ends: BEARD_ENDS[m.id],
+            onLive: (v) => set(v, { live: true }), onDone: (v) => set(v) }));
+        }
+        body.push(sl);
+      }
+      body.push(el('div', { class: 'sub', text: t('g.facialHairColor') }), swatches(S.catalog.hairColors, { selected: fh.color, onPick: (id) => edit((a) => { a.facialHair.color = id; }) }));
+    }
+    section('beard', t('g.beardSection'), fh ? label(cat.facialHair.get(fh.style)) : t('g.cleanShaven'), body);
+  }
 
   for (const f of FEATURES) {
     const cur = currentStyle(f);
@@ -457,7 +508,7 @@ function tabFace(box) {
 function tabSkin(box) {
   box.append(group(t('g.skin'), swatches(S.catalog.skinTones, { selected: S.app.skin, onPick: (id) => edit((a) => { a.skin = id; }) })));
   box.append(group(t('g.eyes'), swatches(S.catalog.eyeColors, { selected: S.app.eyes.color, img: (it) => `/catalog/thumbs/eyeColors/${it.id}.png`, onPick: (id) => edit((a) => { a.eyes = { color: id }; }) })));
-  const preview = el('img', { src: `/catalog/thumbs/skinTones/${S.app.skin}.png`, alt: '', style: { width: '160px', borderRadius: '14px', marginTop: '6px', boxShadow: '0 0 0 1px var(--line)' } });
+  const preview = el('img', { src: v(`/catalog/thumbs/skinTones/${S.app.skin}.png`), alt: '', style: { width: '160px', borderRadius: '14px', marginTop: '6px', boxShadow: '0 0 0 1px var(--line)' } });
   box.append(preview);
 }
 
@@ -468,58 +519,183 @@ function tabHair(box) {
     square: true, selected: S.app.hair.style, src: (it) => `/catalog/thumbs/hair/${it.id}.png`, onPick: (id) => edit((a) => { a.hair.style = id; }),
   })));
   box.append(group(t('g.hairColor'), swatches(S.catalog.hairColors, { selected: S.app.hair.color, onPick: setHairColor })));
-  const beards = S.catalog.facialHair.filter((h) => fits(h, body));
-  if (beards.length) {
-    const pickBeard = (id) => edit((a) => { if (id) a.facialHair = { style: id, color: a.facialHair?.color || a.hair.color }; else delete a.facialHair; });
-    const isMous = (h) => h.id.startsWith('mustache_') || h.id === 'beard_mustache';
-    const opts = (none) => ({ square: true, none, selected: S.app.facialHair?.style ?? null, src: (it) => `/catalog/thumbs/facialHair/${it.id}.png`, onPick: pickBeard });
-    box.append(group(t('g.facialHair'), thumbGrid(beards.filter((h) => !isMous(h)), opts(t('g.none')))));
-    box.append(group(t('g.mustache'), thumbGrid(beards.filter(isMous), opts(null))));
-    if (S.app.facialHair) box.append(group(t('g.facialHairColor'), swatches(S.catalog.hairColors, { selected: S.app.facialHair.color, onPick: (id) => edit((a) => { a.facialHair.color = id; }) })));
+  if (baseOf(S.app) === 'M') box.append(el('p', { class: 'info', text: t('g.beardMoved') }));
+}
+
+function setPicker(base) {
+  // «أطقم الألعاب»: complete sets by family; trying one changes only the clothes (face, beard and body stay)
+  const wrap = el('div');
+  for (const fam of SET_FAMILIES) {
+    const sets = GAME_SETS.filter((x) => x.family === fam.id);
+    wrap.append(el('div', { class: 'sub', text: label(fam) }));
+    wrap.append(thumbGrid(sets, { wide: true, selected: GAME_SETS.find((x) => wearsSet(S.app, x, base))?.id ?? null,
+      src: (it) => `/img/presets/sets/${base}/${it.id}.webp`, onPick: (id) => trySet(GAME_SETS.find((x) => x.id === id)) }));
   }
+  return wrap;
+}
+
+function trySet(set) {
+  const base = baseOf(S.app);
+  editWithUndo((a) => applySet(a, set, base, S.catalog), t('set.worn', { name: label(set) }));
+}
+
+function layerPicker(box, outfit) {
+  for (const sl of layersOf(outfit.id)) {
+    const items = S.catalog.accessories.filter((x) => x.slot === sl && fits(x, S.app.body));
+    if (!items.length) continue;
+    if (sl === 'neck' && coversNeck(S.app.clothing.headwear?.id)) { box.append(group(t('slot.neck'), el('p', { class: 'info', text: t('slot.neckScarf') }))); continue; }
+    const cur = accIn(S.app, sl);
+    box.append(group([el('span', { text: t(`slot.${sl}`) }), el('span', { class: 'note', text: t('slot.note') })], thumbGrid(items, {
+      square: true, none: t('g.none'), selected: cur?.id ?? null, src: (it) => `/catalog/thumbs/accessories/${it.id}.png`,
+      onPick: (id) => {
+        const old = accIn(S.app, sl);
+        if (id && old && old.id !== id) {
+          editWithUndo((a) => putAccessory(a, sl, id), t('slot.swapped', { old: label(cat.accessories.get(old.id)), new: label(cat.accessories.get(id)), slot: t(`slot.${sl}`) }));
+        } else edit((a) => putAccessory(a, sl, id));
+      },
+    })));
+    if (cur) {
+      const it = cat.accessories.get(cur.id);
+      box.append(group(t('g.layerColors', { name: label(it) }), slotEditor(it, cur.colors, (slot, c, opts) => edit((a) => { const x = accIn(a, sl); x.colors = { ...x.colors, [slot]: c }; }, opts))));
+    }
+  }
+}
+
+const SCARVES = ['hijab', 'shayla'];
+const mainOf = (item, colors) => (colors?.main || item?.colorSlots?.find((x) => x.id === 'main')?.default || '#131315').toLowerCase();
+function setFaceCover(id) {
+  // A niqab is worn over a hijab or shayla. Putting the first one on adds the scarf if needed and gives it the niqab's
+  // colour, so the two read as one garment; taking the niqab off puts the earlier headwear back.
+  let droppedNeck = null;
+  edit((a) => {
+    const allowed = cat.outfits.get(a.clothing.outfit.id).allowsHeadwear;
+    const may = (x) => !Array.isArray(allowed) || allowed.includes('*') || allowed.includes(x);
+    const hw = a.clothing.headwear?.id;
+    const prev = accIn(a, 'face');
+    if (id) {
+      const item = cat.accessories.get(id);
+      if (!prev) {
+        const before = a.clothing.headwear ? clone(a.clothing.headwear) : null;
+        const main = hw === 'niqab' ? mainOf(cat.headwear.get('niqab'), a.clothing.headwear.colors) : mainOf(item);
+        const pick = SCARVES.includes(hw) ? hw : SCARVES.find(may);
+        if (pick) a.clothing.headwear = { id: pick, colors: { ...(pick === hw ? a.clothing.headwear.colors : {}), main } };
+        if (pick && accIn(a, 'neck')) { droppedNeck = label(cat.accessories.get(accIn(a, 'neck').id)); putAccessory(a, 'neck', null); }
+        S.beforeNiqab = { headwear: before, scarf: pick || hw || null };
+        putAccessory(a, 'face', id, hw === 'niqab' ? { main } : undefined);
+      } else {
+        // another cut: keep the colours the two cuts share
+        const keep = Object.fromEntries(Object.entries(prev.colors || {}).filter(([k]) => item.colorSlots?.some((x) => x.id === k)));
+        putAccessory(a, 'face', id, Object.keys(keep).length ? keep : undefined);
+      }
+    } else {
+      putAccessory(a, 'face', null);
+      const b = S.beforeNiqab;
+      S.beforeNiqab = null;
+      // the earlier headwear returns, unless the viewer changed the scarf while the niqab was on
+      const sc = a.clothing.headwear;
+      const untouched = b && prev && (sc?.id || null) === b.scarf
+        && (!sc || !SCARVES.includes(sc.id) || mainOf(cat.headwear.get(sc.id), sc.colors) === mainOf(cat.accessories.get(prev.id), prev.colors));
+      if (untouched) { if (b.headwear) a.clothing.headwear = b.headwear; else delete a.clothing.headwear; }
+    }
+  });
+  if (droppedNeck) toast(t('layer.underScarf', { items: droppedNeck }), 'ok', 6000);
+  if (id) setView('head');
+}
+/** The niqab's colour; a scarf that had the same colour follows it. */
+function setFaceCoverColor(slot, c, opts) {
+  edit((a) => {
+    const x = accIn(a, 'face');
+    const sc = a.clothing.headwear;
+    if (slot === 'main' && sc && SCARVES.includes(sc.id) && mainOf(cat.headwear.get(sc.id), sc.colors) === mainOf(cat.accessories.get(x.id), x.colors)) sc.colors = { ...sc.colors, main: c };
+    x.colors = { ...x.colors, [slot]: c };
+  }, opts);
+}
+
+/** «أغطية الوجه»: the niqab cuts, their colour and the one-tap side view. A man's character gets a pointer instead. */
+function faceCovers(box, body, base) {
+  const covers = S.catalog.accessories.filter((x) => x.slot === 'face' && fits(x, body));
+  if (!covers.length) {
+    if (base === 'M' && S.catalog.accessories.some((x) => x.slot === 'face')) {
+      box.append(group(t('g.faceCovers'), el('p', { class: 'info', text: t('g.faceCoversWomen') }),
+        el('button', { class: 'btn btn-ghost btn-sm', type: 'button', text: t('g.faceCoversSwitch'), onclick: () => { setBase('F'); $('[data-panel]').scrollTop = 0; } })));
+    }
+    return;
+  }
+  const cur = accIn(S.app, 'face');
+  box.append(group([el('span', { text: t('g.faceCovers') }), el('span', { class: 'note', text: t('g.faceCoversNote') })], thumbGrid(covers, {
+    square: true, none: t('g.none'), selected: cur?.id ?? null, src: (it) => `/catalog/thumbs/accessories/${it.id}.png`, onPick: setFaceCover,
+  }), cur ? el('div', { class: 'form-row', style: { marginTop: '10px' } }, profileButton()) : null));
+  if (cur) box.append(group(t('g.faceCoverColors'), slotEditor(cat.accessories.get(cur.id), cur.colors, setFaceCoverColor)));
 }
 
 function tabOutfit(box) {
   const body = S.app.body;
+  const base = baseOf(S.app);
   const all = S.catalog.outfits.filter((o) => fits(o, body));
   const grid = (list) => thumbGrid(list, { wide: true, selected: S.app.clothing.outfit.id, src: (it) => `/catalog/thumbs/outfits/${it.id}.png`, onPick: setOutfit });
-  box.append(group(t('g.outfitFormal'), grid(all.filter((o) => !isCostume(o.id)))));
+  if (base === 'F') faceCovers(box, body, base);
+  box.append(group([el('span', { text: t('g.gameSets') }), el('span', { class: 'note', text: t('g.gameSetsNote') })], setPicker(base)));
+  box.append(group(t('g.outfitFormal'), grid(all.filter((o) => !isCostume(o.id) && !o.set))));
   const games = all.filter((o) => isCostume(o.id));
   if (games.length) box.append(group([el('span', { text: t('g.outfitGames') }), el('span', { class: 'note', text: t('g.outfitGamesNote') })], grid(games)));
+  const setPieces = all.filter((o) => o.set);
+  if (setPieces.length) box.append(group(t('g.setPieces'), grid(setPieces)));
   const outfit = cat.outfits.get(S.app.clothing.outfit.id);
   const looks = LOOKS[outfit.id] || [];
   if (looks.length) {
     const on = looks.find((l) => wearsLook(S.app, l));
     box.append(group([el('span', { text: t('g.looks') }), el('span', { class: 'note', text: t('g.looksNote') })], thumbGrid(looks, {
       selected: on?.id ?? null, src: (it) => `/img/presets/looks/${outfit.id}_${it.id}.webp`,
-      onPick: (id) => edit((a) => applyLook(a, looks.find((l) => l.id === id), outfit.allowsHeadwear, baseOf(S.app))),
+      onPick: (id) => edit((a) => applyLook(a, looks.find((l) => l.id === id), outfit.allowsHeadwear, base)),
     })));
   }
   box.append(group(t('g.outfitColors'), slotEditor(outfit, S.app.clothing.outfit.colors, (slot, c, opts) => edit((a) => { a.clothing.outfit.colors = { ...a.clothing.outfit.colors, [slot]: c }; }, opts))));
+  layerPicker(box, outfit);
   const allowed = outfit.allowsHeadwear;
   const hws = S.catalog.headwear.filter((h) => fits(h, body) && (!Array.isArray(allowed) || allowed.includes('*') || allowed.includes(h.id)));
-  if (!hws.length) { box.append(group(t('g.headwear'), el('p', { class: 'info', text: t('g.headwearNone') }))); return; }
-  box.append(group(t('g.headwear'), thumbGrid(hws, {
-    square: true, none: t('g.none'), selected: S.app.clothing.headwear?.id ?? null, src: (it) => `/catalog/thumbs/headwear/${it.id}.png`,
-    onPick: (id) => edit((a) => { if (id) a.clothing.headwear = { id }; else delete a.clothing.headwear; }),
-  })));
-  if (S.app.clothing.headwear) {
-    const hw = cat.headwear.get(S.app.clothing.headwear.id);
-    box.append(group(t('g.headwearColors'), slotEditor(hw, S.app.clothing.headwear.colors, (slot, c, opts) => edit((a) => { a.clothing.headwear.colors = { ...a.clothing.headwear.colors, [slot]: c }; }, opts))));
+  if (!hws.length) box.append(group(t('g.headwear'), el('p', { class: 'info', text: t('g.headwearNone') })));
+  else {
+    box.append(group(t('g.headwear'), thumbGrid(hws, {
+      square: true, none: t('g.none'), selected: S.app.clothing.headwear?.id ?? null, src: (it) => `/catalog/thumbs/headwear/${it.id}.png`,
+      onPick: (id) => {
+        const neck = coversNeck(id) ? accIn(S.app, 'neck') : null;
+        edit((a) => {
+          if (id) a.clothing.headwear = { id }; else delete a.clothing.headwear;
+          const fc = accIn(a, 'face');
+          if (fc && SCARVES.includes(id)) a.clothing.headwear.colors = { main: mainOf(cat.accessories.get(fc.id), fc.colors) };   // the other scarf, in the niqab's colour
+          else if (fc) putAccessory(a, 'face', null);      // a niqab needs its scarf
+          if (neck) putAccessory(a, 'neck', null);
+          S.beforeNiqab = null;
+        });
+        if (neck) toast(t('layer.underScarf', { items: label(cat.accessories.get(neck.id)) }), 'ok', 6000);
+      },
+    })));
+    if (S.app.clothing.headwear) {
+      const hw = cat.headwear.get(S.app.clothing.headwear.id);
+      box.append(group(t('g.headwearColors'), slotEditor(hw, S.app.clothing.headwear.colors, (slot, c, opts) => edit((a) => { a.clothing.headwear.colors = { ...a.clothing.headwear.colors, [slot]: c }; }, opts))));
+    }
   }
+  if (base !== 'F') faceCovers(box, body, base);
 }
 
 function tabExtras(box) {
   const body = S.app.body;
-  const cur = S.app.accessories?.[0] || null;
-  box.append(group(t('g.accessories'), thumbGrid(S.catalog.accessories.filter((x) => fits(x, body)), {
+  const cur = accIn(S.app, 'eyes');
+  box.append(group(t('g.accessories'), thumbGrid(S.catalog.accessories.filter((x) => x.slot === 'eyes' && fits(x, body)), {
     square: true, none: t('g.none'), selected: cur?.id ?? null, src: (it) => `/catalog/thumbs/accessories/${it.id}.png`,
-    onPick: (id) => edit((a) => { a.accessories = id ? [{ id }] : []; }),
+    onPick: (id) => edit((a) => putAccessory(a, 'eyes', id)),
   })));
   if (cur) {
     const it = cat.accessories.get(cur.id);
-    box.append(group(t('g.accColors'), slotEditor(it, cur.colors, (slot, c, opts) => edit((a) => { a.accessories[0].colors = { ...a.accessories[0].colors, [slot]: c }; }, opts))));
+    box.append(group(t('g.accColors'), slotEditor(it, cur.colors, (slot, c, opts) => edit((a) => { const x = accIn(a, 'eyes'); x.colors = { ...x.colors, [slot]: c }; }, opts))));
   }
+}
+
+/** One tap: turn the preview to the side (and back). */
+function profileButton() {
+  const on = S.profile;
+  return el('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'aria-pressed': String(!!on), text: on ? t('view.front') : t('view.profile'),
+    onclick: () => { S.profile = !on; S.view?.setAngle(S.profile ? 90 : 0); renderPanel(); } });
 }
 
 // ------------------------------------------------------------------------------------------------- status, save, publish

@@ -1,13 +1,13 @@
 {
   "format": "awards-avatars",
   "schemaVersion": 1,
-  "catalogVersion": "2026.12.0",
+  "catalogVersion": "2026.12.2",
   "showId": "awards2",
   "exportedAt": "2026-12-06T00:00:00Z",
   "profiles": [
     {
       "schemaVersion": 1,
-      "catalogVersion": "2026.12.0",
+      "catalogVersion": "2026.12.2",
       "showId": "awards2",
       "twitchUserId": "900000033",
       "twitchLogin": "fixture_viewer_33",
@@ -60,7 +60,9 @@
           "mouth_corners": 0,
           "cupids_bow": 0,
           "ear_size": -0.2,
-          "ear_angle": 0
+          "ear_angle": 0,
+          "beard_length": 0,
+          "mustache_size": 0
         },
         "skin": "skin_04",
         "eyes": {
@@ -80,25 +82,27 @@
         },
         "clothing": {
           "outfit": {
-            "id": "tux_peak",
+            "id": "mil_desert_m",
             "colors": {
-              "main": "#4a2f4a",
-              "shirt": "#17171b"
+              "shirt": "#c2a27c",
+              "trousers": "#b89870",
+              "leather": "#3b2a1f"
             }
           },
           "headwear": {
-            "id": "crown_m",
+            "id": "hat_gambler_m",
             "colors": {
-              "metal": "#dcbb78",
-              "gem": "#f1eee6"
+              "main": "#4a2f4a",
+              "band": "#3b2a1f"
             }
           }
         },
         "accessories": [
           {
-            "id": "glasses_round",
+            "id": "vest_western",
             "colors": {
-              "frame": "#c7a56a"
+              "main": "#6b5a44",
+              "trim": "#131315"
             }
           }
         ]
@@ -106,7 +110,7 @@
     },
     {
       "schemaVersion": 1,
-      "catalogVersion": "2026.12.0",
+      "catalogVersion": "2026.12.2",
       "showId": "awards2",
       "twitchUserId": "900000034",
       "twitchLogin": "fixture_viewer_34",
@@ -159,7 +163,9 @@
           "mouth_corners": 0,
           "cupids_bow": 0,
           "ear_size": 0,
-          "ear_angle": 0
+          "ear_angle": 0,
+          "beard_length": 0,
+          "mustache_size": 0
         },
         "skin": "skin_that_does_not_exist",
         "eyes": {
@@ -188,7 +194,7 @@
     },
     {
       "schemaVersion": 1,
-      "catalogVersion": "2026.12.0",
+      "catalogVersion": "2026.12.2",
       "showId": "awards2",
       "twitchUserId": "900000035",
       "twitchLogin": "fixture_viewer_35",
@@ -241,7 +247,9 @@
           "mouth_corners": 0.4,
           "cupids_bow": 0,
           "ear_size": 0,
-          "ear_angle": 0
+          "ear_angle": 0,
+          "beard_length": -0.6,
+          "mustache_size": 0
         },
         "skin": "skin_08",
         "eyes": {
@@ -257,11 +265,12 @@
         },
         "clothing": {
           "outfit": {
-            "id": "blazer",
+            "id": "mil_urban_m",
             "colors": {
-              "main": "#4a2f4a",
-              "trousers": "#2b2420",
-              "shirt": "#dfe6ee"
+              "torso": "#4a4a3a",
+              "main": "#2f3336",
+              "trousers": "#3b4045",
+              "leather": "#2f3336"
             }
           }
         },

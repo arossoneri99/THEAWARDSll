@@ -24,11 +24,12 @@ export class AvatarView {
    * @param {HTMLCanvasElement} canvas
    * @param {{ kit:object, catalog:object, root?:string, onProgress?:(f:number)=>void }} opts
    */
-  constructor(canvas, { kit, catalog, root = '/catalog/', onProgress = () => {} }) {
+  constructor(canvas, { kit, catalog, root = '/catalog/', version = '', onProgress = () => {} }) {
     this.canvas = canvas;
     this.kit = kit;
     this.catalog = catalog;
     this.root = root;
+    this.q = version ? `?v=${version}` : '';
     this.onProgress = onProgress;
     this.bodies = new Map(catalog.bodies.map((b) => [b.id, b]));
     this.hairColors = new Map(catalog.hairColors.map((c) => [c.id, c.hex]));
@@ -122,6 +123,8 @@ export class AvatarView {
   }
 
   setView(view, animate = true) { this.view = view; this.#frameView(animate); }
+  /** Turn the camera round the person (0 = front, 90 = their left profile), keeping the view's framing. */
+  setAngle(deg, animate = true) { this.azimuth = THREE.MathUtils.degToRad(deg); this.#frameView(animate); this.azimuth = null; }
   setSmile(on) { this.#tweenExpr('smile', on ? 1 : 0, 260); }
   get domElement() { return this.canvas; }
 
@@ -140,7 +143,7 @@ export class AvatarView {
   #part(key) {
     if (this.partCache.has(key)) return this.partCache.get(key);
     const def = this.kit.parts[key];
-    const p = this.loader.loadAsync(`${this.root}glb/${def.file}`).then((gltf) => this.#preparePart(key, def, gltf));
+    const p = this.loader.loadAsync(`${this.root}glb/${def.file}${this.q}`).then((gltf) => this.#preparePart(key, def, gltf));
     p.catch(() => this.partCache.delete(key));
     this.partCache.set(key, p);
     return p;
@@ -215,7 +218,7 @@ export class AvatarView {
   #texture(path, srgb) {
     const k = `${path}|${srgb}`;
     if (!this.texCache.has(k)) {
-      const p = new THREE.TextureLoader().loadAsync(this.root + path).then((t) => {
+      const p = new THREE.TextureLoader().loadAsync(this.root + path + this.q).then((t) => {
         t.flipY = false;                      // glTF UV convention
         t.wrapS = t.wrapT = THREE.RepeatWrapping;
         t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
@@ -279,7 +282,7 @@ export class AvatarView {
   // ------------------------------------------------------------------------------------------ skin
   async #pixels(path) {
     if (!this.pixCache.has(path)) {
-      const p = fetch(this.root + path).then((r) => { if (!r.ok) throw new Error(path); return r.blob(); })
+      const p = fetch(this.root + path + this.q).then((r) => { if (!r.ok) throw new Error(path); return r.blob(); })
         .then((b) => createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }))
         .then((bmp) => {
           const c = document.createElement('canvas');
@@ -420,7 +423,7 @@ export class AvatarView {
     const { fov, target, dist } = this.#viewParams();
     const c = this.controls;
     // keep the current orbit direction (azimuth), reset the elevation to level
-    const az = Math.atan2(this.camera.position.x - c.target.x, this.camera.position.z - c.target.z) || 0;
+    const az = this.azimuth ?? (Math.atan2(this.camera.position.x - c.target.x, this.camera.position.z - c.target.z) || 0);
     const toPos = new THREE.Vector3(target.x + Math.sin(az) * dist, target.y, target.z + Math.cos(az) * dist);
     c.minDistance = dist * 0.55;
     c.maxDistance = dist * 1.6;

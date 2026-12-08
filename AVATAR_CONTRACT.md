@@ -269,7 +269,7 @@ behaviour.
 ## Appendix A — catalog reference (generated)
 
 <!-- BEGIN GENERATED (tools/v41/build_contract.mjs) — do not edit by hand -->
-Generated from the avatar catalog **2026.12.0** (catalog schemaVersion 1). Put this value in `catalogVersion` of every record and envelope made with these ids.
+Generated from the avatar catalog **2026.12.2** (catalog schemaVersion 1). Put this value in `catalogVersion` of every record and envelope made with these ids.
 
 ### A.1 Rig axes and defaults
 
@@ -286,7 +286,7 @@ Generated from the avatar catalog **2026.12.0** (catalog schemaVersion 1). Put t
 | defaults.expressionKeys | `["blink","eyesWide","browUp","browFurrow","smile","jawOpen","mouthO","mouthE"]` |
 | defaults.scale | `character height = uniform scale of the Rig node by height / 1.75` |
 
-Limits: at most **1** accessory per profile; one record ≤ 16 KB of JSON; one envelope ≤ 5000 profiles.
+Limits: at most **6** accessories per profile; one record ≤ 16 KB of JSON; one envelope ≤ 5000 profiles.
 
 ### A.2 Bodies (`appearance.body`)
 
@@ -316,7 +316,7 @@ Absent = the values of the body preset. Only send what the user changed.
 
 ### A.4 Face morphs (`appearance.face`)
 
-45 bounded numbers. A missing morph takes its default; a value outside the range is clamped.
+47 bounded numbers. A missing morph takes its default; a value outside the range is clamped.
 
 | id | group | English | Arabic | min | max | default |
 |---|---|---|---|---|---|---|
@@ -365,6 +365,8 @@ Absent = the values of the body preset. Only send what the user changed.
 | `cupids_bow` | mouth | Cupid's bow | قوس الشفة | -1 | 1 | 0 |
 | `ear_size` | ears | Ear size | حجم الأذنين | -1 | 1 | 0 |
 | `ear_angle` | ears | Ear angle | بروز الأذنين | -1 | 1 | 0 |
+| `beard_length` | beard | Beard length | طول اللحية | -1 | 1 | 0 |
+| `mustache_size` | beard | Moustache | كثافة الشارب | -1 | 1 | 0 |
 
 ### A.5 Skin tones (`appearance.skin`)
 
@@ -443,17 +445,17 @@ Absent = the values of the body preset. Only send what the user changed.
 
 | id | bodies | English | Arabic |
 |---|---|---|---|
-| `beard_full` | M | Full beard | لحية كاملة |
-| `beard_short` | M | Short beard | لحية قصيرة |
-| `beard_goatee` | M | Goatee | سكسوكة |
+| `beard_full` | M | Full rounded beard | لحية كاملة مستديرة |
+| `beard_short` | M | Rounded short beard | لحية قصيرة مستديرة |
+| `beard_goatee` | M | Circle beard | لحية دائرية |
 | `beard_mustache` | M | Moustache | شارب |
-| `beard_stubble` | M | Stubble | لحية خفيفة |
+| `beard_stubble` | M | Light stubble | لحية خفيفة |
 | `beard_long` | M | Long beard | لحية طويلة |
-| `beard_boxed` | M | Trimmed beard | لحية مشذّبة |
-| `beard_stubble_heavy` | M | Heavy stubble | لحية نابتة |
-| `beard_vandyke` | M | Van Dyke | فان دايك |
+| `beard_boxed` | M | Short boxed beard | لحية قصيرة مربعة |
+| `beard_stubble_heavy` | M | Heavy stubble | لحية نابتة كثيفة |
+| `beard_vandyke` | M | Van Dyke (moustache + pointed chin) | فان دايك (شارب + ذقن مدبّب) |
 | `beard_anchor` | M | Anchor beard | لحية المرساة |
-| `beard_chin` | M | Chin beard | لحية الذقن |
+| `beard_chin` | M | Goatee | سكسوكة |
 | `beard_chinstrap` | M | Chinstrap | لحية الفك |
 | `beard_mutton` | M | Mutton chops | سوالف عريضة |
 | `beard_soul` | M | Soul patch | شعيرات تحت الشفة |
@@ -461,6 +463,15 @@ Absent = the values of the body preset. Only send what the user changed.
 | `mustache_thick` | M | Thick moustache | شارب كثيف |
 | `mustache_pencil` | M | Pencil moustache | شارب رفيع |
 | `mustache_horseshoe` | M | Horseshoe moustache | شارب حدوة |
+| `beard_faded` | M | Faded sides, full chin | جوانب خفيفة وذقن كثيف |
+| `beard_corporate` | M | Corporate beard | لحية رسمية مرتبة |
+| `beard_full_square` | M | Full square beard | لحية كاملة مربعة |
+| `beard_tapered` | M | Tapered medium beard | لحية متوسطة متدرجة |
+| `beard_ducktail` | M | Ducktail beard | لحية ذيل البطة |
+| `beard_pointed` | M | Pointed long beard | لحية طويلة مدبّبة |
+| `beard_curly` | M | Natural curly beard | لحية مجعّدة طبيعية |
+| `beard_goatee_ext` | M | Extended goatee | سكسوكة ممتدة |
+| `beard_disconnected` | M | Moustache and chin, apart | شارب وذقن منفصلان |
 
 ### A.11 Outfits (`appearance.clothing.outfit.id`)
 
@@ -487,6 +498,24 @@ Absent = the values of the body preset. Only send what the user changed.
 | `pirate_f` | F | Pirate captain | قبطان قراصنة | `main` default `#5a2230`, any colour (suggested: #5a2230 #1a2230 #131315 #2f4a3a #3b2a1f #8c2a2a)<br>`shirt` default `#f2f0ea`, any colour (suggested: #f2f0ea #f7f5f0 #dfe6ee #e9dfd6 #17171b)<br>`trim` default `#c7a56a`, palette only (#c7a56a #dcbb78 #c9ccd2 #c9977a)<br>`sash` default `#8b1e2d`, any colour (suggested: #8b1e2d #131315 #1f3a7a #c7a56a #2f4a3a #4a2f4a) | `hijab`, `shayla`, `niqab`, `tricorn_f`, `crown_f` |
 | `space_m` | M | Space suit | رائد فضاء | `main` default `#f1eee6`, any colour (suggested: #f1eee6 #e3d5b8 #bfc3c7 #d96a2a #1f3a7a #131315)<br>`accent` default `#1f3a7a`, any colour (suggested: #1f3a7a #8b1e2d #d9a441 #5f6368 #131315 #d96a2a) | none |
 | `space_f` | F | Space suit | رائد فضاء | `main` default `#f1eee6`, any colour (suggested: #f1eee6 #e3d5b8 #bfc3c7 #d96a2a #1f3a7a #131315)<br>`accent` default `#1f3a7a`, any colour (suggested: #1f3a7a #8b1e2d #d9a441 #5f6368 #131315 #d96a2a) | `hijab`, `shayla`, `niqab` |
+| `western_rider_m` | M | Trail rider | راكب الدروب | `main` default `#6b5a44`, any colour (suggested: #6b5a44 #8a7356 #4a3b2e #3b3a34 #7a6a52 #a38c6a #2f2a24 #5a4632)<br>`shirt` default `#d9cdb4`, any colour (suggested: #d9cdb4 #e9e2d0 #8c2a2a #3b5f9a #5a6b4a #f2f0ea #2f3a4a #7a5a3a)<br>`denim` default `#2c3e5c`, any colour (suggested: #2c3e5c #22304a #3b4f6e #1d2533 #4a5a6e #2b2b2e)<br>`leather` default `#3b2a1f`, any colour (suggested: #3b2a1f #5a3a24 #17161a #6a4a2a #8a5a3c) | `hat_cowboy_trail_m`, `hat_cowboy_flat_m`, `hat_gambler_m`, `cap_patrol_m`, `hat_boonie_m`, `cap_baseball_m`, `beanie_m` |
+| `western_rider_f` | F | Trail rider | راكب الدروب | `main` default `#6b5a44`, any colour (suggested: #6b5a44 #8a7356 #4a3b2e #3b3a34 #7a6a52 #a38c6a #2f2a24 #5a4632)<br>`shirt` default `#d9cdb4`, any colour (suggested: #d9cdb4 #e9e2d0 #8c2a2a #3b5f9a #5a6b4a #f2f0ea #2f3a4a #7a5a3a)<br>`denim` default `#2c3e5c`, any colour (suggested: #2c3e5c #22304a #3b4f6e #1d2533 #4a5a6e #2b2b2e)<br>`leather` default `#3b2a1f`, any colour (suggested: #3b2a1f #5a3a24 #17161a #6a4a2a #8a5a3c) | `hijab`, `shayla`, `niqab`, `hat_cowboy_trail_f`, `hat_cowboy_flat_f`, `hat_gambler_f`, `cap_patrol_f`, `hat_boonie_f`, `cap_baseball_f`, `beanie_f` |
+| `western_gunslinger_m` | M | Gunslinger | رامي الغرب | `shirt` default `#8c2a2a`, any colour (suggested: #d9cdb4 #e9e2d0 #8c2a2a #3b5f9a #5a6b4a #f2f0ea #2f3a4a #7a5a3a)<br>`yoke` default `#2f2a24`, any colour (suggested: #6b5a44 #8a7356 #4a3b2e #3b3a34 #7a6a52 #a38c6a #2f2a24 #5a4632 #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368)<br>`denim` default `#22304a`, any colour (suggested: #2c3e5c #22304a #3b4f6e #1d2533 #4a5a6e #2b2b2e)<br>`leather` default `#5a3a24`, any colour (suggested: #3b2a1f #5a3a24 #17161a #6a4a2a #8a5a3c) | `hat_cowboy_trail_m`, `hat_cowboy_flat_m`, `hat_gambler_m`, `cap_patrol_m`, `hat_boonie_m`, `cap_baseball_m`, `beanie_m` |
+| `western_gunslinger_f` | F | Gunslinger | رامي الغرب | `shirt` default `#8c2a2a`, any colour (suggested: #d9cdb4 #e9e2d0 #8c2a2a #3b5f9a #5a6b4a #f2f0ea #2f3a4a #7a5a3a)<br>`yoke` default `#2f2a24`, any colour (suggested: #6b5a44 #8a7356 #4a3b2e #3b3a34 #7a6a52 #a38c6a #2f2a24 #5a4632 #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368)<br>`denim` default `#22304a`, any colour (suggested: #2c3e5c #22304a #3b4f6e #1d2533 #4a5a6e #2b2b2e)<br>`leather` default `#5a3a24`, any colour (suggested: #3b2a1f #5a3a24 #17161a #6a4a2a #8a5a3c) | `hijab`, `shayla`, `niqab`, `hat_cowboy_trail_f`, `hat_cowboy_flat_f`, `hat_gambler_f`, `cap_patrol_f`, `hat_boonie_f`, `cap_baseball_f`, `beanie_f` |
+| `western_gambler_m` | M | Saloon gambler | مقامر الصالون | `main` default `#131315`, any colour (suggested: #131315 #2b2420 #3b2a1f #1a2230 #30282a #4a2f4a #5a2230)<br>`vest` default `#5a2230`, any colour (suggested: #131315 #2b2420 #3b2a1f #1a2230 #30282a #4a2f4a #5a2230 #c7a56a #8c2a2a)<br>`shirt` default `#f2f0ea`, any colour (suggested: #f2f0ea #f7f5f0 #dfe6ee #e9dfd6 #17171b)<br>`tie` default `#131315`, any colour (suggested: #c7a56a #8c2a2a #22304a #2f4a3a #4a2f4a #6a4a2a #1d1d22 #5a2230 #2a4a55 #3c3c44) | `hat_cowboy_trail_m`, `hat_cowboy_flat_m`, `hat_gambler_m`, `cap_patrol_m`, `hat_boonie_m`, `cap_baseball_m`, `beanie_m` |
+| `western_gambler_f` | F | Saloon gambler | مقامر الصالون | `main` default `#131315`, any colour (suggested: #131315 #2b2420 #3b2a1f #1a2230 #30282a #4a2f4a #5a2230)<br>`vest` default `#5a2230`, any colour (suggested: #131315 #2b2420 #3b2a1f #1a2230 #30282a #4a2f4a #5a2230 #c7a56a #8c2a2a)<br>`shirt` default `#f2f0ea`, any colour (suggested: #f2f0ea #f7f5f0 #dfe6ee #e9dfd6 #17171b)<br>`tie` default `#131315`, any colour (suggested: #c7a56a #8c2a2a #22304a #2f4a3a #4a2f4a #6a4a2a #1d1d22 #5a2230 #2a4a55 #3c3c44) | `hijab`, `shayla`, `niqab`, `hat_cowboy_trail_f`, `hat_cowboy_flat_f`, `hat_gambler_f`, `cap_patrol_f`, `hat_boonie_f`, `cap_baseball_f`, `beanie_f` |
+| `mil_field_m` | M | Field uniform | زي ميداني | `main` default `#4a5236`, any colour (suggested: #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a #c2a27c #b89870 #a88b64 #d4bc94 #8c7656)<br>`trousers` default `#5a6040`, any colour (suggested: #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a #c2a27c #b89870 #a88b64 #d4bc94 #8c7656 #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33)<br>`leather` default `#2f2a24`, any colour (suggested: #3b2a1f #5a3a24 #17161a #6a4a2a #8a5a3c) | `hat_cowboy_trail_m`, `hat_cowboy_flat_m`, `hat_gambler_m`, `cap_patrol_m`, `hat_boonie_m`, `cap_baseball_m`, `beanie_m` |
+| `mil_field_f` | F | Field uniform | زي ميداني | `main` default `#4a5236`, any colour (suggested: #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a #c2a27c #b89870 #a88b64 #d4bc94 #8c7656)<br>`trousers` default `#5a6040`, any colour (suggested: #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a #c2a27c #b89870 #a88b64 #d4bc94 #8c7656 #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33)<br>`leather` default `#2f2a24`, any colour (suggested: #3b2a1f #5a3a24 #17161a #6a4a2a #8a5a3c) | `hijab`, `shayla`, `niqab`, `hat_cowboy_trail_f`, `hat_cowboy_flat_f`, `hat_gambler_f`, `cap_patrol_f`, `hat_boonie_f`, `cap_baseball_f`, `beanie_f` |
+| `mil_desert_m` | M | Desert patrol | دورية صحراوية | `shirt` default `#c2a27c`, any colour (suggested: #c2a27c #b89870 #a88b64 #d4bc94 #8c7656 #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a)<br>`trousers` default `#b89870`, any colour (suggested: #c2a27c #b89870 #a88b64 #d4bc94 #8c7656 #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a)<br>`leather` default `#8c7656`, any colour (suggested: #c2a27c #b89870 #a88b64 #d4bc94 #8c7656 #3b2a1f #5a3a24 #17161a #6a4a2a #8a5a3c) | `hat_cowboy_trail_m`, `hat_cowboy_flat_m`, `hat_gambler_m`, `cap_patrol_m`, `hat_boonie_m`, `cap_baseball_m`, `beanie_m` |
+| `mil_desert_f` | F | Desert patrol | دورية صحراوية | `shirt` default `#c2a27c`, any colour (suggested: #c2a27c #b89870 #a88b64 #d4bc94 #8c7656 #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a)<br>`trousers` default `#b89870`, any colour (suggested: #c2a27c #b89870 #a88b64 #d4bc94 #8c7656 #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a)<br>`leather` default `#8c7656`, any colour (suggested: #c2a27c #b89870 #a88b64 #d4bc94 #8c7656 #3b2a1f #5a3a24 #17161a #6a4a2a #8a5a3c) | `hijab`, `shayla`, `niqab`, `hat_cowboy_trail_f`, `hat_cowboy_flat_f`, `hat_gambler_f`, `cap_patrol_f`, `hat_boonie_f`, `cap_baseball_f`, `beanie_f` |
+| `mil_urban_m` | M | Urban tactical | تكتيكي حضري | `torso` default `#5f6368`, any colour (suggested: #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33 #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a)<br>`main` default `#2f3336`, any colour (suggested: #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33 #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a)<br>`trousers` default `#3b4045`, any colour (suggested: #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33 #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a)<br>`leather` default `#1d2023`, any colour (suggested: #3b2a1f #5a3a24 #17161a #6a4a2a #8a5a3c #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33) | `hat_cowboy_trail_m`, `hat_cowboy_flat_m`, `hat_gambler_m`, `cap_patrol_m`, `hat_boonie_m`, `cap_baseball_m`, `beanie_m` |
+| `mil_urban_f` | F | Urban tactical | تكتيكي حضري | `torso` default `#5f6368`, any colour (suggested: #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33 #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a)<br>`main` default `#2f3336`, any colour (suggested: #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33 #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a)<br>`trousers` default `#3b4045`, any colour (suggested: #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33 #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a)<br>`leather` default `#1d2023`, any colour (suggested: #3b2a1f #5a3a24 #17161a #6a4a2a #8a5a3c #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33) | `hijab`, `shayla`, `niqab`, `hat_cowboy_trail_f`, `hat_cowboy_flat_f`, `hat_gambler_f`, `cap_patrol_f`, `hat_boonie_f`, `cap_baseball_f`, `beanie_f` |
+| `street_racing_m` | M | Racing jacket | جاكيت سباق | `main` default `#8b1e2d`, any colour (suggested: #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368)<br>`accent` default `#f1eee6`, any colour (suggested: #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368)<br>`rib` default `#131315`, any colour (suggested: #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368)<br>`joggers` default `#131315`, any colour (suggested: #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368 #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33) | `hat_cowboy_trail_m`, `hat_cowboy_flat_m`, `hat_gambler_m`, `cap_patrol_m`, `hat_boonie_m`, `cap_baseball_m`, `beanie_m` |
+| `street_racing_f` | F | Racing jacket | جاكيت سباق | `main` default `#8b1e2d`, any colour (suggested: #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368)<br>`accent` default `#f1eee6`, any colour (suggested: #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368)<br>`rib` default `#131315`, any colour (suggested: #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368)<br>`joggers` default `#131315`, any colour (suggested: #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368 #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33) | `hijab`, `shayla`, `niqab`, `hat_cowboy_trail_f`, `hat_cowboy_flat_f`, `hat_gambler_f`, `cap_patrol_f`, `hat_boonie_f`, `cap_baseball_f`, `beanie_f` |
+| `street_tech_m` | M | Street tech | ستريت تقني | `main` default `#2f3336`, any colour (suggested: #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33 #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368)<br>`accent` default `#d96a2a`, any colour (suggested: #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368)<br>`joggers` default `#1d2023`, any colour (suggested: #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33 #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368)<br>`shoes` default `#f1eee6`, any colour (suggested: #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368) | `hat_cowboy_trail_m`, `hat_cowboy_flat_m`, `hat_gambler_m`, `cap_patrol_m`, `hat_boonie_m`, `cap_baseball_m`, `beanie_m` |
+| `street_tech_f` | F | Street tech | ستريت تقني | `main` default `#2f3336`, any colour (suggested: #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33 #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368)<br>`accent` default `#d96a2a`, any colour (suggested: #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368)<br>`joggers` default `#1d2023`, any colour (suggested: #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33 #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368)<br>`shoes` default `#f1eee6`, any colour (suggested: #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368) | `hijab`, `shayla`, `niqab`, `hat_cowboy_trail_f`, `hat_cowboy_flat_f`, `hat_gambler_f`, `cap_patrol_f`, `hat_boonie_f`, `cap_baseball_f`, `beanie_f` |
+| `street_action_m` | M | Urban action | بطل المدينة | `jacket` default `#17161a`, any colour (suggested: #3b2a1f #5a3a24 #17161a #6a4a2a #8a5a3c #2f3336 #5a2230)<br>`tee` default `#f1eee6`, any colour (suggested: #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368)<br>`denim` default `#22304a`, any colour (suggested: #2c3e5c #22304a #3b4f6e #1d2533 #4a5a6e #2b2b2e)<br>`belt` default `#3b2a1f`, any colour (suggested: #3b2a1f #5a3a24 #17161a #6a4a2a #8a5a3c) | `hat_cowboy_trail_m`, `hat_cowboy_flat_m`, `hat_gambler_m`, `cap_patrol_m`, `hat_boonie_m`, `cap_baseball_m`, `beanie_m` |
+| `street_action_f` | F | Urban action | بطل المدينة | `jacket` default `#17161a`, any colour (suggested: #3b2a1f #5a3a24 #17161a #6a4a2a #8a5a3c #2f3336 #5a2230)<br>`tee` default `#f1eee6`, any colour (suggested: #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368)<br>`denim` default `#22304a`, any colour (suggested: #2c3e5c #22304a #3b4f6e #1d2533 #4a5a6e #2b2b2e)<br>`belt` default `#3b2a1f`, any colour (suggested: #3b2a1f #5a3a24 #17161a #6a4a2a #8a5a3c) | `hijab`, `shayla`, `niqab`, `hat_cowboy_trail_f`, `hat_cowboy_flat_f`, `hat_gambler_f`, `cap_patrol_f`, `hat_boonie_f`, `cap_baseball_f`, `beanie_f` |
 
 ### A.12 Headwear, optional (`appearance.clothing.headwear.id`)
 
@@ -496,13 +525,27 @@ Absent = the values of the body preset. Only send what the user changed.
 | `shemagh` | M | Shemagh | شماغ | `main` default `#b3262e`, palette only (#b3262e #1b1b1d #6a2434) |
 | `hijab` | F | Hijab | حجاب | `main` default `#d9bfb4`, any colour (suggested: #d9bfb4 #cdb894 #7a262c #131315 #2b2420 #e9e2d0 #4a2f4a #2a4a55 #8f8a80 #f1eee6) |
 | `shayla` | F | Shayla | شيلة | `main` default `#131315`, any colour (suggested: #d9bfb4 #cdb894 #7a262c #131315 #2b2420 #e9e2d0 #4a2f4a #2a4a55 #8f8a80 #f1eee6) |
-| `niqab` | F | Niqab | نقاب | `main` default `#131315`, any colour (suggested: #d9bfb4 #cdb894 #7a262c #131315 #2b2420 #e9e2d0 #4a2f4a #2a4a55 #8f8a80 #f1eee6) |
+| `niqab` | F | Hijab with niqab | حجاب مع نقاب | `main` default `#131315`, any colour (suggested: #d9bfb4 #cdb894 #7a262c #131315 #2b2420 #e9e2d0 #4a2f4a #2a4a55 #8f8a80 #f1eee6) |
 | `hat_wizard_m` | M | Wizard hat | قبعة ساحر | `main` default `#1f3a7a`, any colour (suggested: #1f3a7a #4a2f4a #131315 #2f4a3a #5a2230 #6b3e75 #3b5f9a #8f8a80)<br>`band` default `#c7a56a`, any colour (suggested: #c7a56a #dcbb78 #c9ccd2 #c9977a #131315 #8b1e2d) |
 | `crown_m` | M | Crown | تاج | `metal` default `#dcbb78`, palette only (#c7a56a #dcbb78 #c9ccd2 #c9977a)<br>`gem` default `#8b1e2d`, palette only (#8b1e2d #1f3a7a #2e6b5e #6b3e75 #f1eee6) |
 | `tricorn_m` | M | Pirate hat | قبعة قرصان | `main` default `#131315`, any colour (suggested: #131315 #3b2a1f #5a2230 #1a2230 #2f4a3a)<br>`band` default `#c7a56a`, palette only (#c7a56a #dcbb78 #c9ccd2 #c9977a) |
 | `hat_wizard_f` | F | Wizard hat | قبعة ساحر | `main` default `#1f3a7a`, any colour (suggested: #1f3a7a #4a2f4a #131315 #2f4a3a #5a2230 #6b3e75 #3b5f9a #8f8a80)<br>`band` default `#c7a56a`, any colour (suggested: #c7a56a #dcbb78 #c9ccd2 #c9977a #131315 #8b1e2d) |
 | `crown_f` | F | Crown | تاج | `metal` default `#dcbb78`, palette only (#c7a56a #dcbb78 #c9ccd2 #c9977a)<br>`gem` default `#8b1e2d`, palette only (#8b1e2d #1f3a7a #2e6b5e #6b3e75 #f1eee6) |
 | `tricorn_f` | F | Pirate hat | قبعة قرصان | `main` default `#131315`, any colour (suggested: #131315 #3b2a1f #5a2230 #1a2230 #2f4a3a)<br>`band` default `#c7a56a`, palette only (#c7a56a #dcbb78 #c9ccd2 #c9977a) |
+| `hat_cowboy_trail_m` | M | Weathered trail hat | قبعة رعاة بقر مهترئة | `main` default `#6b5a44`, any colour (suggested: #6b5a44 #8a7356 #4a3b2e #3b3a34 #7a6a52 #a38c6a #2f2a24 #5a4632)<br>`band` default `#3b2a1f`, any colour (suggested: #3b2a1f #5a3a24 #17161a #6a4a2a #8a5a3c) |
+| `hat_cowboy_flat_m` | M | Flat-top cowboy hat | قبعة رعاة بقر مسطحة | `main` default `#2f2a24`, any colour (suggested: #6b5a44 #8a7356 #4a3b2e #3b3a34 #7a6a52 #a38c6a #2f2a24 #5a4632 #131315 #e9e2d0)<br>`band` default `#5a3a24`, any colour (suggested: #3b2a1f #5a3a24 #17161a #6a4a2a #8a5a3c #c7a56a) |
+| `hat_gambler_m` | M | Gambler hat | قبعة المقامر | `main` default `#131315`, any colour (suggested: #131315 #2b2420 #3b2a1f #1a2230 #30282a #4a2f4a #5a2230)<br>`band` default `#5a2230`, any colour (suggested: #131315 #2b2420 #3b2a1f #1a2230 #30282a #4a2f4a #5a2230 #c7a56a) |
+| `cap_patrol_m` | M | Patrol cap | قبعة دورية | `main` default `#4a5236`, any colour (suggested: #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a #c2a27c #b89870 #a88b64 #d4bc94 #8c7656 #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33)<br>`band` default `#4a5236`, any colour (suggested: #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a) |
+| `hat_boonie_m` | M | Boonie hat | قبعة صحراوية | `main` default `#c2a27c`, any colour (suggested: #c2a27c #b89870 #a88b64 #d4bc94 #8c7656 #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a)<br>`band` default `#8c7656`, any colour (suggested: #c2a27c #b89870 #a88b64 #d4bc94 #8c7656 #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a) |
+| `cap_baseball_m` | M | Baseball cap | كاب | `main` default `#131315`, any colour (suggested: #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368)<br>`band` default `#131315`, any colour (suggested: #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368) |
+| `beanie_m` | M | Beanie | طاقية صوف | `main` default `#2f3336`, any colour (suggested: #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368 #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33)<br>`band` default `#2f3336`, any colour (suggested: #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368 #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33) |
+| `hat_cowboy_trail_f` | F | Weathered trail hat | قبعة رعاة بقر مهترئة | `main` default `#6b5a44`, any colour (suggested: #6b5a44 #8a7356 #4a3b2e #3b3a34 #7a6a52 #a38c6a #2f2a24 #5a4632)<br>`band` default `#3b2a1f`, any colour (suggested: #3b2a1f #5a3a24 #17161a #6a4a2a #8a5a3c) |
+| `hat_cowboy_flat_f` | F | Flat-top cowboy hat | قبعة رعاة بقر مسطحة | `main` default `#2f2a24`, any colour (suggested: #6b5a44 #8a7356 #4a3b2e #3b3a34 #7a6a52 #a38c6a #2f2a24 #5a4632 #131315 #e9e2d0)<br>`band` default `#5a3a24`, any colour (suggested: #3b2a1f #5a3a24 #17161a #6a4a2a #8a5a3c #c7a56a) |
+| `hat_gambler_f` | F | Gambler hat | قبعة المقامر | `main` default `#131315`, any colour (suggested: #131315 #2b2420 #3b2a1f #1a2230 #30282a #4a2f4a #5a2230)<br>`band` default `#5a2230`, any colour (suggested: #131315 #2b2420 #3b2a1f #1a2230 #30282a #4a2f4a #5a2230 #c7a56a) |
+| `cap_patrol_f` | F | Patrol cap | قبعة دورية | `main` default `#4a5236`, any colour (suggested: #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a #c2a27c #b89870 #a88b64 #d4bc94 #8c7656 #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33)<br>`band` default `#4a5236`, any colour (suggested: #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a) |
+| `hat_boonie_f` | F | Boonie hat | قبعة صحراوية | `main` default `#c2a27c`, any colour (suggested: #c2a27c #b89870 #a88b64 #d4bc94 #8c7656 #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a)<br>`band` default `#8c7656`, any colour (suggested: #c2a27c #b89870 #a88b64 #d4bc94 #8c7656 #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a) |
+| `cap_baseball_f` | F | Baseball cap | كاب | `main` default `#131315`, any colour (suggested: #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368)<br>`band` default `#131315`, any colour (suggested: #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368) |
+| `beanie_f` | F | Beanie | طاقية صوف | `main` default `#2f3336`, any colour (suggested: #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368 #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33)<br>`band` default `#2f3336`, any colour (suggested: #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368 #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33) |
 | `ninja_mask` | M | Ninja mask | قناع نينجا | `main` default `#131315`, any colour (suggested: #131315 #1a2230 #2f4a3a #5a2230 #f1eee6 #25252b #4a2f4a) |
 
 ### A.13 Accessories, optional (`appearance.accessories[].id`)
@@ -512,6 +555,19 @@ Absent = the values of the body preset. Only send what the user changed.
 | `glasses_rect` | eyes | M, F | Glasses · rectangular | نظارة مستطيلة | `frame` default `#18181b`, palette only (#18181b #c7a56a #b9bcc2 #4a3020) |
 | `glasses_round` | eyes | M, F | Glasses · round | نظارة دائرية | `frame` default `#18181b`, palette only (#18181b #c7a56a #b9bcc2 #4a3020) |
 | `glasses_aviator` | eyes | M, F | Glasses · aviator | نظارة أفياتور | `frame` default `#18181b`, palette only (#18181b #c7a56a #b9bcc2 #4a3020) |
+| `niqab_classic` | face | F | Niqab · everyday | نقاب يومي | `main` default `#131315`, any colour (suggested: #131315 #1c1c20 #25252b #2b2420 #1a2230 #30282a #4a2f4a #5a2230 #2a4a55 #e9e2d0) |
+| `niqab_long` | face | F | Niqab · long drape | نقاب طويل منسدل | `main` default `#131315`, any colour (suggested: #131315 #1c1c20 #25252b #2b2420 #1a2230 #30282a #4a2f4a #5a2230 #2a4a55 #e9e2d0) |
+| `niqab_formal` | face | F | Niqab · layered formal | نقاب رسمي بطبقتين | `main` default `#131315`, any colour (suggested: #131315 #1c1c20 #25252b #2b2420 #1a2230 #30282a #4a2f4a #5a2230 #2a4a55 #e9e2d0)<br>`trim` default `#c7a56a`, palette only (#c7a56a #dcbb78 #c9ccd2 #c9977a #131315 #5a2230) |
+| `vest_western` | vest | M, F | Western vest | صديري غربي | `main` default `#5a3a24`, any colour (suggested: #3b2a1f #5a3a24 #17161a #6a4a2a #8a5a3c #6b5a44 #8a7356 #4a3b2e #3b3a34 #7a6a52 #a38c6a #2f2a24 #5a4632 #131315)<br>`trim` default `#c9ccd2`, any colour (suggested: #c7a56a #dcbb78 #c9ccd2 #c9977a #131315) |
+| `vest_tactical` | vest | M, F | Utility vest | سترة تكتيكية | `main` default `#4a5236`, any colour (suggested: #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a #c2a27c #b89870 #a88b64 #d4bc94 #8c7656 #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33)<br>`trim` default `#3b4030`, any colour (suggested: #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a #c2a27c #b89870 #a88b64 #d4bc94 #8c7656 #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33) |
+| `plate_carrier` | vest | M, F | Plate carrier | سترة واقية | `main` default `#2f3336`, any colour (suggested: #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33 #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a #c2a27c #b89870 #a88b64 #d4bc94 #8c7656)<br>`trim` default `#1d2023`, any colour (suggested: #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33 #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a) |
+| `boots_western` | feet | M, F | Western boots | جزمة رعاة بقر | `main` default `#5a3a24`, any colour (suggested: #3b2a1f #5a3a24 #17161a #6a4a2a #8a5a3c #131315 #8c7656)<br>`trim` default `#2f2a24`, any colour (suggested: #3b2a1f #5a3a24 #17161a #6a4a2a #8a5a3c) |
+| `boots_combat` | feet | M, F | Combat boots | جزمة عسكرية | `main` default `#17161a`, any colour (suggested: #3b2a1f #5a3a24 #17161a #6a4a2a #8a5a3c #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33)<br>`trim` default `#1d2023`, any colour (suggested: #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33) |
+| `boots_desert` | feet | M, F | Desert boots | جزمة صحراوية | `main` default `#b89870`, any colour (suggested: #c2a27c #b89870 #a88b64 #d4bc94 #8c7656)<br>`trim` default `#5a4632`, any colour (suggested: #6b5a44 #8a7356 #4a3b2e #3b3a34 #7a6a52 #a38c6a #2f2a24 #5a4632) |
+| `gloves_leather` | hands | M, F | Leather gloves | قفازات جلدية | `main` default `#3b2a1f`, any colour (suggested: #3b2a1f #5a3a24 #17161a #6a4a2a #8a5a3c)<br>`trim` default `#3b2a1f`, any colour (suggested: #3b2a1f #5a3a24 #17161a #6a4a2a #8a5a3c) |
+| `gloves_tactical` | hands | M, F | Tactical gloves | قفازات تكتيكية | `main` default `#2f3336`, any colour (suggested: #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33 #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a #c2a27c #b89870 #a88b64 #d4bc94 #8c7656)<br>`trim` default `#1d2023`, any colour (suggested: #2f3336 #3b4045 #1d2023 #4a5055 #5f6368 #2a2e33) |
+| `neck_bandana` | neck | M, F | Neckerchief | منديل الرقبة | `main` default `#8c2a2a`, any colour (suggested: #d9cdb4 #e9e2d0 #8c2a2a #3b5f9a #5a6b4a #f2f0ea #2f3a4a #7a5a3a #131315 #f1eee6 #8b1e2d #1f3a7a #d96a2a #2e6b5e #6b3e75 #d9a441 #5f6368)<br>`trim` default `#8c2a2a`, any colour (suggested: #d9cdb4 #e9e2d0 #8c2a2a #3b5f9a #5a6b4a #f2f0ea #2f3a4a #7a5a3a) |
+| `neck_scarf` | neck | M, F | Desert scarf | وشاح صحراوي | `main` default `#c2a27c`, any colour (suggested: #c2a27c #b89870 #a88b64 #d4bc94 #8c7656 #4a5236 #5a6040 #3b4030 #6b6a4a #2f3328 #4a4a3a #131315 #e9e2d0)<br>`trim` default `#c2a27c`, any colour (suggested: #c2a27c #b89870 #a88b64 #d4bc94 #8c7656) |
 
 Two accessories with the same "place" cannot be worn together.
 
@@ -522,13 +578,13 @@ What the catalog uses for a new character (`defaults.M`, `defaults.F`), in the c
 `defaults.M`
 
 ```json
-{"body":"m_average","face":{"head_width":0,"face_length":0,"head_depth":0,"face_oval":0,"face_round":0,"face_square":0,"face_rectangular":0,"face_heart":0,"face_diamond":0,"face_fullness":0,"face_age":0,"forehead_height":0,"jaw_width":0,"jaw_angle":0,"chin_length":0,"chin_forward":0,"chin_pointed":0,"cheek_fullness":0,"cheekbones":0,"brow_height":0,"brow_tilt":0,"brow_depth":0,"eye_size":0,"eye_spacing":0,"eye_height":0,"eye_tilt":0,"eye_openness":0,"eye_inner_corner":0,"eye_depth":0,"eye_bags":0,"nose_width":0,"nose_length":0,"nose_projection":0,"nose_bridge":0,"nose_tip":0,"nostril_width":0,"mouth_width":0,"mouth_height":0,"lip_upper":0,"lip_lower":0,"lip_height":0,"mouth_corners":0,"cupids_bow":0,"ear_size":0,"ear_angle":0},"skin":"skin_04","eyes":{"color":"eye_brown"},"brows":{"style":"brow_natural","color":"hc_soft_black"},"hair":{"style":"m_short","color":"hc_soft_black"},"clothing":{"outfit":{"id":"suit_notch","colors":{"main":"#1c1c20","shirt":"#f2f0ea","tie":"#8c2a2a"}}},"accessories":[]}
+{"body":"m_average","face":{"head_width":0,"face_length":0,"head_depth":0,"face_oval":0,"face_round":0,"face_square":0,"face_rectangular":0,"face_heart":0,"face_diamond":0,"face_fullness":0,"face_age":0,"forehead_height":0,"jaw_width":0,"jaw_angle":0,"chin_length":0,"chin_forward":0,"chin_pointed":0,"cheek_fullness":0,"cheekbones":0,"brow_height":0,"brow_tilt":0,"brow_depth":0,"eye_size":0,"eye_spacing":0,"eye_height":0,"eye_tilt":0,"eye_openness":0,"eye_inner_corner":0,"eye_depth":0,"eye_bags":0,"nose_width":0,"nose_length":0,"nose_projection":0,"nose_bridge":0,"nose_tip":0,"nostril_width":0,"mouth_width":0,"mouth_height":0,"lip_upper":0,"lip_lower":0,"lip_height":0,"mouth_corners":0,"cupids_bow":0,"ear_size":0,"ear_angle":0,"beard_length":0,"mustache_size":0},"skin":"skin_04","eyes":{"color":"eye_brown"},"brows":{"style":"brow_natural","color":"hc_soft_black"},"hair":{"style":"m_short","color":"hc_soft_black"},"clothing":{"outfit":{"id":"suit_notch","colors":{"main":"#1c1c20","shirt":"#f2f0ea","tie":"#8c2a2a"}}},"accessories":[]}
 ```
 
 `defaults.F`
 
 ```json
-{"body":"f_average","face":{"head_width":0,"face_length":0,"head_depth":0,"face_oval":0,"face_round":0,"face_square":0,"face_rectangular":0,"face_heart":0,"face_diamond":0,"face_fullness":0,"face_age":0,"forehead_height":0,"jaw_width":0,"jaw_angle":0,"chin_length":0,"chin_forward":0,"chin_pointed":0,"cheek_fullness":0,"cheekbones":0,"brow_height":0,"brow_tilt":0,"brow_depth":0,"eye_size":0,"eye_spacing":0,"eye_height":0,"eye_tilt":0,"eye_openness":0,"eye_inner_corner":0,"eye_depth":0,"eye_bags":0,"nose_width":0,"nose_length":0,"nose_projection":0,"nose_bridge":0,"nose_tip":0,"nostril_width":0,"mouth_width":0,"mouth_height":0,"lip_upper":0,"lip_lower":0,"lip_height":0,"mouth_corners":0,"cupids_bow":0,"ear_size":0,"ear_angle":0},"skin":"skin_04","eyes":{"color":"eye_brown"},"brows":{"style":"brow_soft","color":"hc_dark_brown"},"hair":{"style":"f_long","color":"hc_dark_brown"},"clothing":{"outfit":{"id":"abaya","colors":{"main":"#131315","trim":"#c7a56a"}},"headwear":{"id":"hijab","colors":{"main":"#d9bfb4"}}},"accessories":[]}
+{"body":"f_average","face":{"head_width":0,"face_length":0,"head_depth":0,"face_oval":0,"face_round":0,"face_square":0,"face_rectangular":0,"face_heart":0,"face_diamond":0,"face_fullness":0,"face_age":0,"forehead_height":0,"jaw_width":0,"jaw_angle":0,"chin_length":0,"chin_forward":0,"chin_pointed":0,"cheek_fullness":0,"cheekbones":0,"brow_height":0,"brow_tilt":0,"brow_depth":0,"eye_size":0,"eye_spacing":0,"eye_height":0,"eye_tilt":0,"eye_openness":0,"eye_inner_corner":0,"eye_depth":0,"eye_bags":0,"nose_width":0,"nose_length":0,"nose_projection":0,"nose_bridge":0,"nose_tip":0,"nostril_width":0,"mouth_width":0,"mouth_height":0,"lip_upper":0,"lip_lower":0,"lip_height":0,"mouth_corners":0,"cupids_bow":0,"ear_size":0,"ear_angle":0,"beard_length":0,"mustache_size":0},"skin":"skin_04","eyes":{"color":"eye_brown"},"brows":{"style":"brow_soft","color":"hc_dark_brown"},"hair":{"style":"f_long","color":"hc_dark_brown"},"clothing":{"outfit":{"id":"abaya","colors":{"main":"#131315","trim":"#c7a56a"}},"headwear":{"id":"hijab","colors":{"main":"#d9bfb4"}}},"accessories":[]}
 ```
 
 ### A.15 Fixture records (`fixtures/`)
@@ -558,7 +614,7 @@ Every file was run through the app's validator when this section was generated; 
 | [`invalid_wrong_show.json`](fixtures/invalid_wrong_show.json) | rejected | `show-mismatch` | A record of another show inside this show's envelope. |
 | [`invalid_missing_hair.json`](fixtures/invalid_missing_hair.json) | rejected | `missing` | A required part is missing. |
 | [`invalid_morph_type.json`](fixtures/invalid_morph_type.json) | rejected | `number` | A morph value must be a JSON number. |
-| [`invalid_too_many_accessories.json`](fixtures/invalid_too_many_accessories.json) | rejected | `accessory-conflict` | More accessories than the catalog allows (maximum 1), or two in the same place. |
+| [`invalid_too_many_accessories.json`](fixtures/invalid_too_many_accessories.json) | rejected | `accessory-conflict` | More accessories than the catalog allows (maximum 6), or two in the same place. |
 | [`invalid_mixed_batch.json`](fixtures/invalid_mixed_batch.json) | 2 accepted, 1 rejected | `unknown-id` | A batch is judged profile by profile: the valid ones are stored, the invalid one is reported. |
 | [`invalid_envelope_format.json`](fixtures/invalid_envelope_format.json) | file refused | `format` | The whole file is refused when "format" is not "awards-avatars". |
 | [`invalid_envelope_schema_version.json`](fixtures/invalid_envelope_schema_version.json) | file refused | `schema-version` | The whole file is refused for an envelope schemaVersion the app does not read. |
