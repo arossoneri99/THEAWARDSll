@@ -75,20 +75,23 @@
           "color": "hc_chestnut"
         },
         "facialHair": {
-          "style": "beard_mustache",
+          "style": "beard_full",
           "color": "hc_chestnut"
         },
         "clothing": {
           "outfit": {
-            "id": "thobe",
+            "id": "knight_m",
             "colors": {
-              "main": "#f4f2ec"
+              "main": "#4a2f4a",
+              "metal": "#a0703c",
+              "belt": "#8a5a3c"
             }
           },
           "headwear": {
-            "id": "ghutra",
+            "id": "crown_m",
             "colors": {
-              "main": "#f1eee6"
+              "metal": "#dcbb78",
+              "gem": "#6b3e75"
             }
           }
         },

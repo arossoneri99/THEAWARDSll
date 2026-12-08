@@ -76,10 +76,10 @@
         },
         "clothing": {
           "outfit": {
-            "id": "suit_notch"
+            "id": "thobe"
           },
           "headwear": {
-            "id": "ghutra"
+            "id": "hat_wizard_m"
           }
         },
         "accessories": []

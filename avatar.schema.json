@@ -530,7 +530,20 @@
                 "beard_short",
                 "beard_goatee",
                 "beard_mustache",
-                "beard_stubble"
+                "beard_stubble",
+                "beard_long",
+                "beard_boxed",
+                "beard_stubble_heavy",
+                "beard_vandyke",
+                "beard_anchor",
+                "beard_chin",
+                "beard_chinstrap",
+                "beard_mutton",
+                "beard_soul",
+                "mustache_handlebar",
+                "mustache_thick",
+                "mustache_pencil",
+                "mustache_horseshoe"
               ],
               "description": "Facial hair id of the catalog; must be available for the chosen body."
             },
@@ -575,7 +588,19 @@
                     "blazer",
                     "gown",
                     "abaya",
-                    "blazer_f_shawl"
+                    "blazer_f_shawl",
+                    "knight_m",
+                    "knight_f",
+                    "wizard_m",
+                    "wizard_f",
+                    "hero_m",
+                    "hero_f",
+                    "ninja_m",
+                    "ninja_f",
+                    "pirate_m",
+                    "pirate_f",
+                    "space_m",
+                    "space_f"
                   ],
                   "description": "Outfit id of the catalog. Must be available for the chosen body (catalog \"bodies\" of the item lists body bases \"M\" / \"F\" or body ids)."
                 },
@@ -592,7 +617,12 @@
                       "trousers",
                       "sash",
                       "top",
-                      "lapel"
+                      "lapel",
+                      "metal",
+                      "belt",
+                      "accent",
+                      "cape",
+                      "wrap"
                     ]
                   },
                   "additionalProperties": {
@@ -613,7 +643,15 @@
                     "ghutra",
                     "shemagh",
                     "hijab",
-                    "shayla"
+                    "shayla",
+                    "niqab",
+                    "hat_wizard_m",
+                    "crown_m",
+                    "tricorn_m",
+                    "hat_wizard_f",
+                    "crown_f",
+                    "tricorn_f",
+                    "ninja_mask"
                   ],
                   "description": "Headwear id of the catalog. Must be available for the chosen body (catalog \"bodies\" of the item lists body bases \"M\" / \"F\" or body ids)."
                 },
@@ -622,7 +660,10 @@
                   "description": "Colour per slot of this item, \"#rrggbb\". Slots the item does not have are ignored; missing slots take the catalog default; a slot with \"free\": false takes its palette only.",
                   "propertyNames": {
                     "enum": [
-                      "main"
+                      "main",
+                      "band",
+                      "metal",
+                      "gem"
                     ]
                   },
                   "additionalProperties": {

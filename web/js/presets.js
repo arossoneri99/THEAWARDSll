@@ -257,15 +257,79 @@ export const LOOKS = {
   ],
 };
 
-/** Apply an outfit look to an appearance (in place). `allowed` = the outfit's allowsHeadwear. */
-export function applyLook(a, look, allowed) {
+// ---- game costumes (v4.4 kit): the same looks for the men's and the women's cut. `hat` ids end in _{b} (m / f).
+const COSTUME_LOOKS = {
+  knight: [
+    { id: 'red', label: L('أحمر وفضي', 'Red & steel'), colors: { main: '#8c2a2a', metal: '#b9bcc2', belt: '#3b2a1f' } },
+    { id: 'blue', label: L('أزرق ملكي', 'Royal blue'), colors: { main: '#1f3a7a', metal: '#b9bcc2', belt: '#17161a' }, hat: { id: 'crown_{b}', colors: { metal: '#dcbb78', gem: '#8b1e2d' } } },
+    { id: 'green', label: L('أخضر وذهبي', 'Green & gold'), colors: { main: '#2f4a3a', metal: '#c7a56a', belt: '#3b2a1f' } },
+    { id: 'black', label: L('الفارس الأسود', 'Black knight'), colors: { main: '#131315', metal: '#2a2a2e', belt: '#17161a' } },
+    { id: 'white', label: L('أبيض وذهبي', 'White & gold'), colors: { main: '#f1eee6', metal: '#c7a56a', belt: '#6a4a2a' }, hat: { id: 'crown_{b}', colors: { metal: '#dcbb78', gem: '#1f3a7a' } } },
+    { id: 'purple', label: L('بنفسجي ملكي', 'Royal purple'), colors: { main: '#4a2f4a', metal: '#c7a56a', belt: '#17161a' }, hat: { id: 'crown_{b}', colors: { metal: '#dcbb78', gem: '#6b3e75' } } },
+    { id: 'bronze', label: L('برونزي', 'Bronze'), colors: { main: '#5a2230', metal: '#a0703c', belt: '#3b2a1f' } },
+  ],
+  wizard: [
+    { id: 'blue', label: L('أزرق وذهبي', 'Blue & gold'), colors: { main: '#1f3a7a', trim: '#c7a56a', sash: '#4a2f4a' }, hat: { id: 'hat_wizard_{b}', colors: { main: '#1f3a7a', band: '#c7a56a' } } },
+    { id: 'purple', label: L('بنفسجي', 'Purple'), colors: { main: '#4a2f4a', trim: '#c7a56a', sash: '#c7a56a' }, hat: { id: 'hat_wizard_{b}', colors: { main: '#4a2f4a', band: '#c7a56a' } } },
+    { id: 'black', label: L('أسود وفضي', 'Black & silver'), colors: { main: '#131315', trim: '#c9ccd2', sash: '#8b1e2d' }, hat: { id: 'hat_wizard_{b}', colors: { main: '#131315', band: '#c9ccd2' } } },
+    { id: 'green', label: L('أخضر', 'Green'), colors: { main: '#2f4a3a', trim: '#c7a56a', sash: '#131315' }, hat: { id: 'hat_wizard_{b}', colors: { main: '#2f4a3a', band: '#c7a56a' } } },
+    { id: 'white', label: L('أبيض', 'White'), colors: { main: '#f1eee6', trim: '#c9ccd2', sash: '#8f8a80' }, hat: { id: 'hat_wizard_{b}', colors: { main: '#8f8a80', band: '#c9ccd2' } } },
+    { id: 'wine', label: L('نبيذي', 'Wine'), colors: { main: '#5a2230', trim: '#dcbb78', sash: '#131315' }, hat: { id: 'hat_wizard_{b}', colors: { main: '#5a2230', band: '#dcbb78' } } },
+    { id: 'sky', label: L('أزرق سماوي', 'Sky'), colors: { main: '#3b5f9a', trim: '#c9ccd2', sash: '#1f3a7a' }, hat: { id: 'hat_wizard_{b}', colors: { main: '#3b5f9a', band: '#c9ccd2' } } },
+  ],
+  hero: [
+    { id: 'classic', label: L('أزرق وأحمر', 'Blue & red'), colors: { main: '#1f3a7a', accent: '#d9a441', cape: '#8b1e2d' } },
+    { id: 'red', label: L('أحمر', 'Red'), colors: { main: '#8b1e2d', accent: '#d9a441', cape: '#131315' } },
+    { id: 'dark', label: L('أسود', 'Dark'), colors: { main: '#131315', accent: '#d9a441', cape: '#131315' } },
+    { id: 'green', label: L('أخضر', 'Green'), colors: { main: '#2f4a3a', accent: '#b9bcc2', cape: '#4a2f4a' } },
+    { id: 'white', label: L('أبيض وأزرق', 'White & blue'), colors: { main: '#f1eee6', accent: '#1f3a7a', cape: '#1f3a7a' } },
+    { id: 'purple', label: L('بنفسجي', 'Purple'), colors: { main: '#4a2f4a', accent: '#d9a441', cape: '#2f4a3a' } },
+    { id: 'gold', label: L('ذهبي', 'Gold'), colors: { main: '#d9a441', accent: '#131315', cape: '#8b1e2d' } },
+  ],
+  ninja: [
+    { id: 'black', label: L('أسود', 'Black'), colors: { main: '#131315', wrap: '#25252b', sash: '#8b1e2d' } },
+    { id: 'navy', label: L('كحلي', 'Navy'), colors: { main: '#1a2230', wrap: '#131315', sash: '#1f3a7a' } },
+    { id: 'white', label: L('أبيض', 'White'), colors: { main: '#f1eee6', wrap: '#8f8a80', sash: '#131315' } },
+    { id: 'green', label: L('أخضر', 'Green'), colors: { main: '#2f4a3a', wrap: '#25252b', sash: '#c7a56a' } },
+    { id: 'red', label: L('أحمر', 'Red'), colors: { main: '#5a2230', wrap: '#131315', sash: '#c7a56a' } },
+    { id: 'shadow', label: L('رمادي', 'Shadow'), colors: { main: '#25252b', wrap: '#e9e2d0', sash: '#4a2f4a' } },
+  ],
+  pirate: [
+    { id: 'captain', label: L('القبطان', 'Captain'), colors: { main: '#5a2230', shirt: '#f2f0ea', trim: '#c7a56a', sash: '#8b1e2d' }, hat: { id: 'tricorn_{b}', colors: { main: '#131315', band: '#c7a56a' } } },
+    { id: 'navy', label: L('كحلي', 'Navy'), colors: { main: '#1a2230', shirt: '#f2f0ea', trim: '#c7a56a', sash: '#c7a56a' }, hat: { id: 'tricorn_{b}', colors: { main: '#1a2230', band: '#c7a56a' } } },
+    { id: 'black', label: L('أسود', 'Black'), colors: { main: '#131315', shirt: '#e9dfd6', trim: '#c9ccd2', sash: '#8b1e2d' }, hat: { id: 'tricorn_{b}', colors: { main: '#131315', band: '#c9ccd2' } } },
+    { id: 'green', label: L('أخضر', 'Green'), colors: { main: '#2f4a3a', shirt: '#f2f0ea', trim: '#c7a56a', sash: '#131315' }, hat: { id: 'tricorn_{b}', colors: { main: '#3b2a1f', band: '#c7a56a' } } },
+    { id: 'brown', label: L('بنّي', 'Brown'), colors: { main: '#3b2a1f', shirt: '#e9dfd6', trim: '#dcbb78', sash: '#1f3a7a' }, hat: { id: 'tricorn_{b}', colors: { main: '#3b2a1f', band: '#dcbb78' } } },
+    { id: 'red', label: L('أحمر', 'Red'), colors: { main: '#8c2a2a', shirt: '#17171b', trim: '#c7a56a', sash: '#131315' }, hat: { id: 'tricorn_{b}', colors: { main: '#131315', band: '#c7a56a' } } },
+  ],
+  space: [
+    { id: 'white', label: L('أبيض وأزرق', 'White & blue'), colors: { main: '#f1eee6', accent: '#1f3a7a' } },
+    { id: 'orange', label: L('برتقالي', 'Orange'), colors: { main: '#d96a2a', accent: '#5f6368' } },
+    { id: 'silver', label: L('فضي وأحمر', 'Silver & red'), colors: { main: '#bfc3c7', accent: '#8b1e2d' } },
+    { id: 'cream', label: L('كريمي', 'Cream'), colors: { main: '#e3d5b8', accent: '#d96a2a' } },
+    { id: 'navy', label: L('كحلي وذهبي', 'Navy & gold'), colors: { main: '#1f3a7a', accent: '#d9a441' } },
+    { id: 'black', label: L('أسود', 'Black'), colors: { main: '#131315', accent: '#d96a2a' } },
+  ],
+};
+for (const [kind, looks] of Object.entries(COSTUME_LOOKS)) { LOOKS[`${kind}_m`] = looks; LOOKS[`${kind}_f`] = looks; }
+
+/** The game costumes, in the order the studio lists them. */
+export const COSTUMES = Object.keys(COSTUME_LOOKS);
+export const isCostume = (outfitId) => COSTUMES.some((k) => outfitId === `${k}_m` || outfitId === `${k}_f`);
+
+const hatOf = (look, base) => (look.hat ? { id: look.hat.id.replace('{b}', base === 'F' ? 'f' : 'm'), colors: { ...look.hat.colors } } : null);
+
+/** Apply an outfit look to an appearance (in place). `allowed` = the outfit's allowsHeadwear; base = 'M' | 'F'. */
+export function applyLook(a, look, allowed, base = 'M') {
   a.clothing.outfit.colors = { ...look.colors };
   const ok = (id) => !Array.isArray(allowed) || allowed.includes('*') || allowed.includes(id);
   if (look.headwear && ok(look.headwear.id)) a.clothing.headwear = JSON.parse(JSON.stringify(look.headwear));
+  const hat = hatOf(look, base);
+  if (hat && ok(hat.id) && !(a.clothing.headwear && SCARF.concat(['niqab']).includes(a.clothing.headwear.id))) a.clothing.headwear = hat;
   if (look.scarf && a.clothing.headwear && SCARF.includes(a.clothing.headwear.id)) a.clothing.headwear.colors = { main: look.scarf };
 }
 
-/** Does the appearance currently wear this look? */
+/** Does the appearance currently wear this look? (colours of the outfit; a look's own headwear too) */
 export function wearsLook(a, look) {
   const c = a.clothing.outfit.colors || {};
   return Object.entries(look.colors).every(([k, v]) => (c[k] || '').toLowerCase() === v)

@@ -555,13 +555,13 @@
       "warnings": [
         "headwear-not-allowed"
       ],
-      "note": "Headwear the outfit does not allow (ghutra with suit_notch) is left out, as the Program would.",
+      "note": "Headwear the outfit does not allow (hat_wizard_m with thobe) is left out, as the Program would.",
       "messages": [
         {
           "code": "headwear-not-allowed",
           "path": "appearance.clothing.headwear.id",
-          "en": "Headwear \"ghutra\" cannot be worn with the outfit \"suit_notch\"; it was left out.",
-          "ar": "غطاء الرأس «ghutra» لا يُلبس مع الزي «suit_notch»؛ تم حذفه."
+          "en": "Headwear \"hat_wizard_m\" cannot be worn with the outfit \"thobe\"; it was left out.",
+          "ar": "غطاء الرأس «hat_wizard_m» لا يُلبس مع الزي «thobe»؛ تم حذفه."
         }
       ],
       "storedAs": {
@@ -635,11 +635,9 @@
           },
           "clothing": {
             "outfit": {
-              "id": "suit_notch",
+              "id": "thobe",
               "colors": {
-                "main": "#1c1c20",
-                "shirt": "#f2f0ea",
-                "tie": "#8c2a2a"
+                "main": "#f1eee6"
               }
             }
           },

@@ -1177,6 +1177,136 @@
     "ar": "لحية خفيفة",
     "en": "Stubble"
    }
+  },
+  {
+   "id": "beard_long",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "لحية طويلة",
+    "en": "Long beard"
+   }
+  },
+  {
+   "id": "beard_boxed",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "لحية مشذّبة",
+    "en": "Trimmed beard"
+   }
+  },
+  {
+   "id": "beard_stubble_heavy",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "لحية نابتة",
+    "en": "Heavy stubble"
+   }
+  },
+  {
+   "id": "beard_vandyke",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "فان دايك",
+    "en": "Van Dyke"
+   }
+  },
+  {
+   "id": "beard_anchor",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "لحية المرساة",
+    "en": "Anchor beard"
+   }
+  },
+  {
+   "id": "beard_chin",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "لحية الذقن",
+    "en": "Chin beard"
+   }
+  },
+  {
+   "id": "beard_chinstrap",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "لحية الفك",
+    "en": "Chinstrap"
+   }
+  },
+  {
+   "id": "beard_mutton",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "سوالف عريضة",
+    "en": "Mutton chops"
+   }
+  },
+  {
+   "id": "beard_soul",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "شعيرات تحت الشفة",
+    "en": "Soul patch"
+   }
+  },
+  {
+   "id": "mustache_handlebar",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "شارب مفتول",
+    "en": "Handlebar moustache"
+   }
+  },
+  {
+   "id": "mustache_thick",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "شارب كثيف",
+    "en": "Thick moustache"
+   }
+  },
+  {
+   "id": "mustache_pencil",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "شارب رفيع",
+    "en": "Pencil moustache"
+   }
+  },
+  {
+   "id": "mustache_horseshoe",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "شارب حدوة",
+    "en": "Horseshoe moustache"
+   }
   }
  ],
  "outfits": [
@@ -1353,7 +1483,9 @@
      "free": true
     }
    ],
-   "allowsHeadwear": []
+   "allowsHeadwear": [
+    "crown_m"
+   ]
   },
   {
    "id": "suit_peak",
@@ -1425,7 +1557,9 @@
      "free": true
     }
    ],
-   "allowsHeadwear": []
+   "allowsHeadwear": [
+    "crown_m"
+   ]
   },
   {
    "id": "tux_peak",
@@ -1477,7 +1611,9 @@
      "free": true
     }
    ],
-   "allowsHeadwear": []
+   "allowsHeadwear": [
+    "crown_m"
+   ]
   },
   {
    "id": "blazer",
@@ -1552,7 +1688,9 @@
      "free": true
     }
    ],
-   "allowsHeadwear": []
+   "allowsHeadwear": [
+    "crown_m"
+   ]
   },
   {
    "id": "gown",
@@ -1608,7 +1746,9 @@
    ],
    "allowsHeadwear": [
     "hijab",
-    "shayla"
+    "shayla",
+    "niqab",
+    "crown_f"
    ]
   },
   {
@@ -1663,7 +1803,8 @@
    ],
    "allowsHeadwear": [
     "hijab",
-    "shayla"
+    "shayla",
+    "niqab"
    ]
   },
   {
@@ -1748,7 +1889,820 @@
    ],
    "allowsHeadwear": [
     "hijab",
-    "shayla"
+    "shayla",
+    "niqab"
+   ]
+  },
+  {
+   "id": "knight_m",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "فارس",
+    "en": "Knight"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "الرداء",
+      "en": "Surcoat"
+     },
+     "default": "#8c2a2a",
+     "palette": [
+      "#8c2a2a",
+      "#1f3a7a",
+      "#2f4a3a",
+      "#f1eee6",
+      "#131315",
+      "#4a2f4a",
+      "#C7A56A",
+      "#5a2230"
+     ],
+     "free": true
+    },
+    {
+     "id": "metal",
+     "label": {
+      "ar": "الدرع",
+      "en": "Armour"
+     },
+     "default": "#b9bcc2",
+     "palette": [
+      "#b9bcc2",
+      "#6e737a",
+      "#C7A56A",
+      "#a0703c",
+      "#2a2a2e"
+     ],
+     "free": false
+    },
+    {
+     "id": "belt",
+     "label": {
+      "ar": "الحزام والحذاء",
+      "en": "Belt and boots"
+     },
+     "default": "#3b2a1f",
+     "palette": [
+      "#3b2a1f",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "crown_m"
+   ]
+  },
+  {
+   "id": "knight_f",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "فارس",
+    "en": "Knight"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "الرداء",
+      "en": "Surcoat"
+     },
+     "default": "#8c2a2a",
+     "palette": [
+      "#8c2a2a",
+      "#1f3a7a",
+      "#2f4a3a",
+      "#f1eee6",
+      "#131315",
+      "#4a2f4a",
+      "#C7A56A",
+      "#5a2230"
+     ],
+     "free": true
+    },
+    {
+     "id": "metal",
+     "label": {
+      "ar": "الدرع",
+      "en": "Armour"
+     },
+     "default": "#b9bcc2",
+     "palette": [
+      "#b9bcc2",
+      "#6e737a",
+      "#C7A56A",
+      "#a0703c",
+      "#2a2a2e"
+     ],
+     "free": false
+    },
+    {
+     "id": "belt",
+     "label": {
+      "ar": "الحزام والحذاء",
+      "en": "Belt and boots"
+     },
+     "default": "#3b2a1f",
+     "palette": [
+      "#3b2a1f",
+      "#17161a",
+      "#6a4a2a",
+      "#8a5a3c"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hijab",
+    "shayla",
+    "niqab",
+    "crown_f"
+   ]
+  },
+  {
+   "id": "wizard_m",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "ساحر",
+    "en": "Wizard"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "الرداء",
+      "en": "Robe"
+     },
+     "default": "#1f3a7a",
+     "palette": [
+      "#1f3a7a",
+      "#4a2f4a",
+      "#131315",
+      "#2f4a3a",
+      "#5a2230",
+      "#f1eee6",
+      "#3b5f9a",
+      "#6b3e75",
+      "#8f8a80"
+     ],
+     "free": true
+    },
+    {
+     "id": "trim",
+     "label": {
+      "ar": "الزخرفة",
+      "en": "Trim"
+     },
+     "default": "#C7A56A",
+     "palette": [
+      "#C7A56A",
+      "#dcbb78",
+      "#c9ccd2",
+      "#c9977a"
+     ],
+     "free": false
+    },
+    {
+     "id": "sash",
+     "label": {
+      "ar": "الحزام",
+      "en": "Sash"
+     },
+     "default": "#4a2f4a",
+     "palette": [
+      "#8b1e2d",
+      "#131315",
+      "#1f3a7a",
+      "#C7A56A",
+      "#2f4a3a",
+      "#4a2f4a"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hat_wizard_m",
+    "crown_m"
+   ]
+  },
+  {
+   "id": "wizard_f",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "ساحر",
+    "en": "Wizard"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "الرداء",
+      "en": "Robe"
+     },
+     "default": "#1f3a7a",
+     "palette": [
+      "#1f3a7a",
+      "#4a2f4a",
+      "#131315",
+      "#2f4a3a",
+      "#5a2230",
+      "#f1eee6",
+      "#3b5f9a",
+      "#6b3e75",
+      "#8f8a80"
+     ],
+     "free": true
+    },
+    {
+     "id": "trim",
+     "label": {
+      "ar": "الزخرفة",
+      "en": "Trim"
+     },
+     "default": "#C7A56A",
+     "palette": [
+      "#C7A56A",
+      "#dcbb78",
+      "#c9ccd2",
+      "#c9977a"
+     ],
+     "free": false
+    },
+    {
+     "id": "sash",
+     "label": {
+      "ar": "الحزام",
+      "en": "Sash"
+     },
+     "default": "#4a2f4a",
+     "palette": [
+      "#8b1e2d",
+      "#131315",
+      "#1f3a7a",
+      "#C7A56A",
+      "#2f4a3a",
+      "#4a2f4a"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hijab",
+    "shayla",
+    "niqab",
+    "hat_wizard_f",
+    "crown_f"
+   ]
+  },
+  {
+   "id": "hero_m",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "بطل خارق",
+    "en": "Superhero"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "البدلة",
+      "en": "Suit"
+     },
+     "default": "#1f3a7a",
+     "palette": [
+      "#8b1e2d",
+      "#1f3a7a",
+      "#131315",
+      "#2f4a3a",
+      "#4a2f4a",
+      "#f1eee6",
+      "#d9a441",
+      "#3b5f9a"
+     ],
+     "free": true
+    },
+    {
+     "id": "accent",
+     "label": {
+      "ar": "الحذاء والحزام والشعار",
+      "en": "Boots, belt and emblem"
+     },
+     "default": "#d9a441",
+     "palette": [
+      "#d9a441",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#131315",
+      "#f1eee6",
+      "#b9bcc2"
+     ],
+     "free": true
+    },
+    {
+     "id": "cape",
+     "label": {
+      "ar": "العباءة",
+      "en": "Cape"
+     },
+     "default": "#8b1e2d",
+     "palette": [
+      "#8b1e2d",
+      "#1f3a7a",
+      "#131315",
+      "#2f4a3a",
+      "#4a2f4a",
+      "#f1eee6",
+      "#d9a441",
+      "#3b5f9a"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "crown_m"
+   ]
+  },
+  {
+   "id": "hero_f",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "بطل خارق",
+    "en": "Superhero"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "البدلة",
+      "en": "Suit"
+     },
+     "default": "#1f3a7a",
+     "palette": [
+      "#8b1e2d",
+      "#1f3a7a",
+      "#131315",
+      "#2f4a3a",
+      "#4a2f4a",
+      "#f1eee6",
+      "#d9a441",
+      "#3b5f9a"
+     ],
+     "free": true
+    },
+    {
+     "id": "accent",
+     "label": {
+      "ar": "الحذاء والحزام والشعار",
+      "en": "Boots, belt and emblem"
+     },
+     "default": "#d9a441",
+     "palette": [
+      "#d9a441",
+      "#8b1e2d",
+      "#1f3a7a",
+      "#131315",
+      "#f1eee6",
+      "#b9bcc2"
+     ],
+     "free": true
+    },
+    {
+     "id": "cape",
+     "label": {
+      "ar": "العباءة",
+      "en": "Cape"
+     },
+     "default": "#8b1e2d",
+     "palette": [
+      "#8b1e2d",
+      "#1f3a7a",
+      "#131315",
+      "#2f4a3a",
+      "#4a2f4a",
+      "#f1eee6",
+      "#d9a441",
+      "#3b5f9a"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hijab",
+    "shayla",
+    "niqab",
+    "crown_f"
+   ]
+  },
+  {
+   "id": "ninja_m",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "نينجا",
+    "en": "Ninja"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "الزي",
+      "en": "Outfit"
+     },
+     "default": "#131315",
+     "palette": [
+      "#131315",
+      "#1a2230",
+      "#2f4a3a",
+      "#5a2230",
+      "#f1eee6",
+      "#25252b",
+      "#4a2f4a"
+     ],
+     "free": true
+    },
+    {
+     "id": "wrap",
+     "label": {
+      "ar": "اللفائف",
+      "en": "Wraps"
+     },
+     "default": "#25252b",
+     "palette": [
+      "#25252b",
+      "#131315",
+      "#8f8a80",
+      "#e9e2d0",
+      "#5a2230"
+     ],
+     "free": true
+    },
+    {
+     "id": "sash",
+     "label": {
+      "ar": "الحزام",
+      "en": "Sash"
+     },
+     "default": "#8b1e2d",
+     "palette": [
+      "#8b1e2d",
+      "#131315",
+      "#1f3a7a",
+      "#C7A56A",
+      "#2f4a3a",
+      "#4a2f4a"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "ninja_mask"
+   ]
+  },
+  {
+   "id": "ninja_f",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "نينجا",
+    "en": "Ninja"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "الزي",
+      "en": "Outfit"
+     },
+     "default": "#131315",
+     "palette": [
+      "#131315",
+      "#1a2230",
+      "#2f4a3a",
+      "#5a2230",
+      "#f1eee6",
+      "#25252b",
+      "#4a2f4a"
+     ],
+     "free": true
+    },
+    {
+     "id": "wrap",
+     "label": {
+      "ar": "اللفائف",
+      "en": "Wraps"
+     },
+     "default": "#25252b",
+     "palette": [
+      "#25252b",
+      "#131315",
+      "#8f8a80",
+      "#e9e2d0",
+      "#5a2230"
+     ],
+     "free": true
+    },
+    {
+     "id": "sash",
+     "label": {
+      "ar": "الحزام",
+      "en": "Sash"
+     },
+     "default": "#8b1e2d",
+     "palette": [
+      "#8b1e2d",
+      "#131315",
+      "#1f3a7a",
+      "#C7A56A",
+      "#2f4a3a",
+      "#4a2f4a"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hijab",
+    "shayla",
+    "niqab"
+   ]
+  },
+  {
+   "id": "pirate_m",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "قبطان قراصنة",
+    "en": "Pirate captain"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "المعطف",
+      "en": "Coat"
+     },
+     "default": "#5a2230",
+     "palette": [
+      "#5a2230",
+      "#1a2230",
+      "#131315",
+      "#2f4a3a",
+      "#3b2a1f",
+      "#8c2a2a"
+     ],
+     "free": true
+    },
+    {
+     "id": "shirt",
+     "label": {
+      "ar": "القميص",
+      "en": "Shirt"
+     },
+     "default": "#f2f0ea",
+     "palette": [
+      "#f2f0ea",
+      "#f7f5f0",
+      "#dfe6ee",
+      "#e9dfd6",
+      "#17171b"
+     ],
+     "free": true
+    },
+    {
+     "id": "trim",
+     "label": {
+      "ar": "الزخرفة",
+      "en": "Trim"
+     },
+     "default": "#C7A56A",
+     "palette": [
+      "#C7A56A",
+      "#dcbb78",
+      "#c9ccd2",
+      "#c9977a"
+     ],
+     "free": false
+    },
+    {
+     "id": "sash",
+     "label": {
+      "ar": "الحزام",
+      "en": "Sash"
+     },
+     "default": "#8b1e2d",
+     "palette": [
+      "#8b1e2d",
+      "#131315",
+      "#1f3a7a",
+      "#C7A56A",
+      "#2f4a3a",
+      "#4a2f4a"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "tricorn_m",
+    "crown_m"
+   ]
+  },
+  {
+   "id": "pirate_f",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "قبطان قراصنة",
+    "en": "Pirate captain"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "المعطف",
+      "en": "Coat"
+     },
+     "default": "#5a2230",
+     "palette": [
+      "#5a2230",
+      "#1a2230",
+      "#131315",
+      "#2f4a3a",
+      "#3b2a1f",
+      "#8c2a2a"
+     ],
+     "free": true
+    },
+    {
+     "id": "shirt",
+     "label": {
+      "ar": "القميص",
+      "en": "Shirt"
+     },
+     "default": "#f2f0ea",
+     "palette": [
+      "#f2f0ea",
+      "#f7f5f0",
+      "#dfe6ee",
+      "#e9dfd6",
+      "#17171b"
+     ],
+     "free": true
+    },
+    {
+     "id": "trim",
+     "label": {
+      "ar": "الزخرفة",
+      "en": "Trim"
+     },
+     "default": "#C7A56A",
+     "palette": [
+      "#C7A56A",
+      "#dcbb78",
+      "#c9ccd2",
+      "#c9977a"
+     ],
+     "free": false
+    },
+    {
+     "id": "sash",
+     "label": {
+      "ar": "الحزام",
+      "en": "Sash"
+     },
+     "default": "#8b1e2d",
+     "palette": [
+      "#8b1e2d",
+      "#131315",
+      "#1f3a7a",
+      "#C7A56A",
+      "#2f4a3a",
+      "#4a2f4a"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hijab",
+    "shayla",
+    "niqab",
+    "tricorn_f",
+    "crown_f"
+   ]
+  },
+  {
+   "id": "space_m",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "رائد فضاء",
+    "en": "Space suit"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "البدلة",
+      "en": "Suit"
+     },
+     "default": "#f1eee6",
+     "palette": [
+      "#f1eee6",
+      "#e3d5b8",
+      "#bfc3c7",
+      "#d96a2a",
+      "#1f3a7a",
+      "#131315"
+     ],
+     "free": true
+    },
+    {
+     "id": "accent",
+     "label": {
+      "ar": "التفاصيل",
+      "en": "Details"
+     },
+     "default": "#1f3a7a",
+     "palette": [
+      "#1f3a7a",
+      "#8b1e2d",
+      "#d9a441",
+      "#5f6368",
+      "#131315",
+      "#d96a2a"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": []
+  },
+  {
+   "id": "space_f",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "رائد فضاء",
+    "en": "Space suit"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "البدلة",
+      "en": "Suit"
+     },
+     "default": "#f1eee6",
+     "palette": [
+      "#f1eee6",
+      "#e3d5b8",
+      "#bfc3c7",
+      "#d96a2a",
+      "#1f3a7a",
+      "#131315"
+     ],
+     "free": true
+    },
+    {
+     "id": "accent",
+     "label": {
+      "ar": "التفاصيل",
+      "en": "Details"
+     },
+     "default": "#1f3a7a",
+     "palette": [
+      "#1f3a7a",
+      "#8b1e2d",
+      "#d9a441",
+      "#5f6368",
+      "#131315",
+      "#d96a2a"
+     ],
+     "free": true
+    }
+   ],
+   "allowsHeadwear": [
+    "hijab",
+    "shayla",
+    "niqab"
    ]
   }
  ],
@@ -1869,6 +2823,345 @@
       "#2a4a55",
       "#8f8a80",
       "#f1eee6"
+     ],
+     "free": true
+    }
+   ],
+   "hidesHair": true
+  },
+  {
+   "id": "niqab",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "نقاب",
+    "en": "Niqab"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "النقاب",
+      "en": "Niqab"
+     },
+     "default": "#131315",
+     "palette": [
+      "#d9bfb4",
+      "#cdb894",
+      "#7a262c",
+      "#131315",
+      "#2b2420",
+      "#e9e2d0",
+      "#4a2f4a",
+      "#2a4a55",
+      "#8f8a80",
+      "#f1eee6"
+     ],
+     "free": true
+    }
+   ],
+   "hidesHair": true
+  },
+  {
+   "id": "hat_wizard_m",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "قبعة ساحر",
+    "en": "Wizard hat"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "القبعة",
+      "en": "Hat"
+     },
+     "default": "#1f3a7a",
+     "palette": [
+      "#1f3a7a",
+      "#4a2f4a",
+      "#131315",
+      "#2f4a3a",
+      "#5a2230",
+      "#6b3e75",
+      "#3b5f9a",
+      "#8f8a80"
+     ],
+     "free": true
+    },
+    {
+     "id": "band",
+     "label": {
+      "ar": "الشريط",
+      "en": "Band"
+     },
+     "default": "#C7A56A",
+     "palette": [
+      "#C7A56A",
+      "#dcbb78",
+      "#c9ccd2",
+      "#c9977a",
+      "#131315",
+      "#8b1e2d"
+     ],
+     "free": true
+    }
+   ],
+   "hidesHair": true
+  },
+  {
+   "id": "crown_m",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "تاج",
+    "en": "Crown"
+   },
+   "colorSlots": [
+    {
+     "id": "metal",
+     "label": {
+      "ar": "المعدن",
+      "en": "Metal"
+     },
+     "default": "#dcbb78",
+     "palette": [
+      "#C7A56A",
+      "#dcbb78",
+      "#c9ccd2",
+      "#c9977a"
+     ],
+     "free": false
+    },
+    {
+     "id": "gem",
+     "label": {
+      "ar": "الأحجار",
+      "en": "Gems"
+     },
+     "default": "#8b1e2d",
+     "palette": [
+      "#8b1e2d",
+      "#1f3a7a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#f1eee6"
+     ],
+     "free": false
+    }
+   ],
+   "hidesHair": true
+  },
+  {
+   "id": "tricorn_m",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "قبعة قرصان",
+    "en": "Pirate hat"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "القبعة",
+      "en": "Hat"
+     },
+     "default": "#131315",
+     "palette": [
+      "#131315",
+      "#3b2a1f",
+      "#5a2230",
+      "#1a2230",
+      "#2f4a3a"
+     ],
+     "free": true
+    },
+    {
+     "id": "band",
+     "label": {
+      "ar": "الحافة",
+      "en": "Trim"
+     },
+     "default": "#C7A56A",
+     "palette": [
+      "#C7A56A",
+      "#dcbb78",
+      "#c9ccd2",
+      "#c9977a"
+     ],
+     "free": false
+    }
+   ],
+   "hidesHair": true
+  },
+  {
+   "id": "hat_wizard_f",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "قبعة ساحر",
+    "en": "Wizard hat"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "القبعة",
+      "en": "Hat"
+     },
+     "default": "#1f3a7a",
+     "palette": [
+      "#1f3a7a",
+      "#4a2f4a",
+      "#131315",
+      "#2f4a3a",
+      "#5a2230",
+      "#6b3e75",
+      "#3b5f9a",
+      "#8f8a80"
+     ],
+     "free": true
+    },
+    {
+     "id": "band",
+     "label": {
+      "ar": "الشريط",
+      "en": "Band"
+     },
+     "default": "#C7A56A",
+     "palette": [
+      "#C7A56A",
+      "#dcbb78",
+      "#c9ccd2",
+      "#c9977a",
+      "#131315",
+      "#8b1e2d"
+     ],
+     "free": true
+    }
+   ],
+   "hidesHair": true
+  },
+  {
+   "id": "crown_f",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "تاج",
+    "en": "Crown"
+   },
+   "colorSlots": [
+    {
+     "id": "metal",
+     "label": {
+      "ar": "المعدن",
+      "en": "Metal"
+     },
+     "default": "#dcbb78",
+     "palette": [
+      "#C7A56A",
+      "#dcbb78",
+      "#c9ccd2",
+      "#c9977a"
+     ],
+     "free": false
+    },
+    {
+     "id": "gem",
+     "label": {
+      "ar": "الأحجار",
+      "en": "Gems"
+     },
+     "default": "#8b1e2d",
+     "palette": [
+      "#8b1e2d",
+      "#1f3a7a",
+      "#2e6b5e",
+      "#6b3e75",
+      "#f1eee6"
+     ],
+     "free": false
+    }
+   ],
+   "hidesHair": true
+  },
+  {
+   "id": "tricorn_f",
+   "bodies": [
+    "F"
+   ],
+   "label": {
+    "ar": "قبعة قرصان",
+    "en": "Pirate hat"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "القبعة",
+      "en": "Hat"
+     },
+     "default": "#131315",
+     "palette": [
+      "#131315",
+      "#3b2a1f",
+      "#5a2230",
+      "#1a2230",
+      "#2f4a3a"
+     ],
+     "free": true
+    },
+    {
+     "id": "band",
+     "label": {
+      "ar": "الحافة",
+      "en": "Trim"
+     },
+     "default": "#C7A56A",
+     "palette": [
+      "#C7A56A",
+      "#dcbb78",
+      "#c9ccd2",
+      "#c9977a"
+     ],
+     "free": false
+    }
+   ],
+   "hidesHair": true
+  },
+  {
+   "id": "ninja_mask",
+   "bodies": [
+    "M"
+   ],
+   "label": {
+    "ar": "قناع نينجا",
+    "en": "Ninja mask"
+   },
+   "colorSlots": [
+    {
+     "id": "main",
+     "label": {
+      "ar": "القناع",
+      "en": "Mask"
+     },
+     "default": "#131315",
+     "palette": [
+      "#131315",
+      "#1a2230",
+      "#2f4a3a",
+      "#5a2230",
+      "#f1eee6",
+      "#25252b",
+      "#4a2f4a"
      ],
      "free": true
     }

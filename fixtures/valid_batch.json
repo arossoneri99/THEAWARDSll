@@ -179,7 +179,7 @@
             }
           },
           "headwear": {
-            "id": "hijab",
+            "id": "niqab",
             "colors": {
               "main": "#2b2420"
             }
@@ -345,16 +345,18 @@
         },
         "clothing": {
           "outfit": {
-            "id": "gown",
+            "id": "knight_f",
             "colors": {
-              "main": "#7a262c",
-              "sash": "#5a2230"
+              "main": "#c7a56a",
+              "metal": "#c7a56a",
+              "belt": "#3b2a1f"
             }
           },
           "headwear": {
-            "id": "shayla",
+            "id": "crown_f",
             "colors": {
-              "main": "#4a2f4a"
+              "metal": "#c9ccd2",
+              "gem": "#2e6b5e"
             }
           }
         },
@@ -445,6 +447,13 @@
               "shirt": "#e9dfd6",
               "tie": "#3c3c44"
             }
+          },
+          "headwear": {
+            "id": "crown_m",
+            "colors": {
+              "metal": "#c9977a",
+              "gem": "#6b3e75"
+            }
           }
         },
         "accessories": []
@@ -521,10 +530,11 @@
         },
         "clothing": {
           "outfit": {
-            "id": "abaya",
+            "id": "wizard_f",
             "colors": {
-              "main": "#2f4a3a",
-              "trim": "#c9977a"
+              "main": "#8f8a80",
+              "trim": "#dcbb78",
+              "sash": "#2f4a3a"
             }
           }
         },

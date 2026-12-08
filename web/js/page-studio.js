@@ -2,7 +2,7 @@
 import { initChrome, request, toast, dialog, signinUrl, twitchIcon } from './site.js';
 import { t, label, lang, onLang, formatTime } from './i18n.js';
 import { validateAppearance, defaultAppearance, stableStringify } from '../../src/shared/avatarSchema.js';
-import { MORPH_ENDS, SHAPES, SHAPE_STRENGTH, FEATURES, FACES, faceValues, EXTRA_COLORS, LOOKS, applyLook, wearsLook } from './presets.js';
+import { MORPH_ENDS, SHAPES, SHAPE_STRENGTH, FEATURES, FACES, faceValues, EXTRA_COLORS, LOOKS, applyLook, wearsLook, isCostume } from './presets.js';
 
 const LOCAL_KEY = 'aw2.studio.v1';
 const $ = (s, r = document) => r.querySelector(s);
@@ -470,26 +470,29 @@ function tabHair(box) {
   box.append(group(t('g.hairColor'), swatches(S.catalog.hairColors, { selected: S.app.hair.color, onPick: setHairColor })));
   const beards = S.catalog.facialHair.filter((h) => fits(h, body));
   if (beards.length) {
-    box.append(group(t('g.facialHair'), thumbGrid(beards, {
-      square: true, none: t('g.none'), selected: S.app.facialHair?.style ?? null, src: (it) => `/catalog/thumbs/facialHair/${it.id}.png`,
-      onPick: (id) => edit((a) => { if (id) a.facialHair = { style: id, color: a.facialHair?.color || a.hair.color }; else delete a.facialHair; }),
-    })));
+    const pickBeard = (id) => edit((a) => { if (id) a.facialHair = { style: id, color: a.facialHair?.color || a.hair.color }; else delete a.facialHair; });
+    const isMous = (h) => h.id.startsWith('mustache_') || h.id === 'beard_mustache';
+    const opts = (none) => ({ square: true, none, selected: S.app.facialHair?.style ?? null, src: (it) => `/catalog/thumbs/facialHair/${it.id}.png`, onPick: pickBeard });
+    box.append(group(t('g.facialHair'), thumbGrid(beards.filter((h) => !isMous(h)), opts(t('g.none')))));
+    box.append(group(t('g.mustache'), thumbGrid(beards.filter(isMous), opts(null))));
     if (S.app.facialHair) box.append(group(t('g.facialHairColor'), swatches(S.catalog.hairColors, { selected: S.app.facialHair.color, onPick: (id) => edit((a) => { a.facialHair.color = id; }) })));
   }
 }
 
 function tabOutfit(box) {
   const body = S.app.body;
-  box.append(group(t('g.outfit'), thumbGrid(S.catalog.outfits.filter((o) => fits(o, body)), {
-    wide: true, selected: S.app.clothing.outfit.id, src: (it) => `/catalog/thumbs/outfits/${it.id}.png`, onPick: setOutfit,
-  })));
+  const all = S.catalog.outfits.filter((o) => fits(o, body));
+  const grid = (list) => thumbGrid(list, { wide: true, selected: S.app.clothing.outfit.id, src: (it) => `/catalog/thumbs/outfits/${it.id}.png`, onPick: setOutfit });
+  box.append(group(t('g.outfitFormal'), grid(all.filter((o) => !isCostume(o.id)))));
+  const games = all.filter((o) => isCostume(o.id));
+  if (games.length) box.append(group([el('span', { text: t('g.outfitGames') }), el('span', { class: 'note', text: t('g.outfitGamesNote') })], grid(games)));
   const outfit = cat.outfits.get(S.app.clothing.outfit.id);
   const looks = LOOKS[outfit.id] || [];
   if (looks.length) {
     const on = looks.find((l) => wearsLook(S.app, l));
     box.append(group([el('span', { text: t('g.looks') }), el('span', { class: 'note', text: t('g.looksNote') })], thumbGrid(looks, {
       selected: on?.id ?? null, src: (it) => `/img/presets/looks/${outfit.id}_${it.id}.webp`,
-      onPick: (id) => edit((a) => applyLook(a, looks.find((l) => l.id === id), outfit.allowsHeadwear)),
+      onPick: (id) => edit((a) => applyLook(a, looks.find((l) => l.id === id), outfit.allowsHeadwear, baseOf(S.app))),
     })));
   }
   box.append(group(t('g.outfitColors'), slotEditor(outfit, S.app.clothing.outfit.colors, (slot, c, opts) => edit((a) => { a.clothing.outfit.colors = { ...a.clothing.outfit.colors, [slot]: c }; }, opts))));

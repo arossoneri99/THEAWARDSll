@@ -5,9 +5,9 @@ do not edit by hand. No project data is in here.
 
 | File | What |
 |---|---|
-| `catalog.json` | the versioned catalog: every id a record may use, bounded ranges, Arabic + English labels, palettes, defaults (11 bodies, 45 face morphs, 9 skin tones, 8 eye colours, 11 hair colours, 9 brows, 11 hair styles, 5 facial hair, 9 outfits, 4 headwear, 3 glasses) |
+| `catalog.json` | the versioned catalog: every id a record may use, bounded ranges, Arabic + English labels, palettes, defaults (11 bodies, 45 face morphs, 9 skin tones, 8 eye colours, 11 hair colours, 9 brows, 11 hair styles, 18 facial hair, 21 outfits, 12 headwear, 3 glasses) |
 | `kit.json` | the asset manifest: which GLB / textures / materials make each catalog id, what hides what, the skin layers |
-| `glb/*.glb` | 35 parts (35 MB): glTF 2.0 binary, no embedded textures, morph targets with names |
+| `glb/*.glb` | 67 parts (62 MB): glTF 2.0 binary, no embedded textures, morph targets with names |
 | `tex/*.png` | shared textures: skin layers 1024, eye atlases 512, tiling normal maps 512 / 256, shemagh checks 512 |
 | `thumbs/<list>/<id>.png` | one transparent thumbnail per catalog item (face morphs: `<id>_min.png` / `<id>_max.png`), rendered by the Program's own assembler |
 

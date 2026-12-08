@@ -75,7 +75,7 @@
           "color": "hc_black"
         },
         "facialHair": {
-          "style": "beard_short",
+          "style": "mustache_pencil",
           "color": "hc_black"
         },
         "clothing": {
@@ -84,6 +84,13 @@
             "colors": {
               "main": "#4a2f4a",
               "shirt": "#17171b"
+            }
+          },
+          "headwear": {
+            "id": "crown_m",
+            "colors": {
+              "metal": "#dcbb78",
+              "gem": "#f1eee6"
             }
           }
         },
