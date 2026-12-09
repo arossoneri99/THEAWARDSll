@@ -76,13 +76,14 @@ export const OPTIONS = {
     { id: 'clap_stand_energetic', ar: 'حماسي', en: 'Energetic', hintAr: 'فوق الصدر وبكل الجسم', clip: 'clap48_stand_c', speed: 1.05, warm: 1.0 },
   ],
   // ---- hearName: `seated` = the id in src/shared/celebrate.js SEATED (clip seat43_<seated>[_l|_r]); its `needs` are
-  //      repeated here so the editor can grey out what the outfit cannot do
+  //      repeated here so the editor can grey out what the outfit cannot do; `ends: 'fwd'` = the reaction ends leaning over the
+  //      feet, so only the quick rise can follow it
   hearName: [
     { id: 'hear_surprised', ar: 'مفاجأة', en: 'Surprised pause', hintAr: 'تتجمّد لحظة ثم تبتسم', seated: 'stunned' },
     { id: 'hear_grateful', ar: 'امتنان', en: 'Grateful', hintAr: 'يدك على صدرك وتشكر من بجانبك', seated: 'grateful', needs: { neighbour: true }, fallback: ['hear_composed'] },
     { id: 'hear_shy', ar: 'خجل', en: 'Shy smile', hintAr: 'تنظر للأسفل مبتسماً ثم ترفع رأسك', seated: 'shy' },
     { id: 'hear_confident', ar: 'ثقة', en: 'Confident nod', hintAr: 'نَفَس هادئ وإيماءة العارف', seated: 'confident' },
-    { id: 'hear_excited', ar: 'حماس', en: 'Excited', hintAr: 'تندفع للأمام وقبضتاك مشدودتان', seated: 'energetic', needs: { long: false }, fallback: ['hear_me', 'hear_relief'] },
+    { id: 'hear_excited', ar: 'حماس', en: 'Excited', hintAr: 'تندفع للأمام وقبضتاك مشدودتان', seated: 'energetic', ends: 'fwd', needs: { long: false }, fallback: ['hear_me', 'hear_relief'] },
     { id: 'hear_disbelief', ar: 'ذهول', en: 'Disbelief', hintAr: 'يدك على فمك: «أنا؟ معقول؟»', seated: 'disbelief', needs: { cloak: false }, fallback: ['hear_surprised'] },
     { id: 'hear_relief', ar: 'ارتياح', en: 'Relief', hintAr: 'زفرة طويلة ثم ضحكة', seated: 'relief' },
     { id: 'hear_composed', ar: 'وقار', en: 'Composed', hintAr: 'تغمض عينيك لحظة وتومئ', seated: 'composed' },
@@ -228,7 +229,8 @@ export function matchesPreset(movement) {
 
 /**
  * What the person will actually do: every chosen slot resolved against the person (`c` as in `allowed`).
- * → `{ <slot>: { id, chosen, option, why } }` — `id` null = the show picks; `why`: 'chosen' | 'fallback' | 'auto'.
+ * → `{ <slot>: { id, chosen, option, why } }` — `id` null = the show picks; `why`: 'chosen' | 'fallback' | 'auto' |
+ *   'follows' (the rise that the chosen reaction forces: an excited reaction is already leaning forward).
  * `fill` (the editor's preview) puts PREVIEW_DEFAULTS where nothing was chosen.
  */
 export function resolveMovement(movement, c = {}, { fill = false } = {}) {
@@ -242,6 +244,10 @@ export function resolveMovement(movement, c = {}, { fill = false } = {}) {
     }
     if (!id && fill) { const d = PREVIEW_DEFAULTS[slot]; id = allowed(slot, d, c) ? d : (BY_ID[slot][d].fallback || []).find((f) => allowed(slot, f, c)) || OPTIONS[slot].find((o) => fits(o.needs, c))?.id || d; }
     out[slot] = { id, chosen, option: id ? BY_ID[slot][id] : null, why };
+  }
+  // a reaction that ends leaning over the feet (`ends: 'fwd'`) can only continue with the quick rise
+  if (out.hearName.option?.ends === 'fwd' && out.rise.id && out.rise.id !== 'rise_quick' && allowed('rise', 'rise_quick', c)) {
+    out.rise = { id: 'rise_quick', chosen: out.rise.chosen, option: BY_ID.rise.rise_quick, why: 'follows' };
   }
   return out;
 }

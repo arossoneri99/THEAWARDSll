@@ -396,6 +396,7 @@
     "en": "Excited",
     "hintAr": "تندفع للأمام وقبضتاك مشدودتان",
     "seated": "energetic",
+    "ends": "fwd",
     "needs": {
      "long": false
     },
