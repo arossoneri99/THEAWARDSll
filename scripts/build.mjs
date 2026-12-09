@@ -55,6 +55,11 @@ if (process.env.AW2_PARITY === '1') {
   await cp(path.join(root, 'test', 'render-preset.html'), path.join(dist, 'render-preset.html'));
   await cp(path.join(root, 'test', 'render-parity.html'), path.join(dist, 'render-parity.html'));
   await cp(path.join(root, 'parity'), path.join(dist, 'parity'), { recursive: true });
+  // the motion lab (stream webrt): any fixture appearance with any movement, two profiles side by side
+  if (existsSync(path.join(root, 'test', 'motion-lab.js'))) {
+    entries['motion-lab'] = path.join(root, 'test', 'motion-lab.js');
+    await cp(path.join(root, 'test', 'motion-lab.html'), path.join(dist, 'motion-lab.html'));
+  }
 }
 await build({
   entryPoints: entries,

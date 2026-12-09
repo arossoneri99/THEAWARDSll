@@ -801,13 +801,13 @@ function iconBtn(cls, icon, text, onclick, props = {}) {
 const STILLS = {
   walk: '<circle cx="26" cy="11" r="5"/><path d="M25 17 22 36M22 36l-7 18M22 36l8 8 1 11M25 20l-8 7-2 8M25 20l8 6 5 1"/>',
   sit: '<circle cx="21" cy="13" r="5"/><path d="M21 19v19h13v16M21 25l8 7h6M12 22v32M12 40h9"/>',
-  listen: '<circle cx="21" cy="22" r="8"/><path d="M7 54c2-10 7-15 14-15s12 5 14 15M35 15c2.4 2 3.6 4.300 3.600 7s-1.200 5-3.600 7M40 10c3.700 3.400 5.500 7.400 5.500 12s-1.800 8.600-5.500 12"/>',
+  listen: '<circle cx="21" cy="22" r="8"/><path d="M7 54c2-10 7-15 14-15s12 5 14 15M35 15c2.4 2 3.6 4.3 3.6 7s-1.2 5-3.6 7M40 10c3.7 3.4 5.5 7.4 5.5 12s-1.8 8.6-5.5 12"/>',
   clapSeated: '<circle cx="21" cy="13" r="5"/><path d="M21 19v19h13v16M21 24l9 7 5-5M21 24l10 3 4-1M12 22v32M12 40h9M40 18l3-3M41 24h4"/>',
   clapStanding: '<circle cx="22" cy="10" r="5"/><path d="M22 16v22M22 38l-5 18M22 38l5 18M22 21l9 7 5-6M22 21l10 2 4-1M41 14l3-3M42 21h4"/>',
-  hearName: '<circle cx="21" cy="25" r="8"/><path d="M7 57c2-10 7-15 14-15s12 5 14 15M39 7v10M39 22.500v.5M31 6l2 3.500M47 6l-2 3.500"/>',
+  hearName: '<circle cx="21" cy="25" r="8"/><path d="M7 57c2-10 7-15 14-15s12 5 14 15M39 7v10M39 22.5v.5M31 6l2 3.5M47 6l-2 3.5"/>',
   rise: '<circle cx="22" cy="14" r="5"/><path d="M21 20 18 36l12 3v15M21 24l9 6M10 30v24M10 42h9M40 27V10M35 15l5-5 5 5"/>',
   greet: '<circle cx="22" cy="12" r="5"/><path d="M22 18v21M22 39l-5 17M22 39l5 17M22 23l-8 9M22 23l9-5 3-10M39 5l3-2M41 11h4"/>',
-  trophy: '<path d="M16 12h16v9a8 8 0 0 1-16 0v-9ZM16 15h-5c0 6 2 9 6 9.500M32 15h5c0 6-2 9-6 9.500M24 29v8M19 37h10v7H19zM16 48h16"/>',
+  trophy: '<path d="M16 12h16v9a8 8 0 0 1-16 0v-9ZM16 15h-5c0 6 2 9 6 9.5M32 15h5c0 6-2 9-6 9.5M24 29v8M19 37h10v7H19zM16 48h16"/>',
   pose: '<circle cx="24" cy="25" r="7"/><path d="M11 50c2-9 6-13 13-13s11 4 13 13M6 14V8h6M42 14V8h-6M6 50v6h6M42 50v6h-6"/>',
   speech: '<circle cx="19" cy="21" r="8"/><path d="M5 55c2-10 7-15 14-15s12 5 14 15M40 30v-8a3 3 0 0 0-6 0v8a3 3 0 0 0 6 0ZM31 30a6 6 0 0 0 12 0M37 36v6"/>',
 };
@@ -872,7 +872,11 @@ function ensureStage() {
       if (bar) bar.style.width = `${Math.max(0, Math.min(1, f || 0)) * 100}%`;
     });
     // the moment or the sentence is over: the character goes back to the still studio pose, facing the viewer
-    stage.on('end', (e) => { if (S.play.mode !== 'idle' && S.play.mode !== 'preview' && (!e?.mode || e.mode === S.play.mode)) stopPlayback(); });
+    // (after the player has finished its own bookkeeping for this frame, and only if the viewer did not start something else)
+    stage.on('end', (e) => {
+      const seq = playSeq;
+      setTimeout(() => { if (seq === playSeq && S.play.mode !== 'idle' && S.play.mode !== 'preview' && (!e?.mode || e.mode === S.play.mode)) stopPlayback(); }, 0);
+    });
     stage.on('state', (e) => { syncViewButtons(); if (e && typeof e.paused === 'boolean' && S.play.mode !== 'idle' && e.paused !== S.play.paused) setPlay({ paused: e.paused }); });
     S.stage = stage;
     syncStage();
@@ -1105,10 +1109,10 @@ function tabMotion(box) {
   const edited = !!cur && !matchesPreset(S.mov);
 
   // 1 — the four personalities: one tap fills every movement
-  const row = el('div', { class: 'persona-row', role: 'radiogroup', 'aria-label': t('mv.personas') });
+  const row = el('div', { class: 'persona-row', role: 'group', 'aria-label': t('mv.personas') });
   for (const p of PRESETS) {
     const on = cur?.id === p.id;
-    row.append(el('button', { class: 'persona', type: 'button', role: 'radio', 'aria-checked': String(on), title: mvHint(p) || mvName(p), onclick: () => pickPreset(p.id) },
+    row.append(el('button', { class: 'persona', type: 'button', 'aria-pressed': String(on), title: mvHint(p) || mvName(p), onclick: () => pickPreset(p.id) },
       sprite(p.slots.walk, 'walk'), el('b', { text: mvName(p) }), on && edited ? el('span', { class: 'tag-edited', text: t('mv.edited') }) : null));
   }
   let line;
