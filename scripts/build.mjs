@@ -18,6 +18,16 @@ await cp(path.join(root, 'web'), dist, { recursive: true, filter: (src) => !src.
 // the catalog the editor and the 3D view read (same files as the show application's kit)
 await cp(path.join(root, 'catalog'), path.join(dist, 'catalog'), { recursive: true });
 
+// ---- the motion player of «الحركة والتعبير». The studio imports it as 'aw2:motion' (lazily, when the tab opens):
+// web/js/motion/<entry> when the player is there, otherwise the stand-in web/js/motion-stub.js, which has the same
+// interface and animates nothing. AW2_MOTION=stub forces the stand-in; AW2_MOTION=<file> names another entry file.
+const motionDir = path.join(root, 'web', 'js', 'motion');
+const motionStub = path.join(root, 'web', 'js', 'motion-stub.js');
+const motionWant = process.env.AW2_MOTION || '';
+const motionReal = motionWant === 'stub' ? null
+  : [motionWant, 'index.js', 'stage.js', 'motionStage.js', 'MotionStage.js', 'motion.js'].filter(Boolean).map((f) => path.join(motionDir, f)).find((f) => existsSync(f)) || null;
+const motionPlugin = { name: 'aw2-motion', setup(b) { b.onResolve({ filter: /^aw2:motion$/ }, () => ({ path: motionReal || motionStub })); } };
+
 // ---- build id: git revision + a hash of everything that is served, so every release has its own asset URLs
 async function hashDir(dir, h) {
   for (const f of (await readdir(dir)).sort()) {
@@ -34,17 +44,8 @@ const BUILD = `${rev}-${h.digest('hex').slice(0, 8)}`;
 const catalog = JSON.parse(await readFile(path.join(root, 'catalog', 'catalog.json'), 'utf8'));
 const kitHash = createHash('sha256').update(await readFile(path.join(root, 'catalog', 'kit.json'))).digest('hex').slice(0, 12);
 await writeFile(path.join(dist, 'version.json'), JSON.stringify({ build: BUILD, gitCommit: rev, catalogVersion: catalog.catalogVersion, kitHash,
+  motionPlayer: motionReal ? path.relative(root, motionReal).split(path.sep).join('/') : 'stand-in',
   counts: Object.fromEntries(['outfits', 'headwear', 'facialHair', 'accessories', 'hair'].map((k) => [k, catalog[k].length])), builtAt: new Date().toISOString() }, null, 1));
-
-// ---- the motion player of «الحركة والتعبير». The studio imports it as 'aw2:motion' (lazily, when the tab opens):
-// web/js/motion/<entry> when the player is there, otherwise the stand-in web/js/motion-stub.js, which has the same
-// interface and animates nothing. AW2_MOTION=stub forces the stand-in; AW2_MOTION=<file> names another entry file.
-const motionDir = path.join(root, 'web', 'js', 'motion');
-const motionStub = path.join(root, 'web', 'js', 'motion-stub.js');
-const motionWant = process.env.AW2_MOTION || '';
-const motionReal = motionWant === 'stub' ? null
-  : [motionWant, 'index.js', 'stage.js', 'motionStage.js', 'MotionStage.js', 'motion.js'].filter(Boolean).map((f) => path.join(motionDir, f)).find((f) => existsSync(f)) || null;
-const motionPlugin = { name: 'aw2-motion', setup(b) { b.onResolve({ filter: /^aw2:motion$/ }, () => ({ path: motionReal || motionStub })); } };
 
 const entries = Object.fromEntries((await readdir(path.join(root, 'web', 'js'))).filter((f) => /^page-.*\.js$/.test(f)).map((f) => [f.replace(/\.js$/, ''), path.join(root, 'web', 'js', f)]));
 if (process.env.AW2_PARITY === '1') {

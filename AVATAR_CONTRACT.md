@@ -9,6 +9,8 @@ project is required and nothing private is in it (no roster, no results, no toke
 | [`avatar.schema.json`](avatar.schema.json) | JSON Schema (draft 2020-12) of the record and the envelope, with the catalog ids and ranges |
 | [`fixtures/`](fixtures/) · [`fixtures/index.json`](fixtures/index.json) | valid and invalid example files and what the show application does with each |
 | [`catalog/`](catalog/) | the web-safe character catalog: ids, labels, ranges, colours, thumbnails (exported by the kit build) |
+| [`fixtures-movement/`](fixtures-movement/) | two example files for the movement profile of section 3b (hand-maintained, proven by `scripts/movement-fixtures.mjs`) |
+| [`catalog/motion/`](catalog/motion/) | the motion catalog (`motion.json`: movement slots, options, personalities, visemes), the browser clip pack and the speech sample — section 3b |
 | [`parity/`](parity/) | a small visual parity fixture: a few records with the reference renders they must match |
 
 Sections 1–8 are the agreement. Appendix A (asset ids, morph ranges, rig axes, defaults, fixture list) is generated from
@@ -93,6 +95,7 @@ attends, is nominated or has won anything.
 | `appearance.clothing.outfit` | `{ id, colors }` | required; `colors` may be partial or absent (catalog defaults fill the rest) |
 | `appearance.clothing.headwear` | `{ id, colors }` | optional — leave it out for none |
 | `appearance.accessories` | list of `{ id, colors }` | optional — at most the catalog's limit, no two in the same place |
+| `movement` | object | optional — how the character moves and speaks; see **section 3b** |
 
 Rules that hold for every record:
 
@@ -103,11 +106,110 @@ Rules that hold for every record:
 * **Bounded numbers.** Each morph has `min` and `max` in the catalog. Publish values inside the range, as JSON numbers.
 * **Colours** are `"#rrggbb"`. A colour slot marked `free: false` in the catalog takes one of its palette colours.
 * **Nothing else.** No e-mail address, display name, IP address, token or any other personal or free-text field.
-  The application drops every field that is not in this table.
+  The application drops every field that is not in this table (the optional `movement` of section 3b holds catalog ids only).
 * **Size.** One record is at most 16 KB of JSON.
 
 `avatar.schema.json` says the same in machine-readable form (it cannot express the compatibility rule and the
 headwear rule; the fixtures cover them).
+
+## 3b. The movement profile (optional)
+
+Since catalog `2026.12.3` a record may also say **how the character moves and speaks**: the viewer's choices from the
+«الحركة والتعبير» tab of the editor. It is one more top-level field of the record, after `appearance`. The record's
+`schemaVersion` stays `1`: a record without `movement` is exactly the record of section 3, and every record published
+before this section existed stays valid and is served byte for byte as it was.
+
+```json
+"movement": {
+  "version": 1,
+  "preset": "calm",
+  "walk": "walk_calm",
+  "sit": "sit_ankles",
+  "listen": "listen_reserved",
+  "clapSeated": "clap_fingertips",
+  "clapStanding": "clap_stand_composed",
+  "hearName": "hear_grateful",
+  "rise": "rise_breath",
+  "greet": "greet_heart",
+  "trophy": "ack_chest",
+  "pose": "pose_humble",
+  "speech": "speech_calm"
+}
+```
+
+| Field | Type | Rule |
+|---|---|---|
+| `movement` | object | optional. Leave it out (or `null`) when the viewer chose nothing. |
+| `movement.version` | integer | `1` — the version of this profile, independent of the record's `schemaVersion`. Required when `movement` is present. |
+| `movement.preset` | id | optional — the personality the viewer started from (`calm`, `confident`, `energetic`, `easy`). **A label only**: the slots below are what counts, also when they no longer match the preset. |
+| `movement.<slot>` | id | optional, one per slot: `walk`, `sit`, `listen`, `clapSeated`, `clapStanding`, `hearName`, `rise`, `greet`, `trophy`, `pose`, `speech`. Each takes an option id **of that slot**. |
+
+The slots, their options, the presets and the rules live in the **motion catalog**:
+[`catalog/motion/motion.json`](catalog/motion/motion.json) (data: `slots`, `options`, `presets`, `previewDefaults`,
+`mouthShapes`, `visemes`, `speechSample`) and [`src/shared/motionCatalog.js`](src/shared/motionCatalog.js) (the same
+data plus the functions; a verbatim copy of the show application's module, like `avatarSchema.js`). They carry the
+Arabic and English names the editor shows, so a site never needs a list of its own.
+
+Rules:
+
+* **Stable ids.** An option id, once published, never changes its meaning and is never removed. A retired option keeps
+  its id and points to its replacement.
+* **Everything is optional.** No `movement`, or a slot left out, means *the show picks for that person*, exactly as it
+  did before (seeded by who they are and what they wear, so a hall of older avatars stays varied). The editor's
+  "nothing chosen" state must therefore be published as *no field*, not as a default id.
+* **A bad movement is never an error.** A `movement` that is not an object, or whose `version` is not `1`, is left
+  out; an id the slot does not have, an unknown `preset` and unknown fields are dropped. Each gives a warning
+  (`movement-type`, `movement-version`, `movement-unknown-id` with the path `movement.<slot>`,
+  `movement-unknown-preset`, `movement-unknown-field`) and **the record is accepted**. When nothing valid is left the
+  stored record has no `movement` at all. The unknown value is never echoed in a message.
+* **Canonical form.** The stored profile is `version`, then `preset` (when valid), then the slots in the catalog's
+  order, known ids only. `validateMovement(movement)` in `motionCatalog.js` returns exactly that and is the only code
+  that knows the ids (`avatarSchema.js` → `normMovement` wraps it for the record's messages).
+* **A choice is a preference, not a guarantee.** Some options need something of the person: no long garment
+  (`needs.long: false`), no bisht (`needs.cloak: false`), a jacket (`needs.jacket: true`), a bisht
+  (`needs.cloak: true`), somebody in the next seat (`needs.neighbour`). The outfit decides the first three with the
+  rules below; the seat decides the last on the night. When the person cannot do the choice, the option's `fallback`
+  chain is tried, then the show's own pick: `resolveMovement(movement, { long, cloak, jacket, neighbour })` gives the
+  answer per slot (`why`: `chosen` · `fallback` · `auto`). **The record keeps the original choice** — an editor must
+  never rewrite a choice because the outfit changed; it shows what will play instead.
+
+  | trait | true when `appearance.clothing.outfit.id` matches |
+  |---|---|
+  | `long` | `^(thobe\|abaya\|gown\|wizard)` |
+  | `cloak` | `bisht` (anywhere in the id) |
+  | `jacket` | `^(suit\|tux\|blazer)` |
+
+* **A choice triggers nothing.** Choosing a reaction for "hearing your name", a way to rise or a trophy gesture
+  prepares an animation. Only the ceremony's own cues (the reveal, the applause, the speech) play it on air, and only
+  for the person they concern. Publishing a movement does not mean a nomination or a win.
+* **Speech.** `speech` chooses the *delivery* (how lively the face, head and hands are). The timing of the mouth
+  always follows the audio that is playing: the winner's recording, or its timed visemes when a
+  `<audio>.visemes.json` exists (`{ "format": "awards-visemes", "version": 1, "duration": s, "text": "…", "cues": [[t, "PP"], …] }`,
+  viseme ids and their mouth-shape weights in `motion.json` → `visemes`). The bundled sample of the editor's
+  «تجربة الكلام» is `catalog/motion/speech/sample_ar_1.{mp3,wav,visemes.json}`.
+* **Revisions.** `movement` is part of what a revision is (section 6): publishing a changed movement with the same
+  appearance is a new revision, and so is removing the movement. The same appearance and the same movement again may
+  keep the revision.
+* **Size and privacy.** The profile is a dozen short ids; the 16 KB limit of a record includes it. It holds no text
+  of the viewer's own.
+
+What the service stores and serves:
+
+| Where | Shape |
+|---|---|
+| `PUT /me/draft`, `POST /me/publish` (the site's own editor) | body `{ "appearance": {…}, "movement": {…} }` — `movement` optional; the answer carries the normalised `movement` (or `null`) and `warnings` |
+| `GET /me` | `draft.movement` and `published.movement` (`null` when there is none) |
+| read API (section 5) and the export file | the stored record; it has a `movement` key only when the viewer published one |
+
+Fixtures: [`fixtures-movement/valid_movement.json`](fixtures-movement/valid_movement.json) (two complete profiles: *calm* in a thobe
+with bisht, *energetic* in a suit — every choice of both really plays with its outfit) and
+[`fixtures-movement/warn_movement_unknown.json`](fixtures-movement/warn_movement_unknown.json) (an unknown preset, an unknown id and an
+unknown field: accepted with three warnings, stored as `{ "version": 1, "walk": "walk_confident", "speech": "speech_expressive" }`).
+`node scripts/movement-fixtures.mjs` writes both from the current catalogs and proves them with the validator
+(`--check` only compares).
+
+An application that does not know the field yet (the packaged show application 4.7.0) drops it with an
+"unknown field" note and accepts the record: the character appears, moving as the show picks.
 
 ## 4. The envelope (one profile, a batch, a file)
 
@@ -206,16 +308,16 @@ A response that is not valid JSON, not this envelope, larger than 4 MB, or for a
 
 ## 6. Revisions
 
-* `revision` starts at 1 and **increases every time the published appearance changes** (by any amount). Publishing
-  the same appearance again may keep the revision.
+* `revision` starts at 1 and **increases every time the published appearance or movement (section 3b) changes** (by
+  any amount). Publishing the same appearance and movement again may keep the revision.
 * The application keeps, per viewer, the highest valid revision it has seen:
 
 | Incoming vs. cached | Result |
 |---|---|
 | no cached profile | stored |
 | higher revision | replaces the cached one |
-| same revision, same appearance | nothing happens |
-| same revision, **different** appearance | **ignored** and reported — this is a publisher bug |
+| same revision, same appearance and movement | nothing happens |
+| same revision, **different** appearance or movement | **ignored** and reported — this is a publisher bug |
 | lower revision | ignored |
 | does not validate | rejected and reported; the cached profile stays |
 
@@ -237,7 +339,9 @@ A response that is not valid JSON, not this envelope, larger than 4 MB, or for a
 
 What is *repaired with a note* instead of rejected: a number outside its range (clamped), an unknown field or morph
 name (dropped), a colour outside a palette-only slot (nearest palette colour), headwear the outfit does not allow
-(left out), a duplicate accessory (dropped), a missing or malformed `twitchLogin` / `updatedAt` (left empty).
+(left out), a duplicate accessory (dropped), a missing or malformed `twitchLogin` / `updatedAt` (left empty), and
+anything wrong with `movement` (section 3b: unknown ids, presets and fields are dropped; a wrong type or version
+leaves the whole profile out) — a movement never rejects a record.
 
 What **rejects the record**: a wrong or missing `twitchUserId` (including a JSON number), `showId`, `revision`,
 `schemaVersion` or `catalogVersion`; an id that is not in the catalog or looks like a path / URL; an item that is
@@ -259,6 +363,9 @@ than 5000 records, not JSON, over 16 MB) refuses the whole file.
 - [ ] Every file in `fixtures/` that is marked *accepted* matches what your serialiser would produce for the same
       choices, and your own validation refuses the ones marked *rejected*.
 - [ ] The renders of the `parity/` records look like the reference pictures.
+- [ ] `movement` (section 3b) is published only when the viewer chose something, with ids of `catalog/motion/motion.json`;
+      a movement-only change raises `revision`; a record without one is byte for byte what it was before.
+- [ ] Changing the outfit never rewrites a movement choice: the editor shows what will play instead (`resolveMovement`).
 
 A reference stand-in for this API (Node, no dependencies; both endpoints, bearer auth, pagination, `since`, `ETag`)
 exists in the application's repository as `tools/v41/mock_avatar_service.mjs` — ask for it if you want to compare
