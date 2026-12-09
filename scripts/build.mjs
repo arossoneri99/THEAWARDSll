@@ -71,4 +71,6 @@ await build({
   define: { __AW2_BUILD__: JSON.stringify(BUILD) },
   plugins: [motionPlugin],
 });
+// AW2_OVERLAY: a folder copied over the output last — local experiments only (e.g. trial thumbnails); never set for a deploy
+if (process.env.AW2_OVERLAY) await cp(path.resolve(root, process.env.AW2_OVERLAY), dist, { recursive: true });
 console.log('built', path.relative(process.cwd(), dist), BUILD, catalog.catalogVersion, `motion: ${motionReal ? path.relative(root, motionReal) : 'stand-in (web/js/motion-stub.js)'}`);

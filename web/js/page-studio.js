@@ -53,6 +53,7 @@ const S = {
   stage: null, stageLoading: null,   // the motion player (web/js/motion, or its stand-in), loaded when the movement tab opens
   play: { mode: 'idle', paused: false, moment: null, slot: null, option: null },   // what the player is showing
   speechCam: 'close',        // «تجربة الكلام» starts close enough to judge the lips
+  cup: 'mini',               // which trophy the previews hand over: the miniature (right hand) or the full-size cup (both hands)
 };
 const cat = {};
 
@@ -870,7 +871,8 @@ function ensureStage() {
       const bar = $('[data-play-progress]');
       if (bar) bar.style.width = `${Math.max(0, Math.min(1, f || 0)) * 100}%`;
     });
-    stage.on('end', (e) => { if (S.play.mode !== 'idle' && S.play.mode !== 'preview' && (!e?.mode || e.mode === S.play.mode)) setPlay(IDLE); });
+    // the moment or the sentence is over: the character goes back to the still studio pose, facing the viewer
+    stage.on('end', (e) => { if (S.play.mode !== 'idle' && S.play.mode !== 'preview' && (!e?.mode || e.mode === S.play.mode)) stopPlayback(); });
     stage.on('state', (e) => { syncViewButtons(); if (e && typeof e.paused === 'boolean' && S.play.mode !== 'idle' && e.paused !== S.play.paused) setPlay({ paused: e.paused }); });
     S.stage = stage;
     syncStage();
@@ -879,12 +881,21 @@ function ensureStage() {
   })();
   return S.stageLoading;
 }
+/** The sequence films the character with its own cameras; afterwards the studio looks at the character from the front again. */
+function frontCamera(view = null) {
+  try { if (view) S.view?.setView(view, false); S.view?.setAngle(0, false); } catch (e) { console.error(e); }
+  syncViewButtons();
+}
 async function startPlay(patch, run) {
   const stage = await ensureStage();
   if (!stage) { toast(t('mv.noView'), 'bad', 5000); return; }
   const my = ++playSeq;
+  const afterSequence = S.play.mode === 'sequence' && patch.mode !== 'sequence';
   setPlay({ ...IDLE, ...patch });
-  try { await run(stage); } catch (e) {
+  try {
+    await run(stage);
+    if (afterSequence && my === playSeq) frontCamera();
+  } catch (e) {
     console.error(e);
     if (my === playSeq) { stopPlayback(); toast(t('mv.previewFail'), 'bad', 5000); }
   }
@@ -894,7 +905,7 @@ function previewSlot(slotId) {
   if (slotId === 'speech') return trySpeech();
   const id = resolved(S.app, true)[slotId].id;
   setView(SLOT[slotId].view);
-  return startPlay({ mode: 'preview', slot: slotId, option: id }, (stage) => stage.preview(slotId, id));
+  return startPlay({ mode: 'preview', slot: slotId, option: id }, (stage) => stage.preview(slotId, id, slotId === 'trophy' ? { trophy: S.cup } : {}));
 }
 /** «جرّب شخصيتك في الحفل», from any moment. */
 function playSequence(from = 'enter') {
@@ -903,7 +914,7 @@ function playSequence(from = 'enter') {
     setPlay({ moment: from, paused: false });
     return Promise.resolve();
   }
-  return startPlay({ mode: 'sequence', moment: from }, (stage) => stage.playSequence({ from }));
+  return startPlay({ mode: 'sequence', moment: from }, (stage) => stage.playSequence({ from, trophy: S.cup }));
 }
 /** «تجربة الكلام»: the bundled sentence with the chosen delivery. */
 function trySpeech(camera = S.speechCam) {
@@ -918,8 +929,10 @@ function setSpeechCam(id) {
 }
 function stopPlayback() {
   playSeq++;
+  const was = S.play.mode;
   try { S.stage?.stop(); } catch (e) { console.error(e); }
-  if (S.play.mode !== 'idle') setPlay(IDLE);
+  if (was === 'sequence') frontCamera(TAB_VIEW[S.tab]);
+  if (was !== 'idle') setPlay(IDLE);
 }
 /** A moment of the strip: the sequence jumps there and the section that shapes it opens. */
 function jumpTo(momentId) {
@@ -970,7 +983,7 @@ function renderPlay() {
   if (p.mode === 'sequence') {
     const list = moments(), i = list.findIndex((m) => m.id === p.moment);
     title.append(el('span', { text: i >= 0 ? momentName(list[i]) : t('mv.try') }));
-  } else if (p.mode === 'speech') title.append(el('small', { text: t('mv.speechTry') }), el('span', { text: mvName(mvOption('speech', p.option)) }));
+  } else if (p.mode === 'speech') title.append(el('span', { text: t('mv.speechTry') }));
   else title.append(el('small', { text: mvName(SLOT[p.slot]) }), el('span', { text: mvName(mvOption(p.slot, p.option)) }));
   const toggle = $('[data-play-toggle]');
   toggle.innerHTML = p.paused ? PLAY_ICON : PAUSE_ICON;
@@ -1017,6 +1030,19 @@ function leaveToShow(slotId) {
   commitMovement(m);
 }
 
+/** Which trophy the previews use. Not a saved choice: the show decides what is handed over on the night. */
+function cupTester() {
+  const b = (id) => el('button', { type: 'button', 'aria-pressed': String(S.cup === id), text: t(`mv.cup.${id}`), onclick: () => {
+    if (S.cup === id) return;
+    S.cup = id;
+    const playing = S.play.mode;
+    renderPanel();
+    if (playing === 'sequence') { stopPlayback(); playSequence('trophy'); } else previewSlot('trophy');
+  } });
+  return el('div', { class: 'speech-try' }, el('div', { class: 'speech-row' },
+    el('span', { class: 'mv-lead', text: t('mv.cup') }), el('div', { class: 'seg seg-sm', role: 'group', 'aria-label': t('mv.cup') }, b('mini'), b('grand'))));
+}
+
 function speechTester() {
   return el('div', { class: 'speech-try' },
     el('blockquote', { lang: 'ar', dir: 'rtl', text: `«${SPEECH_SAMPLE.text}»` }),
@@ -1039,6 +1065,7 @@ function slotSection(slot, r, c) {
   const body = [];
   if (mvHint(slot)) body.push(el('p', { class: 'mv-hint', text: mvHint(slot) }));
   if (slot.id === 'speech') body.push(speechTester());
+  if (slot.id === 'trophy') body.push(cupTester());
   if (swap) body.push(el('p', { class: 'info mv-kept', text: t(r.id ? 'mv.keptInstead' : 'mv.keptAuto', { chosen: quoted(chosen), why: whyNot(chosen, c), name: r.option ? quoted(r.option) : '' }) }));
   const grid = el('div', { class: 'thumbs mv-opts' });
   for (const o of OPTIONS[slot.id]) {
@@ -1057,6 +1084,7 @@ function slotSection(slot, r, c) {
     if (fb) notes.push(t('mv.neighbourNote', { name: quoted(fb) }));
   }
   if (slot.id === 'hearName') notes.push(t('mv.winNote'));
+  if (slot.id === 'trophy') notes.push(t('mv.cupNote'));
   if (!chosen) notes.push(t('mv.autoNote'));
   body.push(el('div', { class: 'fine-bar mv-bar' },
     el('span', { class: 'mv-note', text: notes.join(' ') }),
