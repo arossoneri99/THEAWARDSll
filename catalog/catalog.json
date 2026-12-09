@@ -1,5 +1,5 @@
 {
- "catalogVersion": "2026.12.2",
+ "catalogVersion": "2026.12.3",
  "schemaVersion": 1,
  "note": "The Awards II avatar kit. Every id below is a real kit asset. Numbers outside [min, max] are clamped; ids outside this file are rejected. Colours are \"#rrggbb\"; a slot with \"free\": false accepts its palette only (nearest entry is used). facialHair, clothing.headwear and accessories are optional (absent = none). appearance.bodyMorphs is optional (absent = the body preset).",
  "rig": {
@@ -23,7 +23,9 @@
     "smile",
     "jawOpen",
     "mouthO",
-    "mouthE"
+    "mouthE",
+    "mouthClose",
+    "mouthFV"
    ],
    "scale": "character height = uniform scale of the Rig node by height / 1.75"
   }

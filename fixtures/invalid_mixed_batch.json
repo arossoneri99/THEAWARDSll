@@ -1,13 +1,13 @@
 {
   "format": "awards-avatars",
   "schemaVersion": 1,
-  "catalogVersion": "2026.12.2",
+  "catalogVersion": "2026.12.3",
   "showId": "awards2",
   "exportedAt": "2026-12-06T00:00:00Z",
   "profiles": [
     {
       "schemaVersion": 1,
-      "catalogVersion": "2026.12.2",
+      "catalogVersion": "2026.12.3",
       "showId": "awards2",
       "twitchUserId": "900000033",
       "twitchLogin": "fixture_viewer_33",
@@ -110,7 +110,7 @@
     },
     {
       "schemaVersion": 1,
-      "catalogVersion": "2026.12.2",
+      "catalogVersion": "2026.12.3",
       "showId": "awards2",
       "twitchUserId": "900000034",
       "twitchLogin": "fixture_viewer_34",
@@ -194,7 +194,7 @@
     },
     {
       "schemaVersion": 1,
-      "catalogVersion": "2026.12.2",
+      "catalogVersion": "2026.12.3",
       "showId": "awards2",
       "twitchUserId": "900000035",
       "twitchLogin": "fixture_viewer_35",

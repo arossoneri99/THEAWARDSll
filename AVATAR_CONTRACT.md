@@ -378,7 +378,7 @@ behaviour.
 ## Appendix A — catalog reference (generated)
 
 <!-- BEGIN GENERATED (tools/v41/build_contract.mjs) — do not edit by hand -->
-Generated from the avatar catalog **2026.12.2** (catalog schemaVersion 1). Put this value in `catalogVersion` of every record and envelope made with these ids.
+Generated from the avatar catalog **2026.12.3** (catalog schemaVersion 1). Put this value in `catalogVersion` of every record and envelope made with these ids.
 
 ### A.1 Rig axes and defaults
 
@@ -392,7 +392,7 @@ Generated from the avatar catalog **2026.12.2** (catalog schemaVersion 1). Put t
 | defaults.restPose | `T` |
 | defaults.headBone | `Head` |
 | defaults.eyeBones | `["LeftEye","RightEye"]` |
-| defaults.expressionKeys | `["blink","eyesWide","browUp","browFurrow","smile","jawOpen","mouthO","mouthE"]` |
+| defaults.expressionKeys | `["blink","eyesWide","browUp","browFurrow","smile","jawOpen","mouthO","mouthE","mouthClose","mouthFV"]` |
 | defaults.scale | `character height = uniform scale of the Rig node by height / 1.75` |
 
 Limits: at most **6** accessories per profile; one record ≤ 16 KB of JSON; one envelope ≤ 5000 profiles.

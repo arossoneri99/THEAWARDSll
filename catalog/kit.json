@@ -1,5 +1,5 @@
 {
- "catalogVersion": "2026.12.2",
+ "catalogVersion": "2026.12.3",
  "rigHeight": 1.75,
  "expressionKeys": [
   "blink",
@@ -9,7 +9,9 @@
   "smile",
   "jawOpen",
   "mouthO",
-  "mouthE"
+  "mouthE",
+  "mouthClose",
+  "mouthFV"
  ],
  "buildRange": [
   0.9,
@@ -1675,7 +1677,7 @@
   },
   "base/F": {
    "file": "base_F.glb",
-   "bytes": 5166788,
+   "bytes": 5272312,
    "base": "F",
    "meshes": [
     {
@@ -1742,7 +1744,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "skin",
@@ -1842,7 +1846,7 @@
   },
   "base/M": {
    "file": "base_M.glb",
-   "bytes": 5204684,
+   "bytes": 5308148,
    "base": "M",
    "meshes": [
     {
@@ -1909,7 +1913,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "skin",
@@ -2001,7 +2007,7 @@
   },
   "facialHair/beard_anchor": {
    "file": "beard_beard_anchor.glb",
-   "bytes": 460196,
+   "bytes": 484232,
    "base": "M",
    "meshes": [
     {
@@ -2053,7 +2059,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "hair"
@@ -2077,7 +2085,7 @@
   },
   "facialHair/beard_boxed": {
    "file": "beard_beard_boxed.glb",
-   "bytes": 665672,
+   "bytes": 693016,
    "base": "M",
    "meshes": [
     {
@@ -2133,7 +2141,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "hair"
@@ -2157,7 +2167,7 @@
   },
   "facialHair/beard_chin": {
    "file": "beard_beard_chin.glb",
-   "bytes": 286532,
+   "bytes": 300172,
    "base": "M",
    "meshes": [
     {
@@ -2200,7 +2210,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "hair"
@@ -2224,7 +2236,7 @@
   },
   "facialHair/beard_chinstrap": {
    "file": "beard_beard_chinstrap.glb",
-   "bytes": 297808,
+   "bytes": 308200,
    "base": "M",
    "meshes": [
     {
@@ -2267,7 +2279,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "hair"
@@ -2291,7 +2305,7 @@
   },
   "facialHair/beard_corporate": {
    "file": "beard_beard_corporate.glb",
-   "bytes": 474656,
+   "bytes": 491560,
    "base": "M",
    "meshes": [
     {
@@ -2339,7 +2353,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "hair"
@@ -2363,7 +2379,7 @@
   },
   "facialHair/beard_curly": {
    "file": "beard_beard_curly.glb",
-   "bytes": 668044,
+   "bytes": 695420,
    "base": "M",
    "meshes": [
     {
@@ -2419,7 +2435,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "hair"
@@ -2443,7 +2461,7 @@
   },
   "facialHair/beard_disconnected": {
    "file": "beard_beard_disconnected.glb",
-   "bytes": 471556,
+   "bytes": 496740,
    "base": "M",
    "meshes": [
     {
@@ -2495,7 +2513,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "hair"
@@ -2519,7 +2539,7 @@
   },
   "facialHair/beard_ducktail": {
    "file": "beard_beard_ducktail.glb",
-   "bytes": 675968,
+   "bytes": 703932,
    "base": "M",
    "meshes": [
     {
@@ -2575,7 +2595,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "hair"
@@ -2599,7 +2621,7 @@
   },
   "facialHair/beard_faded": {
    "file": "beard_beard_faded.glb",
-   "bytes": 608640,
+   "bytes": 635864,
    "base": "M",
    "meshes": [
     {
@@ -2654,7 +2676,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "hair"
@@ -2678,7 +2702,7 @@
   },
   "facialHair/beard_full": {
    "file": "beard_beard_full.glb",
-   "bytes": 674804,
+   "bytes": 702768,
    "base": "M",
    "meshes": [
     {
@@ -2734,7 +2758,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "hair"
@@ -2758,7 +2784,7 @@
   },
   "facialHair/beard_full_square": {
    "file": "beard_beard_full_square.glb",
-   "bytes": 663460,
+   "bytes": 690620,
    "base": "M",
    "meshes": [
     {
@@ -2814,7 +2840,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "hair"
@@ -2838,7 +2866,7 @@
   },
   "facialHair/beard_goatee": {
    "file": "beard_beard_goatee.glb",
-   "bytes": 520884,
+   "bytes": 549036,
    "base": "M",
    "meshes": [
     {
@@ -2890,7 +2918,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "hair"
@@ -2914,7 +2944,7 @@
   },
   "facialHair/beard_goatee_ext": {
    "file": "beard_beard_goatee_ext.glb",
-   "bytes": 559588,
+   "bytes": 587324,
    "base": "M",
    "meshes": [
     {
@@ -2967,7 +2997,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "hair"
@@ -2991,7 +3023,7 @@
   },
   "facialHair/beard_long": {
    "file": "beard_beard_long.glb",
-   "bytes": 664076,
+   "bytes": 691284,
    "base": "M",
    "meshes": [
     {
@@ -3047,7 +3079,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "hair"
@@ -3071,7 +3105,7 @@
   },
   "facialHair/beard_mustache": {
    "file": "beard_beard_mustache.glb",
-   "bytes": 334548,
+   "bytes": 353936,
    "base": "M",
    "meshes": [
     {
@@ -3119,7 +3153,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "hair"
@@ -3143,7 +3179,7 @@
   },
   "facialHair/beard_mutton": {
    "file": "beard_beard_mutton.glb",
-   "bytes": 502316,
+   "bytes": 521780,
    "base": "M",
    "meshes": [
     {
@@ -3196,7 +3232,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "hair"
@@ -3220,7 +3258,7 @@
   },
   "facialHair/beard_pointed": {
    "file": "beard_beard_pointed.glb",
-   "bytes": 675072,
+   "bytes": 702828,
    "base": "M",
    "meshes": [
     {
@@ -3276,7 +3314,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "hair"
@@ -3300,7 +3340,7 @@
   },
   "facialHair/beard_short": {
    "file": "beard_beard_short.glb",
-   "bytes": 665684,
+   "bytes": 693024,
    "base": "M",
    "meshes": [
     {
@@ -3356,7 +3396,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "hair"
@@ -3380,7 +3422,7 @@
   },
   "facialHair/beard_soul": {
    "file": "beard_beard_soul.glb",
-   "bytes": 67748,
+   "bytes": 71772,
    "base": "M",
    "meshes": [
     {
@@ -3419,7 +3461,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "hair"
@@ -3459,7 +3503,7 @@
   },
   "facialHair/beard_tapered": {
    "file": "beard_beard_tapered.glb",
-   "bytes": 670988,
+   "bytes": 698744,
    "base": "M",
    "meshes": [
     {
@@ -3515,7 +3559,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "hair"
@@ -3539,7 +3585,7 @@
   },
   "facialHair/beard_vandyke": {
    "file": "beard_beard_vandyke.glb",
-   "bytes": 443936,
+   "bytes": 468796,
    "base": "M",
    "meshes": [
     {
@@ -3591,7 +3637,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "hair"
@@ -3615,7 +3663,7 @@
   },
   "facialHair/mustache_handlebar": {
    "file": "beard_mustache_handlebar.glb",
-   "bytes": 339940,
+   "bytes": 359732,
    "base": "M",
    "meshes": [
     {
@@ -3662,7 +3710,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "hair"
@@ -3686,7 +3736,7 @@
   },
   "facialHair/mustache_horseshoe": {
    "file": "beard_mustache_horseshoe.glb",
-   "bytes": 476236,
+   "bytes": 501424,
    "base": "M",
    "meshes": [
     {
@@ -3737,7 +3787,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "hair"
@@ -3761,7 +3813,7 @@
   },
   "facialHair/mustache_pencil": {
    "file": "beard_mustache_pencil.glb",
-   "bytes": 207020,
+   "bytes": 219740,
    "base": "M",
    "meshes": [
     {
@@ -3805,7 +3857,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "hair"
@@ -3829,7 +3883,7 @@
   },
   "facialHair/mustache_thick": {
    "file": "beard_mustache_thick.glb",
-   "bytes": 375252,
+   "bytes": 395672,
    "base": "M",
    "meshes": [
     {
@@ -3878,7 +3932,9 @@
       "smile",
       "jawOpen",
       "mouthO",
-      "mouthE"
+      "mouthE",
+      "mouthClose",
+      "mouthFV"
      ],
      "materials": [
       "hair"
