@@ -435,6 +435,7 @@ export class Actor {
         const et = st.endTurn || 0;
         let want = c.meta.stopPhase ?? 0.22, every = 0.5;
         if (Math.abs(et) > 1.05) { want = et > 0 ? want + 0.5 : want; every = 1; }
+        if (st.wantPhase != null) { want = st.wantPhase; every = 0.5; }       // not a stop: the phase the next stretch needs (stairs: the feet meet the treads)
         const need = fposmod(want - fposmod(this.gaitPhase, 1), every);
         const total = st.leftWalk + st.leftFixed;
         let tgt = need + Math.max(0, Math.round((total - need) / every)) * every - st.leftFixed;

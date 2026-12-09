@@ -14,7 +14,7 @@ import { Actor, SHAPES } from './actor.js';
 import { ClapContact } from './hands.js';
 import { Cloth } from './cloth.js';
 import { Trophy, MINI_REACH, MINI_LIFT, MINI_CLIP_CONTACT, GRAND_REACH, GRAND_LIFT, GRAND_CLIP_CONTACT } from './trophy.js';
-import { MotionSet, VENUE, ground } from './set.js';
+import { MotionSet, VENUE, HALL, ground } from './set.js';
 import { clamp, lerp, smoothstep, ease, hashStr, expK } from './mathx.js';
 import { resolveMovement, option as catalogOption, SPEECH_SAMPLE, SLOTS } from '../../../src/shared/motionCatalog.js';
 import * as lipsync from '../../../src/shared/lipsync.js';
@@ -31,6 +31,7 @@ const RISES = {
   onearm: { clip: 'rise43_onearm', long: false, arm: 1, sided: true }, gather: { clip: 'rise43_gather', long: true }, gatherarm: { clip: 'rise43_gatherarm', long: true, arm: 1, sided: true },
   breath: { clip: 'rise48_breath', fb: 'rise43_thighs', long: false }, breathgather: { clip: 'rise48_breath_gather', fb: 'rise43_gather', long: true }, quickup: { clip: 'rise48_quick_up', fb: 'rise43_thighs', long: false },
 };
+const STAIR_LEAD = 0.45;                             // metres from where the root begins to climb to the middle of the first tread (half a tread before the riser + half a tread)
 const SEATED_FWD = new Set(['energetic']);          // seated reactions that end leaning over the feet
 const PI = Math.PI;
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -94,8 +95,7 @@ export class MotionStage {
     this.trophy = new Trophy();
     this.cloth = new Cloth(rig);
     this.binder = new PartBinder(rig);
-    this.set = new MotionSet(this.clips, rig, { propsRoot: this.propsRoot });
-    this.set.setEnv(this.view.envTex);
+    this.set = new MotionSet(this.clips, rig, { propsRoot: this.propsRoot, envMap: this.view.envTex });
     this.set.group.visible = false;
     this.view.scene.add(this.set.group);
     this.#bindParts();
@@ -172,13 +172,17 @@ export class MotionStage {
   async speak({ camera = 'close', sound = true, trophy = null } = {}) {
     await this.#begin();
     this.speechCam = camera;
-    this.view.setView(camera === 'mic' ? 'body' : 'head', this.clock !== 'manual');
+    this.view.setView(camera === 'mic' ? 'body' : 'head', camera !== 'mic' && this.clock !== 'manual');
     this.sound = !!sound;
     if (sound) await this.#audioLoad();
     this.#start('speech', this.#speechTimeline({ trophy, loop: false }), 0);
     this.#state({ camera });
   }
-  setCamera(id) { this.speechCam = id; if (this.mode === 'speech' || this.mode === 'preview') this.view.setView(id === 'mic' ? 'body' : 'head'); this.#state({ camera: id }); }
+  setCamera(id) {
+    this.speechCam = id;
+    if (this.mode === 'speech' || this.mode === 'preview') { this.view.setView(id === 'mic' ? 'body' : 'head', false); this.#camMode(this.#wantScripted()); this.cut = true; this.view.dirty = true; }
+    this.#state({ camera: id });
+  }
   seek(momentId) {
     if (this.mode !== 'sequence' || !this.tl) return;
     if (this.dirtyTl) this.tl = this.#sequenceTimeline(this.seqOpts);
@@ -206,7 +210,8 @@ export class MotionStage {
     this.#audioStop();
     if (!this.active) this.#take();
     this.mode = mode; this.paused = false; this.tl = tl; this.dirtyTl = false;
-    this.#camMode(mode === 'sequence');
+    this.#dress();
+    this.#camMode(this.#wantScripted());
     this.#jump(time);
   }
   #jump(time) {
@@ -216,15 +221,22 @@ export class MotionStage {
     this.view.dirty = true;
   }
   #rebuild() {
-    if (this.mode === 'sequence') { const m = this.momentId; this.tl = this.#sequenceTimeline(this.seqOpts); this.dirtyTl = false; this.#jump(this.tl.momentAt[m] ?? 0); }
-    else if (this.mode === 'preview' && this.previewOf) { this.tl = this.#previewTimeline(this.previewOf.slot, this.previewOf.id, this.previewOf.opts); this.dirtyTl = false; this.#jump(0); }
+    if (this.mode === 'sequence') { const m = this.momentId; this.tl = this.#sequenceTimeline(this.seqOpts); this.dirtyTl = false; this.#dress(); this.#jump(this.tl.momentAt[m] ?? 0); }
+    else if (this.mode === 'preview' && this.previewOf) { this.tl = this.#previewTimeline(this.previewOf.slot, this.previewOf.id, this.previewOf.opts); this.dirtyTl = false; this.#dress(); this.#jump(0); }
   }
+  /** only the pieces of the set this timeline needs; the microphone at the height of this person's chin */
+  #dress() { this.set.show(this.tl?.show || {}); this.set.setSpeaker(this.body?.height || 1.75); }
+  /** the sequence has its own cameras; so has «من مسافة المايك» (the ceremony's microphone shot); everything else is the studio's orbit camera */
+  #wantScripted() { return this.mode === 'sequence' || (!!this.tl?.micShot && this.speechCam === 'mic' && this.mode === 'speech'); }
   /** take the character over from the still studio view */
   #take() {
     const v = this.view;
     this.active = true;
     this.saved = { noBlink: v.noBlink, lim: [v.controls.minDistance, v.controls.maxDistance, v.controls.minPolarAngle, v.controls.maxPolarAngle], scale: v.rig.scale.x };
     v.noBlink = true;
+    // the hall's own darkness behind the set (the studio's light page comes back with the still pose); `backdrop = false` keeps the page
+    this.saved.bg = v.scene.background; this.saved.fog = v.scene.fog;
+    if (this.backdrop !== false) { v.scene.background = this._bg || (this._bg = new THREE.Color(HALL.bg)); v.scene.fog = this._fog || (this._fog = new THREE.Fog(HALL.bg, 12, 30)); }
     this.set.group.visible = true;
     this.actor.reset(); this.clap.reset(); this.trophy.reset();
     this.shift.set(0, 0, 0);
@@ -234,6 +246,7 @@ export class MotionStage {
     this.active = false;
     this.#camMode(false);
     this.set.group.visible = false; this.set.setCup(null);
+    v.scene.background = this.saved.bg ?? null; v.scene.fog = this.saved.fog ?? null;
     v.noBlink = this.saved.noBlink;
     v.rig.position.set(0, 0, 0); v.rig.rotation.set(0, 0, 0);
     v.shadow?.position.set(0, 0.002, 0);
@@ -310,6 +323,11 @@ export class MotionStage {
       L.cycles = L.len / stride;
     }
     for (let i = legs.length - 1, w = 0, f = 0; i >= 0; i--) { legs[i].afterW = w; legs[i].afterF = f; if (legs[i].fixed) f += legs[i].cycles; else w += legs[i].cycles; }
+    // before a flight of steps the walk is timed for the steps, not for the stop: the stairs clip puts a foot down 0.30 m ahead of the
+    // root at phase 0 / 0.5, and the first tread's middle is STAIR_LEAD beyond where the climb begins — so the feet meet the treads
+    const up = legs.findIndex((L) => L.gait === 'up');
+    for (let i = up - 1, w = 0; i >= 0; i--) { const L = legs[i]; if (L.fixed) break; L.toStairs = w; w += L.cycles; }
+    const stairPhase = up >= 0 ? ((-(STAIR_LEAD - 0.30) / ((clips.get('stairs_up')?.meta.strideLength || 0.9) * S)) % 0.5 + 0.5) % 0.5 : 0;
     // the last metre before a stop is taken a little slower (the stop clip then plants the leading foot)
     const last = legs[legs.length - 1];
     let dd = 0;
@@ -323,7 +341,10 @@ export class MotionStage {
       const u = clamp(s / Math.max(L.len, 1e-6), 0, 1);
       st.phase = 'walk'; st.pos.lerpVectors(L.a, L.b, u); st.yaw = L.yaw; st.gait = L.gait || 'walk'; st.face = L.face ?? null;
       st.left = stop ? total - (L.d0 + u * L.len) : -1; st.endTurn = endTurn; st.walkDist = L.d0 + u * L.len;
-      if (stop) { const rem = (1 - u) * L.cycles; st.leftWalk = L.afterW + (L.fixed ? 0 : rem); st.leftFixed = L.afterF + (L.fixed ? rem : 0); } else st.leftWalk = null;
+      const rem = (1 - u) * L.cycles;
+      if (L.toStairs != null) { st.left = 9; st.leftWalk = L.toStairs + rem; st.leftFixed = 0; st.wantPhase = stairPhase; }
+      else if (stop) { st.leftWalk = L.afterW + (L.fixed ? 0 : rem); st.leftFixed = L.afterF + (L.fixed ? rem : 0); st.wantPhase = null; }
+      else { st.leftWalk = null; st.wantPhase = null; }
     } };
   }
   #walkClip() { const b = this.body, w = this.actor.style.walk; return this.clips.get(b.long ? this.clips.pick(w.robe, 'walk_robe', 'walk') : this.clips.pick(w.clip, 'walk')); }
@@ -380,8 +401,8 @@ export class MotionStage {
     const kind = trophy === 'grand' ? 'grand' : 'mini';
     const pick = kind === 'grand' ? { pos: V3(V.plinth.x - 0.28, V.deckY, V.plinth.z - 0.40), yaw: 0 } : V.standPick;
     // up the steps to the side of the microphone stand, then across the deck (the show's own stage entrance)
-    // (the root climbs on a ramp that starts one tread before the first riser, as the show's paths do: at every riser it is at the tread's height)
-    const s0 = V3(0.6, 0, V.stepsBaseZ + V.stepRun), s1 = V3(0.75, V.deckY, V.deckFrontZ), way = kind === 'grand' ? V3(0.55, V.deckY, 0.5) : V3(0.75, V.deckY, 1.32);
+    // (the root climbs on a ramp through the middles of the treads: it starts half a tread before the first riser and ends half a tread onto the deck)
+    const s0 = V3(0.6, 0, V.stepsBaseZ + V.stepRun / 2), s1 = V3(0.75, V.deckY, V.deckFrontZ - V.stepRun / 2), way = kind === 'grand' ? V3(0.55, V.deckY, 0.5) : V3(0.75, V.deckY, 1.32);
     const wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
     const lastYaw = Math.atan2(pick.pos.x - way.x, pick.pos.z - way.z);
     const endTurn = wrap(pick.yaw - lastYaw);
@@ -415,7 +436,7 @@ export class MotionStage {
     pad('pose');
     tl.poseAt = segs.reduce((a, s) => a + s.dur, 0);
     state('pose', 'mic', mic, 0, 4.2, null, 'photo');
-    return this.#finish(segs, { ...tl, plan: P, anchor: V3(0, 0, 0), rot: 0, follow: false, doors: true, plinth: kind === 'grand' });
+    return this.#finish(segs, { ...tl, plan: P, anchor: V3(0, 0, 0), rot: 0, follow: false, doors: true, show: { plinth: kind === 'grand', stand: kind !== 'grand' } });
   }
 
   /** a short loop that shows one option — on the same set, with the character brought to the studio's own spot */
@@ -448,9 +469,10 @@ export class MotionStage {
         state('sit', seat, sy, 6.5);
         break;
       case 'listen': {
+        const nbLook = V3(0, 0, 0);
         state('sit', seat, sy, 3.0, (t, st, ctx) => { if (t > 1.4 && t < 1.46) ctx.glance = -0.5; });
         tl.nbWinAt = at();
-        state('neighbor', seat, sy, 4.6, (t, st) => { st.side = -1; st.delay = 0.25; st.style = P.style.listen.nb === 'turn' ? '' : P.style.listen.nb; st.lookAt = this.set.people[0].actor.headWorld; st.riseAt = 99; });
+        state('neighbor', seat, sy, 4.6, (t, st) => { st.side = -1; st.delay = 0.25; st.style = P.style.listen.nb === 'turn' ? '' : P.style.listen.nb; st.lookAt = nbLook.copy(this.set.people[0].actor.headWorld); nbLook.x += Math.sin(sy) * 0.38; nbLook.z += Math.cos(sy) * 0.38; st.riseAt = 99; });
         state('sit', seat, sy, 1.6);
         break;
       }
@@ -493,16 +515,20 @@ export class MotionStage {
     const claps = (n) => { const c = this.clips.get(this.clips.pick(n, 'clap43_a')); return 2 * c.length / (c.meta.claps || 8); };
     const window = { walk: [0.9, 0.9 + wl], sit: [seg(2)[0] + 1.2, seg(2)[0] + 3.6], listen: [(tl.nbWinAt || 0) - 0.2, (tl.nbWinAt || 0) + 2.2], clapSeated: [2.6, 2.6 + claps(P.style.clapSeated.clip)], clapStanding: [2.6, 2.6 + claps(P.style.clapStanding.clip)],
       hearName: seg(1), rise: [seg(1)[0] - 0.1, seg(1)[1] + 0.3], greet: seg(1), trophy: tl.ack ? [tl.ack.at, tl.ack.at + tl.ack.dur] : null, pose: tl.poseAt != null ? [tl.poseAt - 0.3, tl.poseAt + 1.5] : null }[slot];
-    return this.#finish(segs, { ...tl, plan: P, anchor: anchor.clone(), rot, follow, loop: true, doors: false, plinth: false, window, lock: !!opts.lock });
+    // only what this option needs is on the set: the row for what happens at the seat, the doors for the walk, the stage for the cup
+    const atSeat = { stage: false, mic: false, stand: false, plinth: false }, onStage = { hall: false, seats: false, people: false, mic: false, stand: false, plinth: false };
+    const show = slot === 'walk' ? { stage: false, seats: false, people: false, mic: false, stand: false, plinth: false } : slot === 'trophy' ? { ...onStage, stand: kind === 'mini', plinth: kind === 'grand' } : slot === 'pose' ? onStage : atSeat;
+    return this.#finish(segs, { ...tl, plan: P, anchor: anchor.clone(), rot, follow, loop: true, doors: false, show, window, lock: !!opts.lock });
   }
 
   #speechTimeline({ trophy = null, loop = false, plan = null } = {}) {
     const P = plan || this.#plan(), mic = VENUE.mic;
     this.actor.setStyle(P.style);
-    const segs = [{ m: null, dur: 0.45 + this.speechDur + 1.0, fn: (t, st) => { st.phase = 'mic'; st.pos.copy(mic); st.yaw = 0; st.t = t + 5; } }];
+    const segs = [{ m: null, cam: 'mic', dur: 0.45 + this.speechDur + 1.0, fn: (t, st) => { st.phase = 'mic'; st.pos.copy(mic); st.yaw = 0; st.t = t + 5; } }];
     const tl = { speech: { at: 0.45, dur: this.speechDur } };
     if (trophy) tl.cup = { kind: trophy === 'grand' ? 'grand' : 'mini', at: -99, stand: null };
-    return this.#finish(segs, { ...tl, plan: P, anchor: mic.clone(), rot: 0, follow: true, loop, doors: false, plinth: false, window: [0.5, 2.9] });
+    return this.#finish(segs, { ...tl, plan: P, anchor: mic.clone(), rot: 0, follow: true, loop, doors: false, micShot: true, window: [0.5, 2.9],
+      show: { hall: false, seats: false, people: false, stand: false, plinth: false } });
   }
 
   // ------------------------------------------------------------------------------------------------ one frame
@@ -523,7 +549,7 @@ export class MotionStage {
     const seg = tl.segs[i], t = this.time, st = this.st, ctx = this.ctx, P = tl.plan;
     if (seg.m && seg.m !== this.momentId) { this.momentId = seg.m; this.#emit('moment', { id: seg.m, index: MOMENTS.findIndex((m) => m.id === seg.m) }); }
     // ---- the record of this instant
-    st.gait = 'walk'; st.face = null; st.left = -1; st.leftWalk = null; st.leftFixed = 0; st.endTurn = 0; st.walkDist = 0; st.perf = null; st.turning = false; st.fromYaw = null; st.at = ''; st.small = false; st.lookAt = null; st.side = 0; st.style = ''; st.delay = 0;
+    st.gait = 'walk'; st.face = null; st.left = -1; st.leftWalk = null; st.leftFixed = 0; st.wantPhase = null; st.endTurn = 0; st.walkDist = 0; st.perf = null; st.turning = false; st.fromYaw = null; st.at = ''; st.small = false; st.lookAt = null; st.side = 0; st.style = ''; st.delay = 0;
     ctx.now = t + 100; ctx.snap = this.cut; ctx.ground = ground; ctx.clear = null; ctx.glance = 0; ctx.lookAt = null; ctx.lookW = 1; ctx.cup = null; ctx.talking = false; ctx.mouth = null;
     ctx.gesture = ''; ctx.browAccent = 0; ctx.nodPitch = 0; ctx.headYaw = 0; ctx.headRoll = 0; ctx.blinkRate = 0; ctx.pose = null; ctx.warm = 0; ctx.thanks = false; ctx.nbSide = -1;
     ctx.applause = inWindow(tl.applause, t);
@@ -590,7 +616,7 @@ export class MotionStage {
     this.set.update(so);
     if (tl.doors) this.set.setDoors(smoothstep(-0.2, 0.9, t) * (1 - smoothstep(3.2, 4.6, t)));
     else this.set.setDoors(tl.doorsOpen ? 1 : 0);
-    this.set.setPlinth(!!tl.plinth);
+    this.set.setPool(a.pos.x, ground(a.pos.x, a.pos.z), a.pos.z);
     // ---- where it all stands in the studio view, and the camera
     this.#place(dt, tl, seg);
     this.cut = false;
@@ -692,14 +718,15 @@ export class MotionStage {
       case 'walkup': eye.set(-2.7, V.deckY + 1.55, 0.35); tgt.set(chest.x * 0.85 - 0.1, chest.y - 0.12, chest.z); fov = 36; rate = 2.6; break;
       case 'trophy': eye.set(-2.45, V.deckY + 1.5, 1.75); tgt.set(chest.x - 0.25, chest.y + 0.0, chest.z + 0.05); fov = 30; break;
       // (the microphone stand is half a metre in front of the speaker: these three stand a little to the side of it)
-      case 'mic': eye.set(1.05, V.deckY + 1.48, 3.95); tgt.set(chest.x, chest.y + 0.06, chest.z); fov = 26; break;
-      case 'speech': eye.set(0.45, head.y - 0.04, V.mic.z + 2.3); tgt.set(head.x, head.y - 0.17, head.z); fov = 23; break;
+      // (the show's own shots at the microphone — program/src/core/cameras.gd _speech and _speech_close: off-axis, the capsule under the chin)
+      case 'mic': { const H = 1.75 * h; eye.set(a.pos.x + 1.05, a.pos.y + H * 0.96, a.pos.z + 3.15); tgt.set(a.pos.x + 0.05, a.pos.y + H * 0.8, a.pos.z); fov = 29; break; }
+      case 'speech': { const H = 1.75 * h; eye.set(a.pos.x - 0.85, a.pos.y + H * 0.93, a.pos.z + 2.45); tgt.set(a.pos.x - 0.03, a.pos.y + H * 0.855, a.pos.z); fov = 22; break; }
       case 'photo': default: eye.set(-0.95, V.deckY + 1.42 * h, V.mic.z + 2.55); tgt.set(head.x * 0.5 - 0.04, chest.y + 0.12, chest.z); fov = 22; break;
     }
     if (cam.id !== id || this.cut) { cam.eye.copy(eye); cam.tgt.copy(tgt); cam.fov = fov; cam.id = id; }
     else { const k = expK(dt, rate); cam.eye.lerp(eye, k); cam.tgt.lerp(tgt, k); cam.fov += (fov - cam.fov) * k; }
     if (Math.abs(v.camera.fov - cam.fov) > 0.01) { v.camera.fov = cam.fov; v.camera.updateProjectionMatrix(); }
-    v.controls.target.copy(cam.tgt); v.camera.position.copy(cam.eye);
+    v.controls.target.copy(cam.tgt).sub(this.anchor); v.camera.position.copy(cam.eye).sub(this.anchor);
   }
 
   // ------------------------------------------------------------------------------------------------ face
