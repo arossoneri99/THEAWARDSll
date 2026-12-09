@@ -352,7 +352,7 @@ export class ClapContact {
       return true;
     }
     _zl.normalize(); _zr.normalize();
-    const style = STYLE[o.clip] || STYLE_V3;
+    const style = o.style || STYLE[o.clip] || STYLE_V3;        // the pack carries the row of a clip (`clapStyle`); the table is the v4.7 one
     const domL = style[0] === 'l';
     const gap = Math.max(0, dw - WRISTS_AT_HIT) * (1 + 0.14 * Math.sin(TAU * o.now / this.period + this.phase));
     let vel = this.v;

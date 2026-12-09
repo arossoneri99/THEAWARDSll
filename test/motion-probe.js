@@ -99,7 +99,7 @@ function clapProbe(name, phase) {
     a.rig.fk();
     if (t > 2.5) rawMin = Math.min(rawMin, palmGap(a.rig));
     const raw = palmGap(a.rig);
-    cc.apply(a.rig, { clip: a.cur[0], now: t, dt: DT, cloak: false, lane: phase === 'sit' ? 0.265 : 0 });
+    cc.apply(a.rig, { clip: a.cur[0], style: a.clip[0]?.meta.clapStyle, now: t, dt: DT, cloak: false, lane: phase === 'sit' ? 0.265 : 0 });
     if (t > 2.5) {
       const g = palmGap(a.rig);
       min = Math.min(min, g); max = Math.max(max, g);

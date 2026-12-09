@@ -61,7 +61,7 @@ for (const s of specs) {
   await view.setAppearance(app);
   if (q.get('clay')) {
     const THREE = await import('three');
-    const clay = new THREE.MeshStandardMaterial({ color: 0x8d8680, roughness: 0.78, metalness: 0 });
+    const clay = new THREE.MeshStandardMaterial({ color: 0x4f4a47, roughness: 0.8, metalness: 0 });
     view.rig.traverse((o) => { if (o.isMesh) o.material = clay; });
   }
   const stage = new MotionStage(view, { motion: motionCatalogJson(), clipsUrl: `/catalog/motion/clips.json${bust}`, speechRoot: '/catalog/motion/' });
@@ -85,7 +85,19 @@ const all = (fn) => Promise.all(people.map(fn));
 const lab = {
   people, MOMENTS, SLOTS, OPTIONS,
   ready: Promise.resolve(true),
-  sequence: (o = {}) => all((p) => p.stage.playSequence(o)),
+  /** the sequence for everybody; `sync` (default on): applause, the name, the speech and the photo begin together for both */
+  sequence: async (o = {}) => {
+    await all((p) => p.stage.ready);
+    let align = null;
+    if (o.sync !== false && people.length > 1) {
+      // each moment starts when the later person reaches it; what is added before a moment moves everything after it
+      const times = people.map((p) => p.stage.momentTimes({ trophy: o.trophy || 'mini' }));
+      let add = people.map(() => 0);
+      align = {};
+      for (const m of ['applaud', 'hear', 'speak', 'pose']) { const at = Math.max(...times.map((x, i) => x[m] + add[i])); add = times.map((x) => at - x[m]); align[m] = at; }
+    }
+    return all((p) => p.stage.playSequence({ ...o, align }));
+  },
   preview: (slot, id, opts) => all((p) => p.stage.preview(slot, id, opts)),
   speak: (o = {}) => all((p) => p.stage.speak(o)),
   seek: (m) => people.forEach((p) => p.stage.seek(m)),
@@ -96,6 +108,19 @@ const lab = {
   step: (dt) => people.forEach((p) => p.stage.step(dt)),
   advance: (sec) => people.forEach((p) => p.stage.advance(sec)),
   setView: (v, deg) => people.forEach((p) => { p.view.setView(v, false); if (deg != null) p.view.setAngle(deg, false); }),
+  /** another character / profile in panel i (specs as in the URL) */
+  setPerson: async (i, aSpec, mSpec, clay = false) => {
+    const p = people[i];
+    p.stage.stop();
+    if (aSpec) { p.app = await appearanceOf(aSpec); await p.view.setAppearance(p.app); }
+    if (clay) { const THREE = await import('three'); const mat = new THREE.MeshStandardMaterial({ color: 0x4f4a47, roughness: 0.8, metalness: 0 }); p.view.rig.traverse((o) => { if (o.isMesh) o.material = mat; }); }
+    p.movement = mSpec === undefined ? p.movement : movementOf(mSpec || '');
+    p.stage.setAppearanceTraits(outfitTraits(p.app)); p.stage.setMovement(p.movement);
+    const preset = PRESETS.find((x) => x.id === p.movement?.preset);
+    p.el.querySelector('.tag').textContent = `${preset ? preset.ar : p.movement ? 'مخصّص' : 'بلا اختيار'} · ${p.app.clothing.outfit.id}`;
+  },
+  /** show only panel i (null = all) */
+  solo: (i) => { people.forEach((p, k) => { p.el.style.display = i == null || i === k ? '' : 'none'; }); window.dispatchEvent(new Event('resize')); },
   info: () => people.map((p) => { const s = p.stage, a = s.actor; return { mode: s.mode, t: +s.time.toFixed(3), total: +(s.duration || 0).toFixed(2), moment: s.momentId, phase: a?.phase, upper: a?.cur[0], lower: a?.cur[1], gap: a ? +(palmGap(a.rig) * 1000).toFixed(1) : null, frameMs: +s.frameMs.toFixed(3), calls: p.view.renderer.info.render.calls, tris: p.view.renderer.info.render.triangles }; }),
 };
 window.lab = lab;

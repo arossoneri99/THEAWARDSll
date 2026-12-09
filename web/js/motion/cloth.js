@@ -52,7 +52,7 @@ function ball(c, tail, R) { const d = v4.subVectors(tail, c.c), l = d.length(); 
 
 export class Cloth {
   constructor(rig) {
-    this.rig = rig; this.chains = []; this.acc = 0; this.fresh = true; this.caps = []; this.balls = [];
+    this.rig = rig; this.chains = []; this.acc = 0; this.fresh = true; this.warm = false; this.lastPos = new Vector3();
     const b = (n) => rig.i(n);
     this.bHips = b('Hips'); this.bUp = [b('LeftUpLeg'), b('RightUpLeg')]; this.bLeg = [b('LeftLeg'), b('RightLeg')];
     this.qUpRest = this.bUp.map((i) => rig.rq[i].clone()); this.qLegRest = this.bLeg.map((i) => rig.rq[i].clone());
@@ -146,6 +146,13 @@ export class Cloth {
     if (this.pole.on) { this.pole.a.set(ms.x, ms.y, ms.z); this.pole.b.set(ms.x, ms.y + 1.7, ms.z); this.base.c.set(ms.x, ms.y - 0.06, ms.z); }
     const snap = !!o.snap || this.fresh;
     this.fresh = false;
+    // the frame after a cut: the cloth takes over the body's velocity (a walk that starts mid-stride would otherwise
+    // leave the hem behind and swing it forward a second later)
+    if (this.warm && !snap && dt > 1e-4) {
+      v1.subVectors(P, this.lastPos);
+      if (v1.lengthSq() < 0.04) for (const ch of this.chains) for (let j = 0; j < ch.tail.length; j++) { ch.tail[j].add(v1); ch.prev[j].copy(ch.tail[j]).addScaledVector(v1, -STEP / dt); }
+    }
+    this.warm = snap; this.lastPos.copy(P);
     this.acc = snap ? STEP : Math.min(this.acc + dt, STEP * 3);
     let steps = Math.floor(this.acc / STEP + 1e-6);
     this.acc -= steps * STEP;

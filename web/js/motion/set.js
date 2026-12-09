@@ -10,7 +10,7 @@ import { Actor } from './actor.js';
 import { ClapContact } from './hands.js';
 
 export const VENUE = {
-  deckY: 0.6, deckFrontZ: 2.05, stepsBaseZ: 2.95, stepRun: 0.45, stepRise: 0.2, stepsHalf: 1.5, deckHalf: 3.4, deckBackZ: -1.6,
+  deckY: 0.6, deckFrontZ: 1.6, stepsBaseZ: 2.5, stepRun: 0.45, stepRise: 0.2, stepsHalf: 1.5, deckHalf: 3.4, deckBackZ: -1.6,
   mic: new THREE.Vector3(0, 0.6, 0.75), micStand: new THREE.Vector3(0, 0.6, 1.26),
   stand: new THREE.Vector3(-0.62, 0.6, 0.98), standTop: 0.94,
   standPick: { pos: new THREE.Vector3(-0.15, 0.6, 0.8), yaw: -1.22 },
@@ -88,8 +88,9 @@ export class MotionSet {
       for (const sx of [-1, 1]) box(p.x + sx * (seat.arm_x + seat.arm_w / 2 + 0.005), (seat.arm_y - 0.06) / 2, p.z - f * 0.05, seat.arm_w * 0.8, seat.arm_y - 0.06, 0.30, COL.seatDark);
     }
     // microphone: base, pole, head; presentation stand: column, top; the plinth of the full-size cup
-    cyl(V.micStand.x, V.deckY + 0.012, V.micStand.z, 0.15, 0.024, COL.metal); cyl(V.micStand.x, V.deckY + 0.72, V.micStand.z, 0.011, 1.42, COL.metal);
-    box(V.micStand.x, V.deckY + 1.46, V.micStand.z - 0.035, 0.034, 0.034, 0.13, COL.metal, 0, -0.5);
+    cyl(V.micStand.x, V.deckY + 0.012, V.micStand.z, 0.15, 0.024, COL.metal); // (the capsule sits a hand below the mouth: from the house the face stays clear)
+    cyl(V.micStand.x, V.deckY + 0.64, V.micStand.z, 0.011, 1.26, COL.metal);
+    box(V.micStand.x, V.deckY + 1.30, V.micStand.z - 0.04, 0.034, 0.034, 0.13, COL.metal, 0, -0.6);
     cyl(V.stand.x, V.deckY + 0.012, V.stand.z, 0.17, 0.024, COL.metal); cyl(V.stand.x, V.deckY + V.standTop / 2, V.stand.z, 0.022, V.standTop, COL.metal);
     cyl(V.stand.x, V.deckY + V.standTop - 0.012, V.stand.z, 0.15, 0.024, COL.gold);
     this.plinthIdx = boxes.length;

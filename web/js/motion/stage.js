@@ -36,6 +36,7 @@ const PI = Math.PI;
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _q = new THREE.Quaternion();
 const UPV = new THREE.Vector3(0, 1, 0);
+const inWindow = (list, t) => { for (let i = 0; i < list.length; i++) if (t >= list[i][0] && t < list[i][1]) return true; return false; };
 
 export class MotionStage {
   constructor(view, { motion = null, clipsUrl = '/catalog/motion/clips.json', speechRoot = '/catalog/motion/', propsRoot = null } = {}) {
@@ -158,9 +159,9 @@ export class MotionStage {
     this.#state({ slot, option: id });
   }
   /** «جرّب شخصيتك في الحفل» — { from: a moment id, trophy: 'mini' (default) | 'grand', sound: false to keep it silent } */
-  async playSequence({ from = 'enter', trophy = 'mini', sound = true } = {}) {
+  async playSequence({ from = 'enter', trophy = 'mini', sound = true, align = null } = {}) {
     await this.#begin();
-    this.seqOpts = { trophy, sound };
+    this.seqOpts = { trophy, sound, align };
     this.sound = !!sound;
     if (sound) this.#audioLoad();
     const tl = this.#sequenceTimeline(this.seqOpts);
@@ -171,7 +172,7 @@ export class MotionStage {
   async speak({ camera = 'close', sound = true, trophy = null } = {}) {
     await this.#begin();
     this.speechCam = camera;
-    this.view.setView(camera === 'mic' ? 'body' : 'head');
+    this.view.setView(camera === 'mic' ? 'body' : 'head', this.clock !== 'manual');
     this.sound = !!sound;
     if (sound) await this.#audioLoad();
     this.#start('speech', this.#speechTimeline({ trophy, loop: false }), 0);
@@ -246,8 +247,16 @@ export class MotionStage {
     const c = this.view.controls;
     if (scripted === !!this.scripted) return;
     this.scripted = scripted;
-    if (scripted) { c.enabled = false; c.minDistance = 0; c.maxDistance = Infinity; c.minPolarAngle = 0; c.maxPolarAngle = PI; this.cam.id = ''; }
-    else if (this.saved) { c.enabled = true; [c.minDistance, c.maxDistance, c.minPolarAngle, c.maxPolarAngle] = this.saved.lim; this.view.setView(this.view.view, false); }
+    const cam = this.view.camera;
+    if (scripted) {
+      this.savedCam = { pos: cam.position.clone(), tgt: c.target.clone(), fov: cam.fov };
+      c.enabled = false; c.minDistance = 0; c.maxDistance = Infinity; c.minPolarAngle = 0; c.maxPolarAngle = PI; this.cam.id = '';
+    } else if (this.saved) {
+      // the studio's orbit camera goes back to where the viewer had it
+      if (this.savedCam) { cam.position.copy(this.savedCam.pos); c.target.copy(this.savedCam.tgt); cam.fov = this.savedCam.fov; cam.updateProjectionMatrix(); }
+      c.enabled = true; [c.minDistance, c.maxDistance, c.minPolarAngle, c.maxPolarAngle] = this.saved.lim;
+      this.view.setView(this.view.view, false);
+    }
   }
 
   // ------------------------------------------------------------------------------------------------ what the person does
@@ -269,7 +278,7 @@ export class MotionStage {
     const side = (base, s) => (clips.has(base) ? base : clips.has(`${base}_${s}`) ? `${base}_${s}` : clips.has(`${base}_l`) ? `${base}_l` : '');
     const hear = opt('hearName');
     const seated = side(`seat43_${hear.seated}`, NB) || 'seat43_stunned';
-    const from = SEATED_FWD.has(hear.seated) ? 'fwd' : 'up';
+    const from = (hear.ends ? hear.ends === 'fwd' : SEATED_FWD.has(hear.seated)) ? 'fwd' : 'up';      // the pose the seated reaction ends in
     const riseOpt = opt('rise');
     const fits = (id, strict) => { const R = RISES[id]; return !!R && R.long === !!b.long && (R.arm || 0) <= 1 && (!R.from || R.from === from) && (!strict || (R.from || 'up') === from); };
     const riseId = riseOpt.rises.find((id) => fits(id, true)) || riseOpt.rises.find((id) => fits(id, false)) || (b.long ? 'gather' : 'thighs');
@@ -291,10 +300,16 @@ export class MotionStage {
   /** a walk along straight legs: [{ a, b, gait, speed, face }] → a segment */
   #walkSeg(m, legs, { stop = false, endTurn = 0, cam, settle = 0.5 } = {}) {
     let t = 0, d = 0;
+    const S = this.actor.S, clips = this.clips, wk = this.#walkClip();
     for (const L of legs) {
       L.len = Math.hypot(L.b.x - L.a.x, L.b.z - L.a.z); L.t0 = t; L.d0 = d; L.yaw = Math.atan2(L.b.x - L.a.x, L.b.z - L.a.z);
       L.dur = L.len / L.speed; t += L.dur; d += L.len;
+      // gait cycles this leg takes; on stairs and in the row the step length is given, on the flat it can give a little
+      L.fixed = !!L.gait && L.gait !== 'walk';
+      const stride = (L.gait === 'up' ? clips.get('stairs_up')?.meta.strideLength || 0.9 : L.fixed ? clips.get('sidestep_row_l')?.meta.strideLength || 0.84 : wk.meta.strideLength || 1.24) * S;
+      L.cycles = L.len / stride;
     }
+    for (let i = legs.length - 1, w = 0, f = 0; i >= 0; i--) { legs[i].afterW = w; legs[i].afterF = f; if (legs[i].fixed) f += legs[i].cycles; else w += legs[i].cycles; }
     // the last metre before a stop is taken a little slower (the stop clip then plants the leading foot)
     const last = legs[legs.length - 1];
     let dd = 0;
@@ -308,15 +323,20 @@ export class MotionStage {
       const u = clamp(s / Math.max(L.len, 1e-6), 0, 1);
       st.phase = 'walk'; st.pos.lerpVectors(L.a, L.b, u); st.yaw = L.yaw; st.gait = L.gait || 'walk'; st.face = L.face ?? null;
       st.left = stop ? total - (L.d0 + u * L.len) : -1; st.endTurn = endTurn; st.walkDist = L.d0 + u * L.len;
+      if (stop) { const rem = (1 - u) * L.cycles; st.leftWalk = L.afterW + (L.fixed ? 0 : rem); st.leftFixed = L.afterF + (L.fixed ? rem : 0); } else st.leftWalk = null;
     } };
   }
+  #walkClip() { const b = this.body, w = this.actor.style.walk; return this.clips.get(b.long ? this.clips.pick(w.robe, 'walk_robe', 'walk') : this.clips.pick(w.clip, 'walk')); }
   #finish(segs, extra = {}) {
     let t = 0; const momentAt = {};
     for (const s of segs) { s.t0 = t; t += s.dur; if (s.m && momentAt[s.m] == null) momentAt[s.m] = s.t0; }
     return { segs, total: t, momentAt, applause: [], nbApplause: [], loop: false, ...extra };
   }
 
-  #sequenceTimeline({ trophy = 'mini' } = {}) {
+  /** when each moment of this person's sequence begins (seconds) — two people can then be lined up (see `align`) */
+  momentTimes(opts = {}) { return { ...this.#sequenceTimeline({ ...this.seqOpts, ...opts, align: null }).momentAt }; }
+
+  #sequenceTimeline({ trophy = 'mini', align = null } = {}) {
     const P = this.#plan(), V = VENUE, S = this.actor.S, clips = this.clips;
     this.actor.setStyle(P.style);
     const CLEAR = this.actor.CLEAR * S;
@@ -327,6 +347,8 @@ export class MotionStage {
     const segs = [];
     const state = (m, phase, pos, yaw, dur, more = null, cam = null) => { const s = { m, dur, cam, fn: (tl, st, ctx) => { st.phase = phase; st.pos.copy(pos); st.yaw = yaw; st.t = tl; if (more) more(tl, st, ctx); } }; segs.push(s); return s; };
     const tl = { applause: [], nbApplause: [] };
+    // `align`: { applaud, hear, speak, pose } earliest start of those moments — the idle before them is held longer
+    const pad = (m) => { const want = align?.[m], now = segs.reduce((a, x) => a + x.dur, 0); if (want > now && segs.length) segs[segs.length - 1].dur += want - now; };
     // ---- enter → down the aisle → into the row
     segs.push(this.#walkSeg('enter', [{ a: door, b: mid, speed: P.speed }], { cam: 'entrance' }));
     segs.push(this.#walkSeg('toSeat', [{ a: mid, b: aisle, speed: P.speed }, { a: aisle, b: front, speed: rowSpeed, gait: 'row_r', face: sy }], { cam: 'entrance' }));
@@ -336,6 +358,7 @@ export class MotionStage {
     state('sit', 'sitDown', seat, sy, sitDur, (t, st) => { st.perf = sitPerf; }, 'seat');
     state('sit', 'sit', seat, sy, 3.6, (t, st, ctx) => { if (t > 1.5 && t < 1.56) ctx.glance = -0.5; }, 'seat');
     // ---- applause: seated, then the room stands
+    pad('applaud');
     let t0 = segs.reduce((a, s) => a + s.dur, 0);
     state('applaud', 'sit', seat, sy, 3.6, null, 'seat');
     state('applaud', 'standUp', seat, sy, P.len(P.plain), (t, st) => { st.perf = sitPerf; }, 'seat');
@@ -346,6 +369,7 @@ export class MotionStage {
     state('applaud', 'sit', seat, sy, 1.3, null, 'seat');
     // ---- the name: the seated reaction, the rise, the greeting (once clear of the seat)
     const perf = { clips: { seated: P.seated, rise: P.rise, greet: P.greet } };
+    pad('hear');
     tl.hearAt = segs.reduce((a, s) => a + s.dur, 0); tl.riseAt = P.len(P.seated); tl.hearEnd = tl.hearAt + P.len(P.seated) + P.len(P.rise) + P.len(P.greet);
     state('hear', 'hear', seat, sy, P.len(P.seated), (t, st) => { st.perf = perf; }, 'name');
     state('stand', 'standUp', seat, sy, P.len(P.rise), (t, st) => { st.perf = perf; }, 'seat');
@@ -356,7 +380,8 @@ export class MotionStage {
     const kind = trophy === 'grand' ? 'grand' : 'mini';
     const pick = kind === 'grand' ? { pos: V3(V.plinth.x - 0.28, V.deckY, V.plinth.z - 0.40), yaw: 0 } : V.standPick;
     // up the steps to the side of the microphone stand, then across the deck (the show's own stage entrance)
-    const s0 = V3(0.6, 0, V.stepsBaseZ + 0.26), s1 = V3(0.75, V.deckY, V.deckFrontZ - 0.19), way = kind === 'grand' ? V3(0.55, V.deckY, 0.5) : V3(0.75, V.deckY, 1.32);
+    // (the root climbs on a ramp that starts one tread before the first riser, as the show's paths do: at every riser it is at the tread's height)
+    const s0 = V3(0.6, 0, V.stepsBaseZ + V.stepRun), s1 = V3(0.75, V.deckY, V.deckFrontZ), way = kind === 'grand' ? V3(0.55, V.deckY, 0.5) : V3(0.75, V.deckY, 1.32);
     const wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
     const lastYaw = Math.atan2(pick.pos.x - way.x, pick.pos.z - way.z);
     const endTurn = wrap(pick.yaw - lastYaw);
@@ -375,12 +400,19 @@ export class MotionStage {
     const toMicTurn = Math.atan2(Math.sin(0 - pick.yaw), Math.cos(0 - pick.yaw));
     const step = Math.abs(toMicTurn) > 1.05 ? 1.2 : Math.abs(toMicTurn) > 0.5 ? 0.6 : 0.45;
     const from = pick.pos.clone();
-    state('trophy', 'stand', mic, 0, step + 0.1, (t, st) => { st.pos.lerpVectors(from, mic, ease(t / step)); st.at = 'turn'; st.turning = true; st.fromYaw = pick.yaw; st.turnDur = step; }, 'mic');
+    if (from.distanceTo(mic) > 0.45) {
+      // too far for one step (the full-size cup's plinth): a short walk with the cup, then the turn to the house
+      const legYaw = Math.atan2(mic.x - from.x, mic.z - from.z), et = wrap(0 - legYaw), td = Math.abs(et) > 1.05 ? 1.2 : 0.6;
+      segs.push(this.#walkSeg('trophy', [{ a: from, b: mic, speed: P.speed * 0.85 }], { stop: true, endTurn: et, cam: 'mic', settle: P.settle }));
+      state('trophy', 'stand', mic, 0, td + 0.1, (t, st) => { st.turning = true; st.fromYaw = legYaw; st.turnDur = td; }, 'mic');
+    } else state('trophy', 'stand', mic, 0, step + 0.1, (t, st) => { st.pos.lerpVectors(from, mic, ease(t / step)); st.at = 'turn'; st.turning = true; st.fromYaw = pick.yaw; st.turnDur = step; }, 'mic');
     tl.ack = { id: P.ack, at: segs.reduce((a, s) => a + s.dur, 0) + 0.3, dur: P.len(`cup_ack_${P.ack}_${kind === 'grand' ? 'g' : 'm'}`) || 4 };
     state('trophy', 'mic', mic, 0, tl.ack.dur + 0.5, null, 'mic');
     // ---- the speech, then the official photo
+    pad('speak');
     tl.speech = { at: segs.reduce((a, s) => a + s.dur, 0) + 0.5, dur: this.speechDur };
     state('speak', 'mic', mic, 0, this.speechDur + 1.2, null, 'speech');
+    pad('pose');
     tl.poseAt = segs.reduce((a, s) => a + s.dur, 0);
     state('pose', 'mic', mic, 0, 4.2, null, 'photo');
     return this.#finish(segs, { ...tl, plan: P, anchor: V3(0, 0, 0), rot: 0, follow: false, doors: true, plinth: kind === 'grand' });
@@ -403,7 +435,9 @@ export class MotionStage {
     const kind = opts.trophy === 'grand' ? 'grand' : 'mini';
     switch (slot) {
       case 'walk': {
-        const stopAt = V3(0, 0, 4.9), a = V3(0, 0, stopAt.z + 3.6);
+        // in through the doors and up the aisle: the studio camera stands in the aisle ahead, nothing of the stage is in its way
+        const stopAt = V3(0, 0, 7.2), a = V3(0, 0, stopAt.z + 3.5);
+        tl.doorsOpen = true;
         segs.push(this.#walkSeg(null, [{ a, b: stopAt, speed: P.speed }], { stop: true, settle: P.settle }));
         state('stand', stopAt, PI, 1.7);
         anchor = stopAt; rot = -PI; follow = false; break;
@@ -489,10 +523,10 @@ export class MotionStage {
     const seg = tl.segs[i], t = this.time, st = this.st, ctx = this.ctx, P = tl.plan;
     if (seg.m && seg.m !== this.momentId) { this.momentId = seg.m; this.#emit('moment', { id: seg.m, index: MOMENTS.findIndex((m) => m.id === seg.m) }); }
     // ---- the record of this instant
-    st.gait = 'walk'; st.face = null; st.left = -1; st.endTurn = 0; st.walkDist = 0; st.perf = null; st.turning = false; st.fromYaw = null; st.at = ''; st.small = false; st.lookAt = null; st.side = 0; st.style = ''; st.delay = 0;
+    st.gait = 'walk'; st.face = null; st.left = -1; st.leftWalk = null; st.leftFixed = 0; st.endTurn = 0; st.walkDist = 0; st.perf = null; st.turning = false; st.fromYaw = null; st.at = ''; st.small = false; st.lookAt = null; st.side = 0; st.style = ''; st.delay = 0;
     ctx.now = t + 100; ctx.snap = this.cut; ctx.ground = ground; ctx.clear = null; ctx.glance = 0; ctx.lookAt = null; ctx.lookW = 1; ctx.cup = null; ctx.talking = false; ctx.mouth = null;
     ctx.gesture = ''; ctx.browAccent = 0; ctx.nodPitch = 0; ctx.headYaw = 0; ctx.headRoll = 0; ctx.blinkRate = 0; ctx.pose = null; ctx.warm = 0; ctx.thanks = false; ctx.nbSide = -1;
-    ctx.applause = tl.applause.some((w) => t >= w[0] && t < w[1]);
+    ctx.applause = inWindow(tl.applause, t);
     seg.fn(t - seg.t0, st, ctx);
     const seated = st.phase === 'sit' || st.phase === 'hear' || st.phase === 'neighbor' || st.phase === 'standUp' || st.phase === 'sitDown' || st.phase === 'react';
     const stagePt = this._stagePt || (this._stagePt = V3(VENUE.mic.x, VENUE.deckY + 1.6, VENUE.mic.z)), room = this._room || (this._room = V3(0, 1.3, 9));
@@ -512,7 +546,8 @@ export class MotionStage {
       ctx.cup = cup;
     }
     // ---- the speech: the mouth follows the recording's own track; nods, brows and gestures follow its phrases
-    if (sp && t >= sp.at - 0.2 && t < sp.at + sp.dur + 0.4) this.#speechFrame(t - sp.at, P.speech, ctx, cup);
+    // (while the sound plays, what is HEARD is `outputLatency` behind the audio clock: the mouth is sampled where the ear is)
+    if (sp && t >= sp.at - 0.2 && t < sp.at + sp.dur + 0.4) this.#speechFrame(t - sp.at - (this.audioOn ? this.audio.ctx.outputLatency || 0 : 0), P.speech, ctx, cup);
     // ---- the official photo
     if (tl.poseAt != null && t >= tl.poseAt && (tl.poseEnd == null || t < tl.poseEnd + 0.6)) {
       const w = ease((t - tl.poseAt) / 0.7) * (tl.poseEnd != null ? 1 - ease((t - tl.poseEnd) / 0.5) : 1);
@@ -536,7 +571,9 @@ export class MotionStage {
     }
     a.apply(st, ctx, dt);
     const S = a.S;
-    this.clap.apply(a.rig, { clip: a.cur[0], cup: !!cup, cloak: a.cloak, lane: seated || ctx.clear != null ? 0.265 / S : 0, now: ctx.now, dt });
+    const co2 = this._clapO || (this._clapO = {});
+    co2.clip = a.cur[0]; co2.style = a.clip[0]?.meta.clapStyle || null; co2.cup = !!cup; co2.cloak = a.cloak; co2.lane = seated || ctx.clear != null ? 0.265 / S : 0; co2.now = ctx.now; co2.dt = dt;
+    this.clap.apply(a.rig, co2);
     if (cup) { tr.pose(a, this._co); this.set.setCup(tr.pos, tr.quat, tr.scale); }
     else if (tl.cup?.stand && tl.cup.kind === 'mini') this.set.setCup(tl.cup.stand, _q.identity(), clamp(S, 0.88, 1.12));
     else if (tl.cup?.stand) this.set.setCup(tl.cup.stand, _q.identity(), 1.3 / 0.55594);
@@ -547,16 +584,19 @@ export class MotionStage {
     // ---- the neighbours, the doors
     const so = this._so || (this._so = {});
     so.now = ctx.now; so.dt = dt; so.snap = this.cut; so.stage = stagePt; so.warm = 0;
-    so.applause = tl.nbApplause.some((w) => t >= w[0] && t < w[1]);
+    so.applause = inWindow(tl.nbApplause, t);
     so.winner = null;
     if (tl.hearAt != null && t >= tl.hearAt && t < tl.hearEnd + 2.5) { const w = this._win || (this._win = {}); w.t = t - tl.hearAt; w.head = a.headWorld; w.riseAt = tl.riseAt; w.style = 'delight'; so.winner = w; }
     this.set.update(so);
     if (tl.doors) this.set.setDoors(smoothstep(-0.2, 0.9, t) * (1 - smoothstep(3.2, 4.6, t)));
+    else this.set.setDoors(tl.doorsOpen ? 1 : 0);
     this.set.setPlinth(!!tl.plinth);
     // ---- where it all stands in the studio view, and the camera
     this.#place(dt, tl, seg);
     this.cut = false;
-    this.#emit('progress', { t, duration: tl.total, fraction: tl.total ? t / tl.total : 0, moment: this.momentId });
+    const pr = this._prog || (this._prog = { t: 0, duration: 0, fraction: 0, moment: null });
+    pr.t = t; pr.duration = tl.total; pr.fraction = tl.total ? t / tl.total : 0; pr.moment = this.momentId;
+    this.#emit('progress', pr);
   }
 
   #end() {
@@ -575,9 +615,9 @@ export class MotionStage {
     ctx.blinkRate = opt.blink || 1;
     // nods on (some) phrase starts and brows on the stressed syllables — never on every word
     let nod = 0, brow = 0, gestT = -1, gestK = -1;
-    for (const e of this.events) {
-      const d = ts - e.t;
-      const roll = (hashStr(`${e.t.toFixed(2)}|${opt.id || ''}`) & 1023) / 1023;
+    if (this._rollsFor !== opt.id) { this._rollsFor = opt.id; this._rolls = this.events.map((e) => (hashStr(`${e.t.toFixed(2)}|${opt.id || ''}`) & 1023) / 1023); }
+    for (let i = 0; i < this.events.length; i++) {
+      const e = this.events[i], d = ts - e.t, roll = this._rolls[i];
       if (e.type === 'phrase') {
         if (roll < (opt.nod ?? 0.4) + (e.phrase === 0 ? 0.25 : 0) && d > -0.08 && d < 0.55) nod += 0.085 * e.strength * Math.sin(PI * clamp((d + 0.08) / 0.63, 0, 1)) ** 2;
         if (d >= 0 && opt.gesture && (gestT < 0 || e.t - gestT >= opt.gesture[0] * 0.6)) { gestT = e.t; gestK++; }
@@ -587,7 +627,7 @@ export class MotionStage {
       }
     }
     ctx.nodPitch = -nod * head; ctx.browAccent = Math.min(1, brow);
-    ctx.headYaw = head * (0.05 * Math.sin(ts * 1.3 + 0.6) + 0.13 * Math.sin(ts * 0.42 + 1.1)) * (ctx.talking ? 1 : 0.4);
+    ctx.headYaw = head * (0.035 * Math.sin(ts * 1.3 + 0.6) + 0.085 * Math.sin(ts * 0.42 + 1.1)) * (ctx.talking ? 1 : 0.4);
     ctx.headRoll = head * 0.028 * Math.sin(ts * 0.9 + 2.0);
     // hands: with the miniature only the free (left) hand talks; with the full-size cup both hands stay on it
     if (gestT >= 0 && ctx.talking && !(cup && cup.kind === 'grand')) {
@@ -651,9 +691,10 @@ export class MotionStage {
       case 'name': eye.set(0.5, 1.26, 2.45); tgt.set(head.x + 0.14, head.y - 0.2, head.z); fov = 28; break;
       case 'walkup': eye.set(-2.7, V.deckY + 1.55, 0.35); tgt.set(chest.x * 0.85 - 0.1, chest.y - 0.12, chest.z); fov = 36; rate = 2.6; break;
       case 'trophy': eye.set(-2.45, V.deckY + 1.5, 1.75); tgt.set(chest.x - 0.25, chest.y + 0.0, chest.z + 0.05); fov = 30; break;
-      case 'mic': eye.set(0.42, V.deckY + 1.48, 4.05); tgt.set(chest.x, chest.y + 0.06, chest.z); fov = 26; break;
-      case 'speech': eye.set(0.16, head.y - 0.02, V.mic.z + 1.75); tgt.set(head.x, head.y - 0.07, head.z); fov = 20; break;
-      case 'photo': default: eye.set(0, V.deckY + 1.42 * h, V.mic.z + 2.7); tgt.set(head.x * 0.5, chest.y + 0.12, chest.z); fov = 22; break;
+      // (the microphone stand is half a metre in front of the speaker: these three stand a little to the side of it)
+      case 'mic': eye.set(1.05, V.deckY + 1.48, 3.95); tgt.set(chest.x, chest.y + 0.06, chest.z); fov = 26; break;
+      case 'speech': eye.set(0.45, head.y - 0.04, V.mic.z + 2.3); tgt.set(head.x, head.y - 0.17, head.z); fov = 23; break;
+      case 'photo': default: eye.set(-0.95, V.deckY + 1.42 * h, V.mic.z + 2.55); tgt.set(head.x * 0.5 - 0.04, chest.y + 0.12, chest.z); fov = 22; break;
     }
     if (cam.id !== id || this.cut) { cam.eye.copy(eye); cam.tgt.copy(tgt); cam.fov = fov; cam.id = id; }
     else { const k = expK(dt, rate); cam.eye.lerp(eye, k); cam.tgt.lerp(tgt, k); cam.fov += (fov - cam.fov) * k; }

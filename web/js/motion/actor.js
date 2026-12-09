@@ -345,9 +345,10 @@ export class Actor {
       const leftLeads = f < 0.25 || f >= 0.75;
       const stop = this.style.walk.stop || 'walk_stop';
       c = leftLeads ? this.pick(stop, 'walk_stop') : this.pick(stop + '_r', 'walk_stop_r');
-      start = t + 0.07;
-      // the stop that belongs to another walk than the one that arrived (a robe walk has its own cadence): the shared one
-      if (this.long && !stop.startsWith('stop48')) c = leftLeads ? 'walk_stop' : 'walk_stop_r';
+      // the v3 stop is entered 0.07 s in (the gait arrives with the front foot under the body and the other one lifting);
+      // the style stops are written from exactly that pose (fromPhase 0.22 / 0.72): first frame
+      const fp = this.clips.get(c)?.meta.fromPhase || 0;
+      start = fp > 0.1 ? t : t + 0.07;
     }
     if (c) {
       const ln = this.clips.get(c).length;
@@ -421,13 +422,26 @@ export class Actor {
     const stride = (c.meta.strideLength || 1.24) * S, ln = c.length;
     if (newPhase || this.snap) {
       if (this.prevPhase === '' || this.prevPhase === 'hidden' || this.snap) { this.gaitPhase = (st.walkDist || 0) / stride; this.walkStartLeft = 0; }
-      else { this.gaitPhase = c.meta.startPhase ?? 0.742; this.walkStartLeft = 0.4; }
+      else { this.gaitPhase = c.meta.firstStepPhase ?? 0.742; this.walkStartLeft = 0.4; }      // the phase at which this walk's feet are the standing feet
     }
     let dph = dist / Math.max(stride, 0.1);
     // the walk arrives on a chosen foot: over the last metres the cycle is stretched or shortened a little (never more than a
     // fifth) so the stop finds one foot under the body and the other one just lifting (phase 0.22 / 0.72)
     const left = st.left ?? -1;
-    if (left > 0.10 && left < 3.4 * S && gait === 'walk' && dph > 0) {
+    if (st.leftWalk != null && left > 0.05) {
+      // the path knows how many cycles are left to the stop — on flat ground (leftWalk) and on stairs / in the row, where
+      // the step is given (leftFixed): the correction is spread over all the flat walking that remains, a few per cent each step
+      if (gait === 'walk' && dph > 0 && st.leftWalk > 0.04 && st.leftWalk + st.leftFixed < 8) {
+        const et = st.endTurn || 0;
+        let want = c.meta.stopPhase ?? 0.22, every = 0.5;
+        if (Math.abs(et) > 1.05) { want = et > 0 ? want + 0.5 : want; every = 1; }
+        const need = fposmod(want - fposmod(this.gaitPhase, 1), every);
+        const total = st.leftWalk + st.leftFixed;
+        let tgt = need + Math.max(0, Math.round((total - need) / every)) * every - st.leftFixed;
+        if (tgt < 0.06) tgt += every;
+        dph *= clamp(tgt / Math.max(st.leftWalk, 0.03), 0.86, 1.16);
+      }
+    } else if (left > 0.10 && left < 3.4 * S && gait === 'walk' && dph > 0) {
       const rem = left / Math.max(stride, 0.1);
       const et = st.endTurn || 0;
       let want = 0.22, every = 0.5;
@@ -853,7 +867,7 @@ export class Actor {
     this.ep += (clamp(wantP - this.bp, -EYE_MAX_PITCH, EYE_MAX_PITCH) - this.ep) * ke;
     // saccades: small jumps around the target, larger ones bring a blink
     if (pf) {
-      const hk = hashStr(`${Math.floor(this.pfT * 2.4)}|${this.pfSeed}`);
+      const hk = Math.imul(Math.floor(this.pfT * 2.4) * 7919 + this.pfSeed, 2654435761) >>> 0;
       this.sacY = ((hk & 0xff) / 255 - 0.5) * 0.08; this.sacP = (((hk >> 8) & 0xff) / 255 - 0.5) * 0.035;
       return;
     }
