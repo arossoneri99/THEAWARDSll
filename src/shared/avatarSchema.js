@@ -6,7 +6,8 @@
 // The same contract is used by the app, by a portable export file and by the community website's read API
 // (handoff/website/AVATAR_CONTRACT.md is the document for the website developer).
 //
-// Pure module: no Node / Electron imports, usable from main, renderer and tools.
+// Pure module: no Node / Electron imports, usable from main, renderer and tools. Its one import is the motion catalog
+// (./motionCatalog.js, pure as well): `validateMovement` there is the only place that knows the movement ids.
 //
 // Rules enforced here
 //   * `twitchUserId` is a STRING and the only identity; `twitchLogin` is display / lookup only.
@@ -20,12 +21,18 @@
 //     exactly as the Program would do.
 //   * The result is canonical: all face morphs and all colour slots present, lower-case hex, fixed key order —
 //     normalising a normalised record returns the same record.
+//   * v4.8: the optional `movement` profile (how the character moves and speaks) is NEVER a reason to refuse a
+//     record. What the motion catalog does not know is dropped with a warning; a record with nothing usable left
+//     simply has no `movement` (the show then picks, as for every older record).
 //
 //   validateRecord(input, catalog, opts) → { ok, record, errors[], warnings[], ident }
 //   parseAvatarInput(json)               → { ok, kind:'record'|'envelope'|'array', envelope, profiles[], errors[], warnings[] }
 //   validateAppearance(appearance, catalog) → { ok, appearance, errors[], warnings[] }
+//   normMovement(movement)               → { movement|null, warnings[] }   (never an error)
 //   makeEnvelope({ catalogVersion, showId, profiles, next, exportedAt }) → the portable envelope
 //   Every message is { code, path, en, ar } and can be shown as is in a validation summary.
+
+import { validateMovement } from './motionCatalog.js';
 
 export const AVATAR_FORMAT = 'awards-avatars';
 export const AVATAR_SCHEMA_VERSION = 1;
@@ -95,6 +102,7 @@ const PARTS = [
   ['appearance.bodyMorphs', 'Body shape', 'شكل الجسم'],
   ['appearance.body', 'Body', 'الجسم'],
   ['appearance', 'Appearance', 'المظهر'],
+  ['movement', 'Movement', 'الحركة والتعبير'],
   ['twitchUserId', 'Twitch user id', 'معرّف مستخدم Twitch'],
   ['twitchLogin', 'Twitch login', 'اسم الدخول في Twitch'],
   ['revision', 'Revision', 'رقم الإصدار'],
@@ -145,6 +153,12 @@ const T = {
   login: ['twitchLogin is missing or not a Twitch login; the profile is kept without it (lookup by name will not find it).', 'اسم الدخول في Twitch مفقود أو غير صالح؛ حُفظ الملف بدونه (لن يظهر في البحث بالاسم).'],
   'updated-at': ['updatedAt is missing or not an ISO-8601 time with a zone; it was left out.', 'وقت التحديث مفقود أو ليس بصيغة ISO-8601 مع المنطقة الزمنية؛ تم حذفه.'],
   'catalog-version-mismatch': (p) => [`Made with catalog${q(p.got)}; this app has${q(p.want)}. The profile was checked against this app's catalog.`, `أُنشئ بكتالوج${qa(p.got)} والتطبيق يستخدم${qa(p.want)}. تم التحقق من الملف مقابل كتالوج التطبيق.`],
+  // ---- movement (always warnings: a bad movement never costs somebody their avatar)
+  'movement-type': ['Movement: an object is expected; it was left out and the show picks the movement.', 'الحركة والتعبير: المتوقع كائن؛ تم تجاهله وسيختار الحفل الحركة.'],
+  'movement-version': (p) => [`Movement: unsupported version${q(p.value)}; it was left out and the show picks the movement.`, `الحركة والتعبير: الإصدار${qa(p.value)} غير مدعوم؛ تم تجاهله وسيختار الحفل الحركة.`],
+  'movement-unknown-preset': ['Movement: the personality is not in the motion catalog and was ignored (the chosen movements are kept).', 'الحركة والتعبير: الشخصية غير موجودة في كتالوج الحركة وتم تجاهلها (الحركات المختارة باقية).'],
+  'movement-unknown-id': (p) => [`Movement (${p.part.rest}): the id is not in the motion catalog and was ignored; the show picks for this moment.`, `الحركة والتعبير (${p.part.rest}): المعرّف غير موجود في كتالوج الحركة وتم تجاهله؛ سيختار الحفل لهذه اللحظة.`],
+  'movement-unknown-field': (p) => [`Movement: ${p.count} unknown field${p.count > 1 ? 's' : ''} ignored.`, `الحركة والتعبير: تم تجاهل ${p.count > 1 ? `${p.count} حقول غير معروفة` : 'حقل غير معروف'}.`],
   inherited: (p) => [`${p.part.en} is missing in the record and was taken from the envelope.`, `${p.part.ar} غير موجود في السجل وأُخذ من الغلاف.`],
   // ---- envelope / file
   'not-avatar-data': ['This JSON is neither an avatar record nor an "awards-avatars" envelope.', 'هذا الملف ليس سجل شخصية ولا غلاف "awards-avatars".'],
@@ -440,9 +454,26 @@ export function defaultAppearance(catalog, base = 'M') {
 }
 
 // ---------------------------------------------------------------------------------------------------------
+// movement (v4.8)
+// ---------------------------------------------------------------------------------------------------------
+/**
+ * The optional movement profile of a record (any JSON) → `{ movement, warnings }`. Never an error.
+ * `movement` is canonical (`{ version, preset?, <slot>: id … }` in the catalog's slot order, known ids only) or null
+ * when nothing usable is left. The ids live in ./motionCatalog.js; here its findings only become { code, path, en, ar }.
+ */
+export function normMovement(input) {
+  const r = validateMovement(input);
+  const warnings = r.warnings.map((w) => {
+    const path = w.slot ? `movement.${w.slot}` : w.code === 'movement-version' ? 'movement.version' : w.code === 'movement-unknown-preset' ? 'movement.preset' : 'movement';
+    return m(w.code, path, { value: w.code === 'movement-version' ? (w.value ?? '') : '', count: w.code === 'movement-unknown-field' ? w.value : 0 });
+  });
+  return { movement: r.movement, warnings };
+}
+
+// ---------------------------------------------------------------------------------------------------------
 // record
 // ---------------------------------------------------------------------------------------------------------
-const RECORD_KEYS = ['schemaVersion', 'catalogVersion', 'showId', 'twitchUserId', 'twitchLogin', 'revision', 'updatedAt', 'appearance'];
+const RECORD_KEYS = ['schemaVersion', 'catalogVersion', 'showId', 'twitchUserId', 'twitchLogin', 'revision', 'updatedAt', 'appearance', 'movement'];
 
 /**
  * @param {*} input        one published avatar record (parsed JSON)
@@ -507,10 +538,14 @@ export function validateRecord(input, catalog, opts = {}) {
   if (!updatedAt) warnings.push(m('updated-at', 'updatedAt'));
 
   const appearance = normAppearance(input.appearance, cat, errors, warnings);
+  // the movement profile: optional, never an error; the key exists in the result only when something valid is left
+  const mv = normMovement(input.movement);
+  warnings.push(...mv.warnings);
   if (errors.length || !appearance) return done();
   const record = { schemaVersion: AVATAR_SCHEMA_VERSION, catalogVersion: cv, showId, twitchUserId: uidRaw, twitchLogin: login, revision };
   if (updatedAt) record.updatedAt = updatedAt;
   record.appearance = appearance;
+  if (mv.movement) record.movement = mv.movement;
   return done(record);
 }
 

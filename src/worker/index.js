@@ -9,9 +9,14 @@
 // Records are validated and normalised with the show application's own avatarSchema.js, so what is published here
 // is exactly what the Program accepts. A published record is stored as its final JSON text and served byte for byte
 // by the API and by the export file.
+//
+// v4.8: a viewer may also save a movement profile («الحركة والتعبير», AVATAR_CONTRACT.md section 3b) beside the
+// appearance: `{ appearance, movement? }` on the draft and on publish. It is optional and never an error: what the motion
+// catalog does not know is dropped and reported in `warnings`. A record published without one has no `movement` key,
+// so every record published before 4.8 is stored and served exactly as it was.
 
 import catalog from '../../catalog/catalog.json';
-import { validateAppearance, validateRecord, stableStringify, canonicalTime, AVATAR_FORMAT, AVATAR_SCHEMA_VERSION, TWITCH_USER_ID_RE, TWITCH_LOGIN_RE, LIMITS } from '../shared/avatarSchema.js';
+import { validateAppearance, validateRecord, normMovement, stableStringify, canonicalTime, AVATAR_FORMAT, AVATAR_SCHEMA_VERSION, TWITCH_USER_ID_RE, TWITCH_LOGIN_RE, LIMITS } from '../shared/avatarSchema.js';
 
 const CATALOG_VERSION = catalog.catalogVersion;
 const SESSION_COOKIE = '__Host-aw2s';
@@ -177,13 +182,13 @@ async function authLogout(req, env, url) {
 async function loadMine(env, uid) {
   const showId = env.SHOW_ID;
   const [draft, prof] = await Promise.all([
-    env.DB.prepare('SELECT appearance_json, updated_ms FROM drafts WHERE show_id = ? AND twitch_user_id = ?').bind(showId, uid).first(),
+    env.DB.prepare('SELECT appearance_json, movement_json, updated_ms FROM drafts WHERE show_id = ? AND twitch_user_id = ?').bind(showId, uid).first(),
     env.DB.prepare('SELECT revision, updated_ms, published, record_json FROM profiles WHERE show_id = ? AND twitch_user_id = ?').bind(showId, uid).first(),
   ]);
   const published = prof && prof.published && prof.record_json ? JSON.parse(prof.record_json) : null;
   return {
-    draft: draft ? { appearance: JSON.parse(draft.appearance_json), updatedAt: iso(draft.updated_ms) } : null,
-    published: published ? { revision: published.revision, updatedAt: published.updatedAt, appearance: published.appearance } : null,
+    draft: draft ? { appearance: JSON.parse(draft.appearance_json), movement: draft.movement_json ? JSON.parse(draft.movement_json) : null, updatedAt: iso(draft.updated_ms) } : null,
+    published: published ? { revision: published.revision, updatedAt: published.updatedAt, appearance: published.appearance, movement: published.movement || null } : null,
     lastRevision: prof ? prof.revision : 0,
   };
 }
@@ -195,33 +200,39 @@ async function meGet(req, env) {
   return json(200, { user, show, ...(await loadMine(env, user.id)) });
 }
 
-function checkAppearance(body) {
+/** The body of a draft / publish request: `{ appearance, movement? }`. A bad appearance is refused; a bad movement
+ *  never is — unknown ids, presets and versions are dropped and come back as warnings (`movement` null = none). */
+function checkDesign(body) {
   const v = validateAppearance(body?.appearance, catalog);
   if (!v.ok) return { error: json(422, { error: { code: 'invalid_appearance', message: 'The appearance does not validate against the catalog.' }, errors: v.errors }) };
-  return { appearance: v.appearance, warnings: v.warnings };
+  const mv = normMovement(body?.movement);
+  return { appearance: v.appearance, movement: mv.movement, warnings: [...v.warnings, ...mv.warnings] };
 }
+/** What makes a revision: the appearance and, when there is one, the movement. Without a movement the key is the
+ *  appearance alone, exactly as before 4.8, so re-publishing an older look still answers "nothing changed". */
+const designKey = (appearance, movement) => (movement ? `${stableStringify(appearance)}\n${stableStringify(movement)}` : stableStringify(appearance));
+const UPSERT_DRAFT = `INSERT INTO drafts (show_id, twitch_user_id, appearance_json, movement_json, updated_ms) VALUES (?1, ?2, ?3, ?4, ?5)
+                      ON CONFLICT (show_id, twitch_user_id) DO UPDATE SET appearance_json = ?3, movement_json = ?4, updated_ms = ?5`;
 
 async function meDraft(req, env, url) {
   if (!sameOrigin(req, env, url)) return apiError(403, 'origin', 'Cross-site request refused');
   const user = await getSession(req, env);
   if (!user) return apiError(401, 'signin', 'Sign in with Twitch first.');
-  const { appearance, warnings, error } = checkAppearance(await readJson(req));
+  const { appearance, movement, warnings, error } = checkDesign(await readJson(req));
   if (error) return error;
   const now = Date.now();
-  await env.DB.prepare(`INSERT INTO drafts (show_id, twitch_user_id, appearance_json, updated_ms) VALUES (?1, ?2, ?3, ?4)
-                        ON CONFLICT (show_id, twitch_user_id) DO UPDATE SET appearance_json = ?3, updated_ms = ?4`)
-    .bind(env.SHOW_ID, user.id, JSON.stringify(appearance), now).run();
-  return json(200, { draft: { appearance, updatedAt: iso(now) }, warnings });
+  await env.DB.prepare(UPSERT_DRAFT).bind(env.SHOW_ID, user.id, JSON.stringify(appearance), movement ? JSON.stringify(movement) : null, now).run();
+  return json(200, { draft: { appearance, movement, updatedAt: iso(now) }, warnings });
 }
 
 async function mePublish(req, env, url) {
   if (!sameOrigin(req, env, url)) return apiError(403, 'origin', 'Cross-site request refused');
   const user = await getSession(req, env);
   if (!user) return apiError(401, 'signin', 'Sign in with Twitch first.');
-  const { appearance, warnings, error } = checkAppearance(await readJson(req));
+  const { appearance, movement, warnings, error } = checkDesign(await readJson(req));
   if (error) return error;
   const showId = env.SHOW_ID;
-  const key = stableStringify(appearance);
+  const key = designKey(appearance, movement);
 
   for (let attempt = 0; attempt < 3; attempt++) {
     const cur = await env.DB.prepare('SELECT revision, updated_ms, published, appearance_key, twitch_login FROM profiles WHERE show_id = ? AND twitch_user_id = ?')
@@ -229,12 +240,13 @@ async function mePublish(req, env, url) {
     if (cur && cur.published && cur.appearance_key === key && cur.twitch_login === user.login) {
       return json(200, { changed: false, ...(await loadMine(env, user.id)), warnings });
     }
-    // contract section 6: every published change gets a higher revision, never re-used (also after a delete)
+    // contract section 6: every published change (appearance or movement) gets a higher revision, never re-used (also after a delete)
     const revision = (cur?.revision || 0) + 1;
     const updatedMs = Math.max(nowSecMs(), cur?.updated_ms || 0);
     const input = {
       schemaVersion: AVATAR_SCHEMA_VERSION, catalogVersion: CATALOG_VERSION, showId,
       twitchUserId: user.id, twitchLogin: user.login, revision, updatedAt: iso(updatedMs), appearance,
+      ...(movement ? { movement } : {}),   // no key at all without one: such a record reads as it did before 4.8
     };
     const v = validateRecord(input, catalog, { expectShowId: showId });
     if (!v.ok || v.warnings.length) return json(422, { error: { code: 'invalid_record', message: 'The record does not validate.' }, errors: v.errors, warnings: v.warnings });
@@ -248,9 +260,7 @@ async function mePublish(req, env, url) {
                                       WHERE profiles.revision = ?9`)
       .bind(showId, user.id, user.login, revision, updatedMs, key, recordJson, etag, cur?.revision ?? -1).run();
     if (!res.meta.changes) continue;   // someone else published in between: read again, take the next revision
-    await env.DB.prepare(`INSERT INTO drafts (show_id, twitch_user_id, appearance_json, updated_ms) VALUES (?1, ?2, ?3, ?4)
-                          ON CONFLICT (show_id, twitch_user_id) DO UPDATE SET appearance_json = ?3, updated_ms = ?4`)
-      .bind(showId, user.id, JSON.stringify(appearance), Date.now()).run();
+    await env.DB.prepare(UPSERT_DRAFT).bind(showId, user.id, JSON.stringify(appearance), movement ? JSON.stringify(movement) : null, Date.now()).run();
     return json(200, { changed: true, ...(await loadMine(env, user.id)), warnings });
   }
   return apiError(409, 'conflict', 'The profile changed while publishing. Try again.');

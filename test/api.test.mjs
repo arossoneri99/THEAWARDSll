@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { validateRecord, parseAvatarInput, defaultAppearance } from '../src/shared/avatarSchema.js';
+import { fromPreset, SLOT_IDS } from '../src/shared/motionCatalog.js';
 
 const BASE = process.env.BASE || 'http://127.0.0.1:8787';
 const catalog = JSON.parse(await readFile(new URL('../catalog/catalog.json', import.meta.url), 'utf8'));
@@ -22,8 +23,10 @@ const call = (cookie, method, path, body) => fetch(BASE + path, {
 const api = (token, path, headers = {}) => fetch(BASE + path, { headers: { Authorization: `Bearer ${token}`, ...headers }, redirect: 'manual' });
 
 const RUN = String(Date.now()).slice(-7);
-const A = `81${RUN}1`, B = `81${RUN}2`;
-let admin, viewerA, viewerB, token;
+const A = `81${RUN}1`, B = `81${RUN}2`, C = `81${RUN}3`;
+let admin, viewerA, viewerB, viewerC, token;
+const PRE48_KEYS = ['schemaVersion', 'catalogVersion', 'showId', 'twitchUserId', 'twitchLogin', 'revision', 'updatedAt', 'appearance'];
+const recordText = (envelopeText) => envelopeText.slice(envelopeText.indexOf('"profiles":[') + 12, envelopeText.lastIndexOf('],"next"'));
 
 test('sign-in and /me', async () => {
   admin = await signIn('900000099', 'show_admin');
@@ -164,6 +167,140 @@ test('delete my data withdraws the profile; a comeback continues the revision', 
   const again = await signIn(B, 'viewer_b');
   const j = await (await call(again, 'POST', '/me/publish', { appearance: defaultAppearance(catalog, 'M') })).json();
   assert.equal(j.published.revision, 2);
+});
+
+// ---- v4.8: the movement profile («الحركة والتعبير», AVATAR_CONTRACT.md section 3b)
+test('movement: draft and publish round-trip; /me, the API and the export file carry it', async () => {
+  viewerC = await signIn(C, 'viewer_c');
+  const app = fixture.profiles[0].appearance;
+  const mv = fromPreset('calm');
+  assert.deepEqual(Object.keys(mv), ['version', 'preset', ...SLOT_IDS]);
+  let r = await call(viewerC, 'PUT', '/me/draft', { appearance: app, movement: mv });
+  let j = await r.json();
+  assert.equal(r.status, 200, JSON.stringify(j));
+  assert.deepEqual(j.draft.movement, mv);
+  assert.deepEqual(j.warnings, []);
+  let me = await (await call(viewerC, 'GET', '/me')).json();
+  assert.deepEqual(me.draft.movement, mv);
+  assert.equal(me.published, null);
+  // a draft without a movement clears it; with one it is back
+  j = await (await call(viewerC, 'PUT', '/me/draft', { appearance: app })).json();
+  assert.equal(j.draft.movement, null);
+  assert.equal((await (await call(viewerC, 'GET', '/me')).json()).draft.movement, null);
+
+  r = await call(viewerC, 'POST', '/me/publish', { appearance: app, movement: mv });
+  j = await r.json();
+  assert.equal(r.status, 200, JSON.stringify(j));
+  assert.equal(j.changed, true);
+  assert.equal(j.published.revision, 1);
+  assert.deepEqual(j.published.movement, mv);
+  assert.deepEqual(j.draft.movement, mv);
+  assert.deepEqual(j.warnings, []);
+  me = await (await call(viewerC, 'GET', '/me')).json();          // "reopen in a fresh session"
+  assert.deepEqual(me.published.movement, mv);
+
+  r = await api(token, `/api/v1/shows/awards2/avatars/${C}`);
+  assert.equal(r.status, 200);
+  const text = await r.text();
+  const env = JSON.parse(text);
+  const rec = env.profiles[0];
+  assert.deepEqual(Object.keys(rec), [...PRE48_KEYS, 'movement']);
+  assert.deepEqual(rec.movement, mv);
+  assert.equal(rec.schemaVersion, 1);
+  const v = validateRecord(rec, catalog, { envelope: env, expectShowId: 'awards2' });
+  assert.ok(v.ok, JSON.stringify(v.errors));
+  assert.equal(v.warnings.length, 0, JSON.stringify(v.warnings));
+  assert.equal(JSON.stringify(v.record), recordText(text));      // canonical: the validator returns it byte for byte
+  const file = await (await call(admin, 'GET', '/admin/api/export')).text();
+  assert.ok(file.includes(recordText(text)), 'the export file carries the same record text');
+  const batch = await (await api(token, '/api/v1/shows/awards2/avatars?limit=200')).text();
+  assert.ok(batch.includes(recordText(text)), 'the batch endpoint carries the same record text');
+});
+
+test('movement: a movement-only change is a new revision; the same design again is not', async () => {
+  const app = fixture.profiles[0].appearance;
+  const mv = fromPreset('calm');
+  const etag1 = (await api(token, `/api/v1/shows/awards2/avatars/${C}`)).headers.get('etag');
+  let j = await (await call(viewerC, 'POST', '/me/publish', { appearance: app, movement: mv })).json();
+  assert.equal(j.changed, false);
+  assert.equal(j.published.revision, 1);
+  // only the walk changes: the appearance is the same, the revision goes up
+  const mv2 = { ...mv, walk: 'walk_confident' };
+  j = await (await call(viewerC, 'POST', '/me/publish', { appearance: app, movement: mv2 })).json();
+  assert.equal(j.changed, true);
+  assert.equal(j.published.revision, 2);
+  assert.deepEqual(j.published.movement, mv2);
+  let r = await api(token, `/api/v1/shows/awards2/avatars/${C}`, { 'If-None-Match': etag1 });
+  assert.equal(r.status, 200);
+  assert.notEqual(r.headers.get('etag'), etag1);
+  let rec = (await r.json()).profiles[0];
+  assert.equal(rec.revision, 2);
+  assert.equal(rec.movement.walk, 'walk_confident');
+  // a single slot without a preset is a profile too
+  j = await (await call(viewerC, 'POST', '/me/publish', { appearance: app, movement: { version: 1, speech: 'speech_expressive' } })).json();
+  assert.equal(j.published.revision, 3);
+  assert.deepEqual(j.published.movement, { version: 1, speech: 'speech_expressive' });
+  // back to "the show picks": the movement leaves the record, which is a change as well
+  j = await (await call(viewerC, 'POST', '/me/publish', { appearance: app })).json();
+  assert.equal(j.changed, true);
+  assert.equal(j.published.revision, 4);
+  assert.equal(j.published.movement, null);
+  rec = (await (await api(token, `/api/v1/shows/awards2/avatars/${C}`)).json()).profiles[0];
+  assert.deepEqual(Object.keys(rec), PRE48_KEYS);
+  j = await (await call(viewerC, 'POST', '/me/publish', { appearance: app, movement: null })).json();
+  assert.equal(j.changed, false);
+  assert.equal(j.published.revision, 4);
+});
+
+test('movement: unknown ids, presets, fields and versions are dropped with a warning, never refused', async () => {
+  const app = fixture.profiles[0].appearance;
+  let r = await call(viewerC, 'POST', '/me/publish', { appearance: app, movement: { version: 1, preset: 'moonwalker', walk: 'walk_energetic', sit: 'sit_on_the_floor', clapSeated: 7, dance: 'x' } });
+  let j = await r.json();
+  assert.equal(r.status, 200, JSON.stringify(j));
+  assert.equal(j.changed, true);
+  assert.deepEqual(j.published.movement, { version: 1, walk: 'walk_energetic' });
+  const codes = j.warnings.map((w) => w.code);
+  assert.deepEqual(codes.sort(), ['movement-unknown-field', 'movement-unknown-id', 'movement-unknown-id', 'movement-unknown-preset']);
+  for (const w of j.warnings) { assert.ok(w.en && w.ar, 'bilingual'); assert.ok(!/sit_on_the_floor|moonwalker/.test(w.en + w.ar), 'the unknown value is not echoed'); }
+  assert.deepEqual(j.warnings.filter((w) => w.code === 'movement-unknown-id').map((w) => w.path).sort(), ['movement.clapSeated', 'movement.sit']);
+  const rec = (await (await api(token, `/api/v1/shows/awards2/avatars/${C}`)).json()).profiles[0];
+  assert.deepEqual(rec.movement, { version: 1, walk: 'walk_energetic' });
+  assert.equal(validateRecord(rec, catalog, { expectShowId: 'awards2' }).warnings.length, 0);
+  // nothing usable left = no movement at all (never an error)
+  for (const [movement, code] of [[{ version: 99, walk: 'walk_calm' }, 'movement-version'], ['fast', 'movement-type'], [['walk_calm'], 'movement-type'], [{ version: 1, walk: '../../etc/passwd' }, 'movement-unknown-id']]) {
+    r = await call(viewerC, 'PUT', '/me/draft', { appearance: app, movement });
+    j = await r.json();
+    assert.equal(r.status, 200, code);
+    assert.equal(j.draft.movement, null, code);
+    assert.deepEqual(j.warnings.map((w) => w.code), [code]);
+  }
+  // a bad appearance is still refused, with or without a movement
+  r = await call(viewerC, 'POST', '/me/publish', { appearance: { ...app, body: 'nobody' }, movement: fromPreset('easy') });
+  assert.equal(r.status, 422);
+});
+
+test('a record published without a movement is stored and served exactly as before 4.8', async () => {
+  const me = await (await call(viewerA, 'GET', '/me')).json();
+  assert.equal(me.published.revision, 2);
+  assert.equal(me.published.movement, null);
+  let r = await api(token, `/api/v1/shows/awards2/avatars/${A}`);
+  const etag = r.headers.get('etag');
+  const text = recordText(await r.text());
+  const rec = JSON.parse(text);
+  assert.deepEqual(Object.keys(rec), PRE48_KEYS);
+  assert.ok(!text.includes('movement'));
+  assert.equal(JSON.stringify(validateRecord(rec, catalog, { expectShowId: 'awards2' }).record), text);
+  // working on a movement in the draft does not touch what is published
+  r = await call(viewerA, 'PUT', '/me/draft', { appearance: me.published.appearance, movement: fromPreset('energetic') });
+  assert.equal(r.status, 200);
+  r = await api(token, `/api/v1/shows/awards2/avatars/${A}`);
+  assert.equal(r.headers.get('etag'), etag);
+  assert.equal(recordText(await r.text()), text);
+  // the same look again, still without a movement: nothing changed, no new revision
+  const j = await (await call(viewerA, 'POST', '/me/publish', { appearance: me.published.appearance })).json();
+  assert.equal(j.changed, false);
+  assert.equal(j.published.revision, 2);
+  assert.equal(recordText(await (await api(token, `/api/v1/shows/awards2/avatars/${A}`)).text()), text);
 });
 
 test('revoked token stops working', async () => {
