@@ -811,6 +811,14 @@ const STILLS = {
   pose: '<circle cx="24" cy="25" r="7"/><path d="M11 50c2-9 6-13 13-13s11 4 13 13M6 14V8h6M42 14V8h-6M6 50v6h6M42 50v6h-6"/>',
   speech: '<circle cx="19" cy="21" r="8"/><path d="M5 55c2-10 7-15 14-15s12 5 14 15M40 30v-8a3 3 0 0 0-6 0v8a3 3 0 0 0 6 0ZM31 30a6 6 0 0 0 12 0M37 36v6"/>',
 };
+// the walks are what the four personality cards show: each gets a drawing of its own (posture, stride, arms)
+const WALK_STILLS = {
+  walk_formal: '<circle cx="24" cy="10" r="5"/><path d="M24 16v20M24 36l-5 19M24 36l5 19M24 20l-4 14M24 20l4 14"/>',
+  walk_calm: '<circle cx="24" cy="11" r="5"/><path d="M24 17v19M24 36l-3 19M24 36l4 18M24 21l-5 9 5 4M24 21l5 9-5 4"/>',
+  walk_confident: '<circle cx="25" cy="9" r="5"/><path d="M24.5 15 22 35M22 35l-9 20M22 35l10 19M24 19l-9 11M24 19l10 10"/>',
+  walk_energetic: '<circle cx="30" cy="11" r="5"/><path d="M28.5 17 22 35M22 35l-9 14-5 3M22 35l9 8-1 12M27 20l-8 4-1-7M27 20l8 6 5-5M6 24h5M4 30h6"/>',
+  walk_easy: '<circle cx="26" cy="11" r="5"/><path d="M25.5 17c-1.5 6-2.5 12-2.5 19M23 36l-6 18M23 36l7 9v10M25 20l-5 9 2 6M25 20l7 8 1 7"/>',
+};
 const SPRITES = new Map();   // option id → { frames } once its sheet has loaded · false = no sheet · 'loading'
 const spriteUrl = (id) => v(`/img/motion/${id}.webp`);
 function showSprite(box, id) {
@@ -824,7 +832,7 @@ function showSprite(box, id) {
 }
 function sprite(id, slotId) {
   const box = el('div', { class: 'mv-thumb', 'data-sprite': id, 'aria-hidden': 'true' });
-  box.innerHTML = `<svg viewBox="0 0 48 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${STILLS[slotId] || STILLS.walk}</svg>`;
+  box.innerHTML = `<svg viewBox="0 0 48 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${WALK_STILLS[id] || STILLS[slotId] || STILLS.walk}</svg>`;
   const known = SPRITES.get(id);
   if (known && known !== 'loading') showSprite(box, id);
   else if (known === undefined) {
