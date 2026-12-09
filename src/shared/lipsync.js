@@ -40,6 +40,7 @@ const K = MOUTH_SHAPES.length;
 const JAW = MOUTH_SHAPES.indexOf('jawOpen');
 const RND = MOUTH_SHAPES.indexOf('mouthO');
 const WIDE = MOUTH_SHAPES.indexOf('mouthE');
+const CLOSE = MOUTH_SHAPES.indexOf('mouthClose');
 
 /** The numbers that shape the motion (seconds, weight units per second). */
 export const TUNING = Object.freeze({
@@ -378,10 +379,10 @@ class Fft {
 
 /** Turns windows of PCM (or an analyser's spectrum) into { db, bands[7] }. One instance per sample rate. */
 class FrameAnalyser {
-  constructor(sampleRate) {
+  /** `size`: window length in samples (a power of two); default = the first one of at least 20 ms. */
+  constructor(sampleRate, size) {
     this.sampleRate = sampleRate;
-    let n = 256;
-    while (n < sampleRate * 0.02) n <<= 1;          // 1024 at 44.1 / 48 kHz, 512 at 16 – 24 kHz
+    let n = size || FrameAnalyser.sizeFor(sampleRate);
     this.size = n;
     this.fft = new Fft(n);
     this.window = new Float64Array(n);
@@ -391,6 +392,11 @@ class FrameAnalyser {
     this.binEdges = bandBins(n / 2, sampleRate / 2);
     this.bands = new Float64Array(NB);
     this.db = DB_FLOOR;
+  }
+  static sizeFor(sampleRate) {
+    let n = 256;
+    while (n < sampleRate * 0.02) n <<= 1;          // 1024 at 44.1 / 48 kHz, 512 at 16 – 24 kHz
+    return n;
   }
   /** `get(i)` returns sample i of the window (0 … size−1). */
   fromSamples(get) {
@@ -577,12 +583,14 @@ export function cuesOf(track) {
  *   const live = new Live({ sampleRate: ctx.sampleRate });
  *   live.feedSpectrum(dbBins, dt)   AnalyserNode.getFloatFrequencyData (smoothingTimeConstant = 0), once per tick
  *   live.feedSnapshot(samples, dt)  AnalyserNode.getFloatTimeDomainData, once per tick
+ *                                   (both: fftSize 1024 or more at 44.1 / 48 kHz — a shorter window cannot tell a
+ *                                   voice bar from a vowel, so the jaw still moves but the lips do not close)
  *   live.feedPcm(block)             contiguous PCM blocks of any size (worklet, decoder)
  *   live.value(style)               → { jawOpen, mouthO, mouthE, mouthClose, mouthFV, energy, phrase }
  *   live.reset()                    on pause / seek / stop / a new source: the mouth is at rest at once
  *
  * @param {{ sampleRate:number, refDb?:number }} opts  `refDb`: the channel's speech level (dBFS) if known; otherwise
- *        it is learned from the loudest voiced sound so far (starting at −30 dBFS, never below −50).
+ *        it is learned from the loudest voiced sound so far (starting at −30 dBFS, never below −42).
  */
 export class Live {
   constructor(opts = {}) {
@@ -590,31 +598,31 @@ export class Live {
     this.fixedRef = Number.isFinite(opts.refDb) ? opts.refDb : null;
     this._fa = new Map();
     this._bands = new Float64Array(NB);
-    this._ring = null; this._ringPos = 0; this._ringFill = 0; this._sinceHop = 0;
+    this._size = FrameAnalyser.sizeFor(this.sampleRate);
+    this._ring = null; this._ringPos = 0; this._sinceHop = 0;
     this.reset();
   }
   reset() {
     this.w = new Float64Array(K);
     this.energy = 0; this.phrase = -1; this._phrases = 0;
     this.ref = this.fixedRef ?? -30;
-    this._kind = SND.SIL; this._kindFor = 0; this._silFor = 1; this._x32 = 0; this._holdClose = 0; this._closing = 0;
+    this._kind = SND.SIL; this._kindFor = 0; this._silFor = 1; this._x32 = 0; this._holdClose = 0;
     this._target = new Float64Array(K); this._in = 0.1; this._out = 0.1;
-    if (this._ring) { this._ring.fill(0); this._ringFill = 0; this._sinceHop = 0; }
+    if (this._ring) { this._ring.fill(0); this._sinceHop = 0; }
     return this;
   }
   _analyser(size) {
     let fa = this._fa.get(size);
-    if (!fa) { fa = new FrameAnalyser(this.sampleRate); if (fa.size !== size) fa = sizedAnalyser(this.sampleRate, size); this._fa.set(size, fa); }
+    if (!fa) { fa = new FrameAnalyser(this.sampleRate, size); this._fa.set(size, fa); }
     return fa;
   }
   /** Contiguous PCM (Float32Array, any block size). */
   feedPcm(block) {
-    const fa = this._analyser(new FrameAnalyser(this.sampleRate).size), size = fa.size;
-    if (!this._ring || this._ring.length !== size) { this._ring = new Float32Array(size); this._ringPos = 0; this._ringFill = 0; this._sinceHop = 0; }
+    const fa = this._analyser(this._size), size = fa.size;
+    if (!this._ring) { this._ring = new Float32Array(size); this._ringPos = 0; this._sinceHop = 0; }
     const hop = Math.round(this.sampleRate * FRAME_SECONDS), ring = this._ring;
     for (let i = 0; i < block.length; i++) {
       ring[this._ringPos] = block[i]; this._ringPos = (this._ringPos + 1) % size;
-      if (this._ringFill < size) this._ringFill++;
       if (++this._sinceHop >= hop) {
         this._sinceHop = 0;
         const pos = this._ringPos;
@@ -672,7 +680,7 @@ export class Live {
       if (speechNear && this._kindFor <= ANALYSIS.noiseMax && (k !== SND.FF || this._kindFor >= ANALYSIS.fricativeMin)) { id = SND_ID[k]; gain = k === SND.FF ? 0.8 : 1; }
       else if (k === SND.FF && speechNear && this._kindFor < ANALYSIS.fricativeMin) { id = 'DD'; gain = 0.7; }
     } else if (this._silFor < 0.08 && this.phrase >= 0) { id = 'DD'; gain = 0.7; }       // probably a stop: stay nearly closed, not at rest yet
-    if (this._holdClose > 0 && id !== 'PP') { this._holdClose -= dt; if (this._holdClose > 0 && this.w[MOUTH_SHAPES.indexOf('mouthClose')] > 0.5) { id = 'PP'; gain = 1; } }
+    if (this._holdClose > 0 && id !== 'PP') { this._holdClose -= dt; if (this._holdClose > 0 && this.w[CLOSE] > 0.5) { id = 'PP'; gain = 1; } }
     const v = VISEMES[id], tgt = this._target;
     const closure = v.hold > 0;
     for (let i = 0; i < K; i++) tgt[i] = v.w[i] * (i === JAW || i === RND || i === WIDE ? (closure ? 1 : gain) : Math.min(1, gain));
@@ -694,12 +702,4 @@ export class Live {
     out.energy = this.energy; out.phrase = this.phrase;
     return out;
   }
-}
-function sizedAnalyser(sampleRate, size) {
-  const fa = Object.create(FrameAnalyser.prototype);
-  fa.sampleRate = sampleRate; fa.size = size; fa.fft = new Fft(size); fa.window = new Float64Array(size);
-  let ws = 0;
-  for (let i = 0; i < size; i++) { fa.window[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * (i + 0.5)) / size); ws += fa.window[i] * fa.window[i]; }
-  fa.norm = 2 / (size * ws); fa.binEdges = bandBins(size / 2, sampleRate / 2); fa.bands = new Float64Array(NB); fa.db = DB_FLOOR;
-  return fa;
 }
