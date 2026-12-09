@@ -3,6 +3,7 @@ import { initChrome, request, toast, dialog, signinUrl, twitchIcon, BUILD, v } f
 import { t, label, lang, onLang, formatTime } from './i18n.js';
 import { validateAppearance, defaultAppearance, stableStringify } from '../../src/shared/avatarSchema.js';
 import { MORPH_ENDS, SHAPES, SHAPE_STRENGTH, FEATURES, FACES, faceValues, EXTRA_COLORS, LOOKS, applyLook, wearsLook, isCostume, GAME_SETS, SET_FAMILIES, applySet, wearsSet, BEARD_ENDS, coversNeck } from './presets.js';
+import { SLOTS, OPTIONS, PRESETS, SPEECH_SAMPLE, MOVEMENT_VERSION, option as mvOption, preset as mvPreset, allowed as mvAllowed, validateMovement, resolveMovement, fromPreset, matchesPreset, motionCatalogJson } from '../../src/shared/motionCatalog.js';
 
 const LOCAL_KEY = 'aw2.studio.v1';
 const $ = (s, r = document) => r.querySelector(s);
@@ -28,24 +29,30 @@ const ICONS = {
   hair: '<path d="M5 13c0-5 3-8.5 7-8.5s7 3.5 7 8.5"/><path d="M5 13c1.5-2.5 4-4 7-4.5M19 13c-1-2-2.6-3.3-4.5-4"/><path d="M6.5 13.5v5M17.5 13.5v5"/>',
   outfit: '<path d="M9 3.5 12 6l3-2.5 4.5 2.5-1.5 4.5-2-1v11h-8v-11l-2 1L4.5 6 9 3.5Z"/>',
   extras: '<circle cx="7" cy="13" r="3.2"/><circle cx="17" cy="13" r="3.2"/><path d="M10.2 12.5c1.2-.8 2.4-.8 3.6 0M3.8 12 2.5 9.5M20.2 12l1.3-2.5"/>',
+  motion: '<circle cx="13.5" cy="4.3" r="2.2"/><path d="M13 8.2 10.8 14l3.2 2.6.8 4.9M10.8 14l-2.6 6.5M13 8.2 9.2 10l-1.4 3.2M13 8.2l3.2 2.8 2.8.4"/><path d="M3.5 9.5h2.6M2.5 13h2.6" opacity=".55"/>',
 };
-const TABS = ['body', 'face', 'skin', 'hair', 'outfit', 'extras'];
+const TABS = ['body', 'face', 'skin', 'hair', 'outfit', 'extras', 'motion'];
 // the camera follows the tab: face work is done close up
-const TAB_VIEW = { body: 'body', face: 'head', skin: 'head', hair: 'head', outfit: 'body', extras: 'head' };
+const TAB_VIEW = { body: 'body', face: 'head', skin: 'head', hair: 'head', outfit: 'body', extras: 'head', motion: 'body' };
 
 // ------------------------------------------------------------------------------------------------- state
 const S = {
   catalog: null, kit: null, view: null, me: { user: null },
   app: null,                 // the appearance being edited (always valid & canonical)
-  published: null,           // { revision, updatedAt, appearance } | null
+  mov: null,                 // the movement profile being edited (valid & canonical), or null = the show picks everything
+  published: null,           // { revision, updatedAt, appearance, movement } | null
   memory: {},                // base → last appearance used with that base (switching back restores it)
   tab: 'body',
   openFeature: 'faces',      // the open section of the face tab
+  openSlot: null,            // the open section of the movement tab
   fineTune: new Set(),       // face sections showing their sliders
   moreColors: new Set(),     // colour slots showing the extra colours
-  undo: [], redo: [],        // earlier / undone appearances
-  liveStart: null,           // the appearance before a slider drag began
+  undo: [], redo: [],        // earlier / undone designs: { app, mov }
+  liveStart: null,           // the design before a slider drag began
   saving: null, publishing: false,
+  stage: null, stageLoading: null,   // the motion player (web/js/motion, or its stand-in), loaded when the movement tab opens
+  play: { mode: 'idle', paused: false, moment: null, slot: null, option: null },   // what the player is showing
+  speechCam: 'close',        // «تجربة الكلام» starts close enough to judge the lips
 };
 const cat = {};
 
@@ -71,12 +78,16 @@ async function boot() {
     cat[k] = new Map((catalog[k] || []).map((x) => [x.id, x]));
   }
   S.published = S.me.published || null;
-  S.app = pickStart();
+  ({ app: S.app, mov: S.mov } = pickStart());
+  // /studio?tab=motion (or #motion) opens a tab directly
+  const wanted = new URLSearchParams(location.search).get('tab') || location.hash.slice(1);
+  if (TABS.includes(wanted)) S.tab = wanted;
 
   buildTabs();
   renderPanel();
   renderStatus();
-  onLang(() => { buildTabs(); renderPanel(); renderStatus(); });
+  onLang(() => { buildTabs(); renderPanel(); renderStatus(); renderPlay(); });
+  initPlayBar();
   $('[data-publish]').addEventListener('click', publish);
   $('[data-undo]').addEventListener('click', undo);
   $('[data-redo]').addEventListener('click', redo);
@@ -97,6 +108,7 @@ async function boot() {
     S.view = new AvatarView(canvas, { kit, catalog, version: BUILD, onProgress: (f) => { bar.style.width = `${Math.round(f * 100)}%`; } });
     await S.view.setAppearance(S.app);
     loader.classList.add('done');
+    if (S.tab === 'motion') ensureStage();
   } catch (err) {
     console.error(err);
     loader.querySelector('.box').textContent = err?.message === 'webgl2' ? t('webgl.fail') : t('load.fail');
@@ -112,35 +124,46 @@ async function boot() {
   window.addEventListener('beforeunload', () => saveLocal());
 }
 
-/** Where editing starts: the newest of this browser's draft, the server draft and the published look. */
+/** Where editing starts: the newest of this browser's draft, the server draft and the published design
+ *  (the appearance and the movement profile always come from the same one). */
 function pickStart() {
   let local = null;
   try { local = JSON.parse(localStorage.getItem(LOCAL_KEY) || 'null'); } catch {}
   const cands = [];
-  if (local?.appearance) cands.push({ app: local.appearance, at: Date.parse(local.savedAt) || 0 });
-  if (S.me.draft?.appearance) cands.push({ app: S.me.draft.appearance, at: Date.parse(S.me.draft.updatedAt) || 0 });
-  if (S.me.published?.appearance) cands.push({ app: S.me.published.appearance, at: Date.parse(S.me.published.updatedAt) || 0 });
+  if (local?.appearance) cands.push({ app: local.appearance, mov: local.movement, at: Date.parse(local.savedAt) || 0 });
+  if (S.me.draft?.appearance) cands.push({ app: S.me.draft.appearance, mov: S.me.draft.movement, at: Date.parse(S.me.draft.updatedAt) || 0 });
+  if (S.me.published?.appearance) cands.push({ app: S.me.published.appearance, mov: S.me.published.movement, at: Date.parse(S.me.published.updatedAt) || 0 });
   cands.sort((a, b) => b.at - a.at);
-  for (const c of cands) { const n = normalise(c.app); if (n) return n; }
-  return defaultAppearance(S.catalog, 'M');
+  for (const c of cands) { const n = normalise(c.app); if (n) return { app: n, mov: validateMovement(c.mov).movement }; }
+  return { app: defaultAppearance(S.catalog, 'M'), mov: null };
 }
 
 // ------------------------------------------------------------------------------------------------- edits
+// One history for the whole design: a step back takes back the last change, whether it was a colour or a walk.
+const snap = () => ({ app: S.app, mov: S.mov });
+const sameDesign = (a, b) => stableStringify(a.app) === stableStringify(b.app) && stableStringify(a.mov) === stableStringify(b.mov);
+function remember(before) {
+  if (sameDesign(before, snap())) return;
+  S.undo.push(before);
+  if (S.undo.length > 100) S.undo.shift();
+  S.redo = [];
+}
+
 /** Apply an edit. `live` = while a slider moves: update the view only, re-render nothing. */
 function commit(next, { live = false, rerender = true } = {}) {
   const n = normalise(next);
   if (!n) { toast(t('pub.invalid', { msg: validateAppearance(next, S.catalog).errors[0]?.[lang()] || '' }), 'bad'); return; }
-  const before = S.liveStart || S.app;
-  if (live) S.liveStart ||= S.app;
+  const before = S.liveStart || snap();
+  if (live) S.liveStart ||= snap();
+  const swapsBefore = swapCount(before.app);
   S.app = n;
   S.view?.setAppearance(n);
   if (live) return;
   S.liveStart = null;
-  if (stableStringify(before) !== stableStringify(n)) {
-    S.undo.push(before);
-    if (S.undo.length > 100) S.undo.shift();
-    S.redo = [];
-  }
+  remember(before);
+  syncStage();
+  // the outfit never deletes a movement choice: it is kept, and the viewer is told once what happens instead
+  if (S.tab !== 'motion' && swapsBefore === 0 && swapCount(n) > 0) toast(t('mv.outfitSwap'), 'ok', 7000);
   renderHistory();
   if (rerender) renderPanel();
   renderStatus();
@@ -148,13 +171,24 @@ function commit(next, { live = false, rerender = true } = {}) {
 }
 const edit = (fn, opts) => { const a = clone(S.app); fn(a); commit(a, opts); };
 
-function restore(app) {
-  S.app = app;
-  S.view?.setAppearance(app);
+/** Apply a change of the movement profile (`null` = nothing chosen: the show picks). */
+function commitMovement(next) {
+  const before = snap();
+  S.mov = next ? validateMovement(next).movement : null;
+  remember(before);
+  syncStage();
+  renderHistory(); renderPanel(); renderStatus(); scheduleSave();
+}
+
+function restore(design) {
+  S.app = design.app;
+  S.mov = design.mov;
+  S.view?.setAppearance(S.app);
+  syncStage();
   renderPanel(); renderStatus(); renderHistory(); scheduleSave();
 }
-function undo() { if (!S.undo.length) return; S.redo.push(S.app); restore(S.undo.pop()); }
-function redo() { if (!S.redo.length) return; S.undo.push(S.app); restore(S.redo.pop()); }
+function undo() { if (!S.undo.length) return; S.redo.push(snap()); restore(S.undo.pop()); }
+function redo() { if (!S.redo.length) return; S.undo.push(snap()); restore(S.redo.pop()); }
 function renderHistory() {
   const u = $('[data-undo]'), r = $('[data-redo]');
   if (u) u.disabled = !S.undo.length;
@@ -162,8 +196,12 @@ function renderHistory() {
 }
 
 function setView(view) {
-  for (const o of document.querySelectorAll('[data-view]')) o.setAttribute('aria-pressed', String(o.dataset.view === view));
   if (S.view && S.view.view !== view) S.view.setView(view);
+  syncViewButtons(view);
+}
+/** The «كامل / الوجه» buttons show the framing in use, also when the motion player chose it. */
+function syncViewButtons(view = S.view?.view) {
+  for (const o of document.querySelectorAll('[data-view]')) o.setAttribute('aria-pressed', String(o.dataset.view === view));
 }
 
 function setBase(base) {
@@ -191,7 +229,7 @@ const layersOf = (outfitId) => cat.outfits.get(outfitId)?.layers || [];
 function editWithUndo(fn, message) {
   const before = clone(S.app);
   edit(fn);
-  if (message) toast(message, 'ok', 7000, { label: t('hist.undo'), onClick: () => { if (stableStringify(S.undo[S.undo.length - 1]) === stableStringify(before)) undo(); else { S.undo.push(S.app); restore(before); } } });
+  if (message) toast(message, 'ok', 7000, { label: t('hist.undo'), onClick: () => { if (stableStringify(S.undo[S.undo.length - 1]?.app) === stableStringify(before)) undo(); else { S.undo.push(snap()); restore({ app: before, mov: S.mov }); } } });
 }
 
 function setOutfit(id) {
@@ -270,11 +308,20 @@ function buildTabs() {
   box.textContent = '';
   for (const id of TABS) {
     if (id === 'extras' && !S.catalog.accessories.length) continue;
-    const b = el('button', { class: 'tab', role: 'tab', type: 'button', 'aria-selected': String(S.tab === id), onclick: () => { S.tab = id; buildTabs(); renderPanel(); $('[data-panel]').scrollTop = 0; setView(TAB_VIEW[id]); } });
+    const b = el('button', { class: `tab${id === 'motion' ? ' tab-motion' : ''}`, role: 'tab', type: 'button', 'aria-selected': String(S.tab === id), onclick: () => openTab(id) });
     b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[id]}</svg>`;
     b.append(el('span', { text: t(`tab.${id}`) }));
     box.append(b);
   }
+}
+
+function openTab(id) {
+  if (S.tab === id) return;
+  if (S.tab === 'motion') stopPlayback();      // leaving the movement tab: the character goes back to the still studio pose
+  S.tab = id;
+  buildTabs(); renderPanel(); renderPlay();
+  $('[data-panel]').scrollTop = 0;
+  setView(TAB_VIEW[id]);
 }
 
 function renderPanel() {
@@ -282,7 +329,7 @@ function renderPanel() {
   const scroll = box.scrollTop;
   box.textContent = '';
   if (!S.me.user && S.tab === 'body') box.append(signinCard());
-  ({ body: tabBody, face: tabFace, skin: tabSkin, hair: tabHair, outfit: tabOutfit, extras: tabExtras })[S.tab](box);
+  ({ body: tabBody, face: tabFace, skin: tabSkin, hair: tabHair, outfit: tabOutfit, extras: tabExtras, motion: tabMotion })[S.tab](box);
   box.scrollTop = scroll;
 }
 
@@ -698,8 +745,380 @@ function profileButton() {
     onclick: () => { S.profile = !on; S.view?.setAngle(S.profile ? 90 : 0); renderPanel(); } });
 }
 
+// ------------------------------------------------------------------------------------------------- «الحركة والتعبير»
+// The movement profile (AVATAR_CONTRACT.md section 3b). Names, hints, personalities and every rule come from the
+// motion catalog (src/shared/motionCatalog.js): this file draws them and never keeps an id of its own. A choice is a
+// preference; the outfit may replace it (shown, never deleted), and nothing chosen = the show picks.
+
+/** What the outfit allows — the same three rules as the show (src/shared/celebrate.js `outfitTraits`). */
+const outfitTraits = (app = S.app) => {
+  const id = app?.clothing?.outfit?.id || '';
+  return { long: /^(thobe|abaya|gown|wizard)/.test(id), cloak: /bisht/.test(id), jacket: /^(suit|tux|blazer)/.test(id) };
+};
+const mvName = (o) => (o ? (lang() === 'ar' ? o.ar : o.en) || o.id : '');
+const mvHint = (o) => (o && lang() === 'ar' ? o.hintAr || '' : '');
+/** A name inside a sentence: «…» (“…” in English), unless the name brings its own marks («أنا؟»). */
+const quoted = (o) => { const n = mvName(o); return /^[«“"]/.test(n) ? n : lang() === 'ar' ? `«${n}»` : `“${n}”`; };
+/** What will really play: every chosen slot against the outfit (`fill` = with the preview defaults where nothing is chosen). */
+const resolved = (app = S.app, fill = false) => resolveMovement(S.mov, outfitTraits(app), { fill });
+/** How many of the viewer's choices the outfit replaces. */
+const swapCount = (app = S.app) => (S.mov ? Object.values(resolved(app)).filter((r) => r.chosen && r.why !== 'chosen').length : 0);
+/** Why this outfit cannot do an option, in words. */
+function whyNot(o, c) {
+  const n = o?.needs || {};
+  if (n.long === false && c.long) return t('mv.need.notLong');
+  if (n.cloak === false && c.cloak) return t('mv.need.notCloak');
+  if (n.jacket === true && !c.jacket) return t('mv.need.jacket');
+  if (n.cloak === true && !c.cloak) return t('mv.need.cloak');
+  return t('mv.need.other');
+}
+
+const SLOT = Object.fromEntries(SLOTS.map((s) => [s.id, s]));
+// the ceremony in four acts: the order the viewer lives it
+const PHASES = [
+  { id: 'arrive', slots: ['walk'] },
+  { id: 'seat', slots: ['sit', 'listen', 'clapSeated', 'clapStanding'] },
+  { id: 'win', slots: ['hearName', 'rise', 'greet'] },
+  { id: 'stage', slots: ['trophy', 'speech', 'pose'] },
+];
+const DEFAULT_MOMENTS = ['enter', 'toSeat', 'sit', 'applaud', 'hear', 'stand', 'toMic', 'trophy', 'speak', 'pose'].map((id) => ({ id }));
+const moments = () => (Array.isArray(S.stage?.moments) && S.stage.moments.length ? S.stage.moments.map((m) => (typeof m === 'string' ? { id: m } : m)) : DEFAULT_MOMENTS);
+const momentName = (m) => { const k = `moment.${m.id}`; const s = t(k); return s === k ? m.ar || m.id : s; };
+
+const PLAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.3v13.4a1 1 0 0 0 1.52.86l10.9-6.7a1 1 0 0 0 0-1.72L9.52 4.44A1 1 0 0 0 8 5.3Z"/></svg>';
+const PAUSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>';
+const MIC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';
+function iconBtn(cls, icon, text, onclick, props = {}) {
+  const b = el('button', { class: cls, type: 'button', onclick, ...props });
+  b.innerHTML = icon;
+  b.append(el('span', { text }));
+  return b;
+}
+
+// ---- animated thumbnails: one sprite sheet per option (/img/motion/<optionId>.webp, frames of 3:4 in one row), played
+//      with CSS steps(). Until a sheet exists the card shows a still line drawing of the moment.
+const STILLS = {
+  walk: '<circle cx="26" cy="11" r="5"/><path d="M25 17 22 36M22 36l-7 18M22 36l8 8 1 11M25 20l-8 7-2 8M25 20l8 6 5 1"/>',
+  sit: '<circle cx="21" cy="13" r="5"/><path d="M21 19v19h13v16M21 25l8 7h6M12 22v32M12 40h9"/>',
+  listen: '<circle cx="21" cy="22" r="8"/><path d="M7 54c2-10 7-15 14-15s12 5 14 15M35 15c2.4 2 3.6 4.300 3.600 7s-1.200 5-3.600 7M40 10c3.700 3.400 5.500 7.400 5.500 12s-1.800 8.600-5.500 12"/>',
+  clapSeated: '<circle cx="21" cy="13" r="5"/><path d="M21 19v19h13v16M21 24l9 7 5-5M21 24l10 3 4-1M12 22v32M12 40h9M40 18l3-3M41 24h4"/>',
+  clapStanding: '<circle cx="22" cy="10" r="5"/><path d="M22 16v22M22 38l-5 18M22 38l5 18M22 21l9 7 5-6M22 21l10 2 4-1M41 14l3-3M42 21h4"/>',
+  hearName: '<circle cx="21" cy="25" r="8"/><path d="M7 57c2-10 7-15 14-15s12 5 14 15M39 7v10M39 22.500v.5M31 6l2 3.500M47 6l-2 3.500"/>',
+  rise: '<circle cx="22" cy="14" r="5"/><path d="M21 20 18 36l12 3v15M21 24l9 6M10 30v24M10 42h9M40 27V10M35 15l5-5 5 5"/>',
+  greet: '<circle cx="22" cy="12" r="5"/><path d="M22 18v21M22 39l-5 17M22 39l5 17M22 23l-8 9M22 23l9-5 3-10M39 5l3-2M41 11h4"/>',
+  trophy: '<path d="M16 12h16v9a8 8 0 0 1-16 0v-9ZM16 15h-5c0 6 2 9 6 9.500M32 15h5c0 6-2 9-6 9.500M24 29v8M19 37h10v7H19zM16 48h16"/>',
+  pose: '<circle cx="24" cy="25" r="7"/><path d="M11 50c2-9 6-13 13-13s11 4 13 13M6 14V8h6M42 14V8h-6M6 50v6h6M42 50v6h-6"/>',
+  speech: '<circle cx="19" cy="21" r="8"/><path d="M5 55c2-10 7-15 14-15s12 5 14 15M40 30v-8a3 3 0 0 0-6 0v8a3 3 0 0 0 6 0ZM31 30a6 6 0 0 0 12 0M37 36v6"/>',
+};
+const SPRITES = new Map();   // option id → { frames } once its sheet has loaded · false = no sheet · 'loading'
+const spriteUrl = (id) => v(`/img/motion/${id}.webp`);
+function showSprite(box, id) {
+  const n = SPRITES.get(id).frames;
+  box.classList.add('has-sheet');
+  box.style.backgroundImage = `url("${spriteUrl(id)}")`;
+  box.style.backgroundSize = `${n * 100}% 100%`;
+  box.style.setProperty('--mv-end', `${(100 * n) / (n - 1)}%`);
+  box.style.setProperty('--mv-still', `${(100 * Math.floor(n / 3)) / (n - 1)}%`);   // the frame shown when motion is reduced
+  box.style.animation = `mv-sprite ${(n / 10).toFixed(2)}s steps(${n}) infinite`;
+}
+function sprite(id, slotId) {
+  const box = el('div', { class: 'mv-thumb', 'data-sprite': id, 'aria-hidden': 'true' });
+  box.innerHTML = `<svg viewBox="0 0 48 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${STILLS[slotId] || STILLS.walk}</svg>`;
+  const known = SPRITES.get(id);
+  if (known && known !== 'loading') showSprite(box, id);
+  else if (known === undefined) {
+    SPRITES.set(id, 'loading');
+    const img = new Image();
+    img.onload = () => {
+      const frames = Math.round((img.naturalWidth / img.naturalHeight) * (4 / 3));
+      if (!(frames >= 2)) { SPRITES.set(id, false); return; }
+      SPRITES.set(id, { frames });
+      for (const b of document.querySelectorAll(`[data-sprite="${id}"]`)) showSprite(b, id);
+    };
+    img.onerror = () => SPRITES.set(id, false);
+    img.src = spriteUrl(id);
+  }
+  return box;
+}
+
+// ---- the player (stream webrt's MotionStage on the studio's own AvatarView; a stand-in with the same interface otherwise)
+let playSeq = 0;
+const IDLE = { mode: 'idle', paused: false, moment: null, slot: null, option: null };
+function setPlay(patch) { Object.assign(S.play, patch); renderPlay(); }
+function syncStage() {
+  if (!S.stage) return;
+  try { S.stage.setAppearanceTraits(outfitTraits()); S.stage.setMovement(S.mov); } catch (e) { console.error(e); }
+}
+function ensureStage() {
+  if (S.stage || !S.view) return Promise.resolve(S.stage);
+  S.stageLoading ||= (async () => {
+    const opts = { motion: motionCatalogJson(), clipsUrl: v('/catalog/motion/clips.json'), speechRoot: '/catalog/motion/' };
+    const stub = () => import('./motion-stub.js');
+    let stage = null;
+    try {
+      const mod = await import('aw2:motion');          // scripts/build.mjs: the real player when it exists, else the stand-in
+      stage = new mod.MotionStage(S.view, opts);
+      if (stage.ready && typeof stage.ready.then === 'function') await stage.ready;
+    } catch (e) {
+      console.error('[studio] the motion player could not start; using the stand-in', e);
+      try { stage?.stop?.(); } catch {}
+      stage = new (await stub()).MotionStage(S.view, opts);
+    }
+    stage.on('moment', (e) => { syncViewButtons(); const id = typeof e === 'string' ? e : e?.id; if (id && S.play.mode === 'sequence' && S.play.moment !== id) setPlay({ moment: id }); });
+    stage.on('progress', (e) => {
+      const f = typeof e === 'number' ? e : e?.fraction ?? (e?.duration ? e.t / e.duration : 0);
+      const bar = $('[data-play-progress]');
+      if (bar) bar.style.width = `${Math.max(0, Math.min(1, f || 0)) * 100}%`;
+    });
+    stage.on('end', (e) => { if (S.play.mode !== 'idle' && S.play.mode !== 'preview' && (!e?.mode || e.mode === S.play.mode)) setPlay(IDLE); });
+    stage.on('state', (e) => { syncViewButtons(); if (e && typeof e.paused === 'boolean' && S.play.mode !== 'idle' && e.paused !== S.play.paused) setPlay({ paused: e.paused }); });
+    S.stage = stage;
+    syncStage();
+    if (S.tab === 'motion') { renderPanel(); renderPlay(); }
+    return stage;
+  })();
+  return S.stageLoading;
+}
+async function startPlay(patch, run) {
+  const stage = await ensureStage();
+  if (!stage) { toast(t('mv.noView'), 'bad', 5000); return; }
+  const my = ++playSeq;
+  setPlay({ ...IDLE, ...patch });
+  try { await run(stage); } catch (e) {
+    console.error(e);
+    if (my === playSeq) { stopPlayback(); toast(t('mv.previewFail'), 'bad', 5000); }
+  }
+}
+/** One option on the viewer's own character, in the slot's camera — what will REALLY play for this outfit. */
+function previewSlot(slotId) {
+  if (slotId === 'speech') return trySpeech();
+  const id = resolved(S.app, true)[slotId].id;
+  setView(SLOT[slotId].view);
+  return startPlay({ mode: 'preview', slot: slotId, option: id }, (stage) => stage.preview(slotId, id));
+}
+/** «جرّب شخصيتك في الحفل», from any moment. */
+function playSequence(from = 'enter') {
+  if (S.play.mode === 'sequence' && S.stage) {
+    try { S.stage.seek(from); if (S.play.paused) S.stage.resume(); } catch (e) { console.error(e); }
+    setPlay({ moment: from, paused: false });
+    return Promise.resolve();
+  }
+  return startPlay({ mode: 'sequence', moment: from }, (stage) => stage.playSequence({ from }));
+}
+/** «تجربة الكلام»: the bundled sentence with the chosen delivery. */
+function trySpeech(camera = S.speechCam) {
+  S.speechCam = camera;
+  return startPlay({ mode: 'speech', slot: 'speech', option: resolved(S.app, true).speech.id }, (stage) => stage.speak({ camera }));
+}
+function setSpeechCam(id) {
+  S.speechCam = id;
+  for (const b of document.querySelectorAll('[data-cam]')) b.setAttribute('aria-pressed', String(b.dataset.cam === id));
+  if (S.play.mode !== 'speech') return;
+  if (typeof S.stage?.setCamera === 'function') S.stage.setCamera(id); else trySpeech(id);
+}
+function stopPlayback() {
+  playSeq++;
+  try { S.stage?.stop(); } catch (e) { console.error(e); }
+  if (S.play.mode !== 'idle') setPlay(IDLE);
+}
+/** A moment of the strip: the sequence jumps there and the section that shapes it opens. */
+function jumpTo(momentId) {
+  const slot = SLOTS.find((s) => s.moments.includes(momentId));
+  if (slot && S.tab === 'motion') showSlot(slot.id);
+  playSequence(momentId);
+}
+function showSlot(slotId) {
+  S.openSlot = slotId;
+  renderPanel();
+  requestAnimationFrame(() => document.querySelector(`details.mv-slot[data-slot="${slotId}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+}
+
+function momentStrip() {
+  const row = el('div', { class: 'moments', role: 'group', 'aria-label': t('mv.moments') });
+  moments().forEach((m, i) => row.append(el('button', { class: 'moment', type: 'button', 'data-moment': m.id,
+    'aria-current': S.play.mode === 'sequence' && S.play.moment === m.id ? 'step' : null, onclick: () => jumpTo(m.id) },
+    el('i', { text: String(i + 1) }), el('span', { text: momentName(m) }))));
+  return row;
+}
+const camButton = (id) => el('button', { type: 'button', 'data-cam': id, 'aria-pressed': String(S.speechCam === id), text: t(`mv.cam.${id}`), onclick: () => setSpeechCam(id) });
+
+/** The transport on the stage: always in sight while something plays (the stage is sticky on a phone). */
+function initPlayBar() {
+  $('[data-play-toggle]').addEventListener('click', () => {
+    const pause = !S.play.paused;
+    try { if (pause) S.stage?.pause(); else S.stage?.resume(); } catch (e) { console.error(e); }
+    setPlay({ paused: pause });
+  });
+  $('[data-play-stop]').addEventListener('click', stopPlayback);
+  $('[data-try]').addEventListener('click', () => playSequence('enter'));
+  renderPlay();
+}
+function renderPlay() {
+  const bar = $('[data-play]'), cta = $('[data-try]');
+  if (!bar || !cta) return;
+  const p = S.play;
+  const on = p.mode !== 'idle' && S.tab === 'motion';
+  bar.hidden = !on;
+  cta.hidden = S.tab !== 'motion' || on;
+  for (const b of document.querySelectorAll('.panel [data-moment]')) {
+    if (p.mode === 'sequence' && b.dataset.moment === p.moment) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+  }
+  if (!on) return;
+  bar.dataset.mode = p.mode;
+  const title = $('[data-play-title]');
+  title.textContent = '';
+  if (p.mode === 'sequence') {
+    const list = moments(), i = list.findIndex((m) => m.id === p.moment);
+    title.append(el('span', { text: i >= 0 ? momentName(list[i]) : t('mv.try') }));
+  } else if (p.mode === 'speech') title.append(el('small', { text: t('mv.speechTry') }), el('span', { text: mvName(mvOption('speech', p.option)) }));
+  else title.append(el('small', { text: mvName(SLOT[p.slot]) }), el('span', { text: mvName(mvOption(p.slot, p.option)) }));
+  const toggle = $('[data-play-toggle]');
+  toggle.innerHTML = p.paused ? PLAY_ICON : PAUSE_ICON;
+  toggle.setAttribute('aria-label', t(p.paused ? 'mv.resume' : 'mv.pause'));
+  toggle.title = t(p.paused ? 'mv.resume' : 'mv.pause');
+  toggle.hidden = p.mode === 'preview';
+  const stop = $('[data-play-stop]');
+  stop.setAttribute('aria-label', t('mv.stop')); stop.title = t('mv.stop');
+  const cam = $('[data-play-cam]');
+  cam.hidden = p.mode !== 'speech';
+  if (p.mode === 'speech') cam.replaceChildren(camButton('close'), camButton('mic'));
+  const row = $('[data-play-moments]');
+  row.hidden = p.mode !== 'sequence';
+  if (p.mode === 'sequence') {
+    row.replaceChildren(...momentStrip().children);
+    row.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+  $('[data-play-progress]').parentElement.hidden = p.mode === 'preview';
+  if (p.mode === 'preview') $('[data-play-progress]').style.width = '0';
+}
+
+// ---- choosing
+function pickPreset(id) {
+  const before = S.mov;
+  if (before?.preset === id && matchesPreset(before)) { previewSlot('walk'); return; }
+  const handMade = !!before && !matchesPreset(before);     // choices made slot by slot are about to be replaced
+  commitMovement(fromPreset(id));
+  if (handMade) {
+    toast(t('mv.presetApplied', { name: quoted(mvPreset(id)) }), 'ok', 7000, { label: t('hist.undo'),
+      onClick: () => { if (stableStringify(S.undo[S.undo.length - 1]?.mov) === stableStringify(before)) undo(); else commitMovement(before); } });
+  }
+  previewSlot('walk');
+}
+function pickOption(slot, o) {
+  const c = outfitTraits();
+  const on = S.mov?.[slot.id] === o.id;
+  if (!on && !mvAllowed(slot.id, o.id, c)) { toast(t('mv.disabledToast', { name: quoted(o), why: whyNot(o, c) }), 'ok', 4500); return; }
+  if (!on) commitMovement({ ...(S.mov || { version: MOVEMENT_VERSION }), [slot.id]: o.id });
+  previewSlot(slot.id);
+}
+function leaveToShow(slotId) {
+  const m = { ...S.mov };
+  delete m[slotId];
+  commitMovement(m);
+}
+
+function speechTester() {
+  return el('div', { class: 'speech-try' },
+    el('blockquote', { lang: 'ar', dir: 'rtl', text: `«${SPEECH_SAMPLE.text}»` }),
+    el('div', { class: 'speech-row' },
+      iconBtn('btn btn-dark btn-sm', PLAY_ICON, t('mv.speechTry'), () => trySpeech()),
+      el('div', { class: 'seg seg-sm', role: 'group', 'aria-label': t('mv.cam') }, camButton('close'), camButton('mic'))));
+}
+
+function slotSection(slot, r, c) {
+  const chosen = r.chosen ? mvOption(slot.id, r.chosen) : null;
+  const swap = !!chosen && r.why !== 'chosen';         // the outfit cannot do the choice: it is kept, something else plays
+  const det = el('details', { class: 'acc feat mv-slot', 'data-slot': slot.id, open: S.openSlot === slot.id });
+  det.addEventListener('toggle', () => {
+    if (det.open) {
+      S.openSlot = slot.id;
+      for (const o of document.querySelectorAll('details.mv-slot')) if (o !== det) o.open = false;
+    } else if (S.openSlot === slot.id) S.openSlot = null;
+  });
+  const now = !chosen ? t('mv.auto') : !swap ? mvName(chosen) : r.id ? t('mv.insteadShort', { name: mvName(r.option) }) : t('mv.showPicks');
+  const body = [];
+  if (mvHint(slot)) body.push(el('p', { class: 'mv-hint', text: mvHint(slot) }));
+  if (slot.id === 'speech') body.push(speechTester());
+  if (swap) body.push(el('p', { class: 'info mv-kept', text: t(r.id ? 'mv.keptInstead' : 'mv.keptAuto', { chosen: quoted(chosen), why: whyNot(chosen, c), name: r.option ? quoted(r.option) : '' }) }));
+  const grid = el('div', { class: 'thumbs mv-opts' });
+  for (const o of OPTIONS[slot.id]) {
+    const ok = mvAllowed(slot.id, o.id, c);
+    const on = r.chosen === o.id;
+    const plays = swap && r.id === o.id;
+    grid.append(el('button', { class: `thumb mv-opt${on && !ok ? ' kept' : ''}${plays ? ' plays' : ''}`, type: 'button', 'aria-pressed': String(on), 'aria-disabled': !ok && !on ? 'true' : null,
+      title: mvHint(o) || mvName(o), onclick: () => pickOption(slot, o) },
+      sprite(o.id, slot.id), el('span', { text: mvName(o) }),
+      !ok ? el('em', { class: 'why', text: whyNot(o, c) }) : plays ? el('em', { class: 'why plays', text: t('mv.playsInstead') }) : mvHint(o) ? el('small', { text: mvHint(o) }) : null));
+  }
+  body.push(grid);
+  const notes = [];
+  if (chosen && !swap && chosen.needs?.neighbour) {
+    const fb = (chosen.fallback || []).map((f) => mvOption(slot.id, f)).find((f) => f && mvAllowed(slot.id, f.id, c));
+    if (fb) notes.push(t('mv.neighbourNote', { name: quoted(fb) }));
+  }
+  if (slot.id === 'hearName') notes.push(t('mv.winNote'));
+  if (!chosen) notes.push(t('mv.autoNote'));
+  body.push(el('div', { class: 'fine-bar mv-bar' },
+    el('span', { class: 'mv-note', text: notes.join(' ') }),
+    chosen ? el('button', { class: 'btn-link', type: 'button', text: t('mv.leaveToShow'), onclick: () => leaveToShow(slot.id) }) : null));
+  det.append(el('summary', {}, el('span', { text: mvName(slot) }), el('span', { class: `count${swap ? ' swap' : ''}`, text: now })), el('div', { class: 'acc-body' }, ...body));
+  return det;
+}
+
+function tabMotion(box) {
+  ensureStage();
+  const c = outfitTraits();
+  const res = resolved();
+  const cur = S.mov?.preset ? mvPreset(S.mov.preset) : null;
+  const edited = !!cur && !matchesPreset(S.mov);
+
+  // 1 — the four personalities: one tap fills every movement
+  const row = el('div', { class: 'persona-row', role: 'radiogroup', 'aria-label': t('mv.personas') });
+  for (const p of PRESETS) {
+    const on = cur?.id === p.id;
+    row.append(el('button', { class: 'persona', type: 'button', role: 'radio', 'aria-checked': String(on), title: mvHint(p) || mvName(p), onclick: () => pickPreset(p.id) },
+      sprite(p.slots.walk, 'walk'), el('b', { text: mvName(p) }), on && edited ? el('span', { class: 'tag-edited', text: t('mv.edited') }) : null));
+  }
+  let line;
+  if (cur) {
+    const n = SLOTS.filter((s) => S.mov[s.id] !== cur.slots[s.id]).length;
+    line = el('p', { class: 'persona-line' },
+      el('span', { text: edited ? t('mv.editedLine', { name: quoted(cur), n }) : mvHint(cur) || mvName(cur) }),
+      edited ? el('button', { class: 'btn-link', type: 'button', text: t('mv.backToPreset', { name: quoted(cur) }), onclick: () => commitMovement(fromPreset(cur.id)) }) : null);
+  } else line = el('p', { class: 'persona-line' }, el('span', { text: t(S.mov ? 'mv.customLine' : 'mv.intro') }));
+  box.append(group([el('span', { text: t('mv.personas') }), el('span', { class: 'note', text: t('mv.personasNote') })], row, line));
+  const swaps = Object.values(res).filter((r) => r.chosen && r.why !== 'chosen').length;
+  if (swaps) box.append(el('p', { class: 'info mv-kept', text: t('mv.swaps', { n: swaps }) }));
+
+  // 2 — watch it: the whole moment, or from any point of it
+  box.append(el('div', { class: 'tryit' },
+    iconBtn('btn btn-gold btn-lg tryit-btn', PLAY_ICON, t('mv.try'), () => playSequence('enter')),
+    el('p', { text: t('mv.tryP') }),
+    momentStrip(),
+    el('div', { class: 'tryit-more' }, iconBtn('btn btn-ghost btn-sm', MIC_ICON, t('mv.speechTry'), () => { showSlot('speech'); trySpeech(); })),
+    S.stage?.isStub ? el('p', { class: 'tryit-note', text: t('mv.stub') }) : null));
+
+  // 3 — every moment of the ceremony, one section each
+  for (const ph of PHASES) {
+    box.append(el('h3', { class: 'mv-phase', text: t(`mv.phase.${ph.id}`) }));
+    for (const id of ph.slots) box.append(slotSection(SLOT[id], res[id], c));
+  }
+  if (S.mov) {
+    box.append(el('div', { class: 'mv-foot' }, el('button', { class: 'btn-link', type: 'button', text: t('mv.autoAll'), onclick: () => {
+      const before = S.mov;
+      commitMovement(null);
+      toast(t('mv.autoAllDone'), 'ok', 7000, { label: t('hist.undo'), onClick: () => { if (stableStringify(S.undo[S.undo.length - 1]?.mov) === stableStringify(before)) undo(); else commitMovement(before); } });
+    } })));
+  }
+}
+
 // ------------------------------------------------------------------------------------------------- status, save, publish
-function isDirty() { return !S.published || stableStringify(S.published.appearance) !== stableStringify(S.app); }
+function isDirty() {
+  return !S.published || stableStringify(S.published.appearance) !== stableStringify(S.app)
+    || stableStringify(S.published.movement ?? null) !== stableStringify(S.mov);
+}
+/** What is saved and published: the appearance and, when the viewer chose any, the movement profile. */
+const design = () => (S.mov ? { appearance: S.app, movement: S.mov } : { appearance: S.app });
 
 function renderStatus() {
   const box = $('[data-status]');
@@ -728,7 +1147,7 @@ function renderStatus() {
 }
 
 function saveLocal() {
-  try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ appearance: S.app, savedAt: new Date().toISOString() })); } catch {}
+  try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ appearance: S.app, movement: S.mov, savedAt: new Date().toISOString() })); } catch {}
 }
 
 let saveTimer = 0;
@@ -737,7 +1156,7 @@ function scheduleSave() {
   if (!S.me.user) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
-    try { await request('PUT', '/me/draft', { appearance: S.app }); }
+    try { await request('PUT', '/me/draft', design()); }
     catch (e) { if (e.status === 401) { S.me.user = null; renderStatus(); } else toast(t('save.fail'), 'bad'); }
   }, 1500);
 }
@@ -749,7 +1168,7 @@ async function publish() {
   renderStatus();
   try {
     clearTimeout(saveTimer);
-    const res = await request('POST', '/me/publish', { appearance: S.app });
+    const res = await request('POST', '/me/publish', design());
     S.published = res.published;
     saveLocal();
     if (res.changed) {

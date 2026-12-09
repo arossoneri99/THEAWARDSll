@@ -30,7 +30,23 @@
 
 <div class="studio-main">
   <aside class="panel" aria-label="editor">
-    <div class="tabs" role="tablist" data-tabs></div>
+    <div class="panel-top">
+      <div class="tabs" role="tablist" data-tabs></div>
+      <!-- «الحركة والتعبير»: what is playing on the character, and the way to pause it, stop it or jump to another moment.
+           It sits beside (on a phone: right under) the character and never over it. -->
+      <div class="playbar" data-play hidden>
+        <div class="sp-row">
+          <button type="button" class="sp-btn" data-play-toggle aria-label="إيقاف مؤقت"></button>
+          <div class="sp-title" data-play-title aria-live="polite"></div>
+          <div class="moments" data-play-moments hidden></div>
+          <div class="seg seg-sm" data-play-cam hidden></div>
+          <button type="button" class="sp-btn" data-play-stop aria-label="إيقاف المعاينة">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
+          </button>
+        </div>
+        <div class="sp-bar"><i data-play-progress></i></div>
+      </div>
+    </div>
     <div class="panel-body" data-panel role="tabpanel"></div>
     <div class="panel-foot">
       <div class="status" data-status aria-live="polite"></div>
@@ -43,6 +59,10 @@
     <div class="floor"></div>
     <div class="stage-badge" data-badge><span class="dot"></span><span></span></div>
     <div class="stage-hint" data-t="view.hint">اسحب للتدوير</div>
+    <button class="btn btn-gold stage-cta" type="button" data-try hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.3v13.4a1 1 0 0 0 1.52.86l10.9-6.7a1 1 0 0 0 0-1.72L9.52 4.44A1 1 0 0 0 8 5.3Z"/></svg>
+      <span data-t="mv.try">جرّب شخصيتك في الحفل</span>
+    </button>
     <div class="stage-tools">
       <button type="button" data-view="body" aria-pressed="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="4.5" r="2.3"/><path d="M12 7.5v8M7 10.5l5-1.5 5 1.5M9.5 21l2.5-5.5 2.5 5.5"/></svg>

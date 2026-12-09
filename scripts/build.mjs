@@ -1,13 +1,15 @@
 // Builds ./dist (the static half of the site): web/ + the avatar catalog + bundled client scripts.
 import { build } from 'esbuild';
 import { cp, mkdir, rm, readdir, readFile, writeFile, stat } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const dist = path.join(root, 'dist');
+// AW2_DIST: another output folder (a second local server can then build without wiping the first one's files)
+const dist = path.resolve(root, process.env.AW2_DIST || 'dist');
 await mkdir(dist, { recursive: true });
 for (const f of await readdir(dist)) await rm(path.join(dist, f), { recursive: true, force: true });
 
@@ -34,6 +36,16 @@ const kitHash = createHash('sha256').update(await readFile(path.join(root, 'cata
 await writeFile(path.join(dist, 'version.json'), JSON.stringify({ build: BUILD, gitCommit: rev, catalogVersion: catalog.catalogVersion, kitHash,
   counts: Object.fromEntries(['outfits', 'headwear', 'facialHair', 'accessories', 'hair'].map((k) => [k, catalog[k].length])), builtAt: new Date().toISOString() }, null, 1));
 
+// ---- the motion player of «الحركة والتعبير». The studio imports it as 'aw2:motion' (lazily, when the tab opens):
+// web/js/motion/<entry> when the player is there, otherwise the stand-in web/js/motion-stub.js, which has the same
+// interface and animates nothing. AW2_MOTION=stub forces the stand-in; AW2_MOTION=<file> names another entry file.
+const motionDir = path.join(root, 'web', 'js', 'motion');
+const motionStub = path.join(root, 'web', 'js', 'motion-stub.js');
+const motionWant = process.env.AW2_MOTION || '';
+const motionReal = motionWant === 'stub' ? null
+  : [motionWant, 'index.js', 'stage.js', 'motionStage.js', 'MotionStage.js', 'motion.js'].filter(Boolean).map((f) => path.join(motionDir, f)).find((f) => existsSync(f)) || null;
+const motionPlugin = { name: 'aw2-motion', setup(b) { b.onResolve({ filter: /^aw2:motion$/ }, () => ({ path: motionReal || motionStub })); } };
+
 const entries = Object.fromEntries((await readdir(path.join(root, 'web', 'js'))).filter((f) => /^page-.*\.js$/.test(f)).map((f) => [f.replace(/\.js$/, ''), path.join(root, 'web', 'js', f)]));
 if (process.env.AW2_PARITY === '1') {
   // test only: the parity page and its fixtures (never part of a deploy)
@@ -56,5 +68,6 @@ await build({
   logLevel: 'warning',
   loader: { '.json': 'json' },
   define: { __AW2_BUILD__: JSON.stringify(BUILD) },
+  plugins: [motionPlugin],
 });
-console.log('built', path.relative(process.cwd(), dist), BUILD, catalog.catalogVersion);
+console.log('built', path.relative(process.cwd(), dist), BUILD, catalog.catalogVersion, `motion: ${motionReal ? path.relative(root, motionReal) : 'stand-in (web/js/motion-stub.js)'}`);
