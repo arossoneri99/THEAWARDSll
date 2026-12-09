@@ -71,7 +71,8 @@ export class AvatarView {
 
     this.rig = new THREE.Group();
     scene.add(this.rig);
-    scene.add(this.#floorShadow());
+    this.shadow = this.#floorShadow();           // (the motion runtime moves it with the character)
+    scene.add(this.shadow);
 
     this.loader = new GLTFLoader();
     this.partCache = new Map();     // key → Promise<Part>
@@ -119,7 +120,15 @@ export class AvatarView {
     for (const p of this.active.values()) this.#pose(p);
     if (!this.framed || prevHeight !== this.height) this.#frameView(false);   // keep the user's orbit otherwise
     this.dirty = true;
+    this.motion?.onAppearance();      // web/js/motion (loaded lazily): the parts changed
     return true;
+  }
+
+  /** Back to the still studio pose and the editor's own expression (the motion runtime calls it when it lets go). */
+  resetPose() {
+    for (const p of this.active.values()) this.#pose(p);
+    this.#applyMorphs();
+    this.dirty = true;
   }
 
   setView(view, animate = true) { this.view = view; this.#frameView(animate); }
@@ -376,6 +385,7 @@ export class AvatarView {
     w.body_build = app.bodyMorphs?.build ?? body.build ?? 0;
     w.body_shoulders = app.bodyMorphs?.shoulders ?? body.shoulders ?? 0;
     for (const [k, v] of Object.entries(this.expr)) w[k] = v;
+    this.motion?.overlayMorphs(w);    // while the character is moving its face belongs to the motion runtime
     for (const p of this.active.values()) {
       for (const { mesh } of p.meshes) {
         const dict = mesh.morphTargetDictionary;
@@ -501,6 +511,7 @@ export class AvatarView {
   #frame(now) {
     requestAnimationFrame(this._tick);
     if (this.tween) this.tween(now);
+    this.motion?.frame(now);          // poses the character, the set and the camera, and asks for a redraw
     const moved = this.controls.update();
     if (moved || this.dirty) {
       this.dirty = false;
