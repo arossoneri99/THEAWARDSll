@@ -762,8 +762,10 @@ const mvHint = (o) => (o && lang() === 'ar' ? o.hintAr || '' : '');
 const quoted = (o) => { const n = mvName(o); return /^[«“"]/.test(n) ? n : lang() === 'ar' ? `«${n}»` : `“${n}”`; };
 /** What will really play: every chosen slot against the outfit (`fill` = with the preview defaults where nothing is chosen). */
 const resolved = (app = S.app, fill = false) => resolveMovement(S.mov, outfitTraits(app), { fill });
+/** A choice that is kept but replaced by the outfit (any reason the catalog gives, except the two below). */
+const outfitSwap = (r) => !!r.chosen && r.why !== 'chosen' && r.why !== 'follows';
 /** How many of the viewer's choices the outfit replaces. */
-const swapCount = (app = S.app) => (S.mov ? Object.values(resolved(app)).filter((r) => r.chosen && r.why !== 'chosen').length : 0);
+const swapCount = (app = S.app) => (S.mov ? Object.values(resolved(app)).filter(outfitSwap).length : 0);
 /** Why this outfit cannot do an option, in words. */
 function whyNot(o, c) {
   const n = o?.needs || {};
@@ -1069,7 +1071,11 @@ function speechTester() {
 
 function slotSection(slot, r, c) {
   const chosen = r.chosen ? mvOption(slot.id, r.chosen) : null;
-  const swap = !!chosen && r.why !== 'chosen';         // the outfit cannot do the choice: it is kept, something else plays
+  const swap = !!chosen && r.why !== 'chosen';         // the choice is kept, something else plays: the outfit cannot do it ('fallback',
+                                                       // 'auto', or a reason this build does not know), or another choice decides ('follows')
+  const follows = swap && r.why === 'follows';         // the rise after a reaction that ends leaning forward
+  const reaction = follows ? resolved().hearName.option : null;
+  const why = !swap ? '' : follows ? t('mv.need.follows', { name: quoted(reaction) }) : whyNot(chosen, c);
   const det = el('details', { class: 'acc feat mv-slot', 'data-slot': slot.id, open: S.openSlot === slot.id });
   det.addEventListener('toggle', () => {
     if (det.open) {
@@ -1082,16 +1088,18 @@ function slotSection(slot, r, c) {
   if (mvHint(slot)) body.push(el('p', { class: 'mv-hint', text: mvHint(slot) }));
   if (slot.id === 'speech') body.push(speechTester());
   if (slot.id === 'trophy') body.push(cupTester());
-  if (swap) body.push(el('p', { class: 'info mv-kept', text: t(r.id ? 'mv.keptInstead' : 'mv.keptAuto', { chosen: quoted(chosen), why: whyNot(chosen, c), name: r.option ? quoted(r.option) : '' }) }));
+  if (follows) body.push(el('p', { class: 'info mv-kept', text: t('mv.keptFollows', { chosen: quoted(chosen), reaction: quoted(reaction), name: quoted(r.option) }) }));
+  else if (swap) body.push(el('p', { class: 'info mv-kept', text: t(r.id ? 'mv.keptInstead' : 'mv.keptAuto', { chosen: quoted(chosen), why, name: r.option ? quoted(r.option) : '' }) }));
   const grid = el('div', { class: 'thumbs mv-opts' });
   for (const o of OPTIONS[slot.id]) {
     const ok = mvAllowed(slot.id, o.id, c);
     const on = r.chosen === o.id;
     const plays = swap && r.id === o.id;
-    grid.append(el('button', { class: `thumb mv-opt${on && !ok ? ' kept' : ''}${plays ? ' plays' : ''}`, type: 'button', 'aria-pressed': String(on), 'aria-disabled': !ok && !on ? 'true' : null,
+    const kept = on && swap;
+    grid.append(el('button', { class: `thumb mv-opt${kept ? ' kept' : ''}${plays ? ' plays' : ''}`, type: 'button', 'aria-pressed': String(on), 'aria-disabled': !ok && !on ? 'true' : null,
       title: mvHint(o) || mvName(o), onclick: () => pickOption(slot, o) },
       sprite(o.id, slot.id), el('span', { text: mvName(o) }),
-      !ok ? el('em', { class: 'why', text: whyNot(o, c) }) : plays ? el('em', { class: 'why plays', text: t('mv.playsInstead') }) : mvHint(o) ? el('small', { text: mvHint(o) }) : null));
+      !ok ? el('em', { class: 'why', text: whyNot(o, c) }) : kept ? el('em', { class: 'why', text: why }) : plays ? el('em', { class: 'why plays', text: t('mv.playsInstead') }) : mvHint(o) ? el('small', { text: mvHint(o) }) : null));
   }
   body.push(grid);
   const notes = [];
@@ -1131,7 +1139,7 @@ function tabMotion(box) {
       edited ? el('button', { class: 'btn-link', type: 'button', text: t('mv.backToPreset', { name: quoted(cur) }), onclick: () => commitMovement(fromPreset(cur.id)) }) : null);
   } else line = el('p', { class: 'persona-line' }, el('span', { text: t(S.mov ? 'mv.customLine' : 'mv.intro') }));
   box.append(group([el('span', { text: t('mv.personas') }), el('span', { class: 'note', text: t('mv.personasNote') })], row, line));
-  const swaps = Object.values(res).filter((r) => r.chosen && r.why !== 'chosen').length;
+  const swaps = Object.values(res).filter(outfitSwap).length;
   if (swaps) box.append(el('p', { class: 'info mv-kept', text: t('mv.swaps', { n: swaps }) }));
 
   // 2 — watch it: the whole moment, or from any point of it

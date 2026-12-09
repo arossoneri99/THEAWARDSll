@@ -99,23 +99,35 @@ line says which player went in. `/studio?tab=motion` opens the tab directly.
 
 ### In the show application (Godot Program)
 
-The same ids, clips, rig and mouth shapes are used on both sides; nothing is converted.
+The same ids, clips, rig and mouth shapes are used on both sides; nothing is converted. The facts below are the show
+application's own (its v4.8 notes, "Importer facts").
 
 1. **Records.** `src/shared/avatarSchema.js` (root of the show application; this site carries a verbatim copy) accepts
-   the optional `movement` through `normMovement` → `validateMovement`. The import cache, the export file and
-   `guest.character.movement` carry it. An application that does not know the field (the packaged 4.7.0) drops it with
-   an "unknown field" note and still accepts the record.
-2. **Catalog.** `node tools/v48/gen_motion.mjs` writes `program/assets/motion/motion.json`, this site's
+   the optional `movement` through `normMovement` → `validateMovement`. Where a profile goes: published record
+   `movement` → the application's avatar cache (one file per show and Twitch user id) → `guest.character.movement` →
+   the Program's `info.movement`. A 4.7.0 application accepts a record with `movement` (note "unknown field") and shows
+   the person as before.
+2. **Getting profiles in (operator).** Director → the avatars panel → «استيراد ملف…» with the envelope from this site's
+   `/admin` export, or «مزامنة الجديد الآن» / «مزامنة مسبقة للجميع» with this site's read endpoint and a read token.
+   Test profiles with non-numeric ids (`fixtures-movement/`): «استيراد كبيانات اختبار». The viewer must be in the room
+   with the same Twitch user id (`!join`); a changed profile is restaged off camera or on the next cut, like a changed look.
+3. **Catalog.** `node tools/v48/gen_motion.mjs` writes `program/assets/motion/motion.json`, this site's
    `catalog/motion/motion.json` and this site's `src/shared/motionCatalog.js` from the one source
    `src/shared/motionCatalog.js`. Run it after any catalog change (`--check` fails when a copy is stale).
-3. **Clips.** The Program plays the clips named in `motion.json` from `program/assets/anim/anim_library.glb` and the
-   v4.8 style library `program/assets/anim/anim_styles48.glb` (+ `.json` metadata), merged into one animation library
-   at load. `node tools/v48/webpack_clips.mjs` builds this site's `catalog/motion/clips.*` from the same two files.
-4. **Mouth.** Shape keys `jawOpen`, `mouthO`, `mouthE`, `mouthClose`, `mouthFV` (avatar catalog `2026.12.3`). The
-   helper analyses the winner's speech audio (or reads `<audio>.visemes.json` beside it) with `src/shared/lipsync.js`
-   and sends the five weights for the playback position; only the speech channel feeds it.
-5. **Getting profiles in.** Unchanged: sync from this site's read API with a read token, or `/admin` → export file →
-   import in the show application. A choice is a preference resolved per person and seat (`resolveMovement`); only the
-   ceremony's own cues trigger an animation.
+4. **What the Godot side needs** (all inside `program/`, shipped by the normal export): `assets/motion/motion.json`;
+   the v4.8 clip library `assets/anim/anim_styles48` (the binary and its `.json` metadata, merged into the one animation
+   library at load) with `actor/awards_anim_table48.gd`; the kit catalog `2026.12.3` for the two new mouth shape keys;
+   and the code `src/cast/motion_catalog.gd`, `actor/awards_actor.gd`, `actor/awards_anim_set.gd`,
+   `src/world/{world,clap_contact,winner_portrait}.gd`, `src/cast/actor_factory.gd`, `src/main.gd`. On the application
+   side: `src/shared/{motionCatalog,lipsync,avatarSchema,celebrate,trophyAck}.js`,
+   `src/main/{avatars,v41,engine,motion42,store}.js`, `src/renderer/helper/{helper,mouth}.js`.
+   `node tools/v48/webpack_clips.mjs` builds this site's `catalog/motion/clips.*` from the same clip libraries.
+5. **Mouth and speech.** Shape keys `jawOpen`, `mouthO`, `mouthE`, `mouthClose`, `mouthFV`. The winner's recording goes
+   in through the speech slot as before; put `<name>.visemes.json` beside the audio file before choosing it and it
+   travels with it — without one the recording is analysed (`src/shared/lipsync.js`). Only the speech channel moves the
+   mouth.
+6. **A choice is a preference.** `resolveMovement` decides per person and seat what really plays (`why`: `chosen`,
+   `fallback`, `follows`, `auto`); only the ceremony's own cues trigger an animation.
 
-What was verified in the Program, and what was not, is in the show application's v4.8 notes (`docs/v48/` there).
+What was verified in the Program (a development build, not the packaged one) and what was not is listed in the show
+application's v4.8 notes — `docs/v48/STATUS_show.md` there, sections "Verified in Godot" and "NOT verified".

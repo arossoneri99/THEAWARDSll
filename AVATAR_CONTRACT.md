@@ -170,7 +170,9 @@ Rules:
   (`needs.cloak: true`), somebody in the next seat (`needs.neighbour`). The outfit decides the first three with the
   rules below; the seat decides the last on the night. When the person cannot do the choice, the option's `fallback`
   chain is tried, then the show's own pick: `resolveMovement(movement, { long, cloak, jacket, neighbour })` gives the
-  answer per slot (`why`: `chosen` · `fallback` · `auto`). **The record keeps the original choice** — an editor must
+  answer per slot (`why`: `chosen` · `fallback` · `follows` · `auto`; treat a value you do not know as `fallback`).
+  `follows`: one choice decides another — after a reaction that ends leaning forward (`ends: "fwd"`, today the excited
+  one) only the quick rise can follow, whatever rise was chosen. **The record keeps the original choice** — an editor must
   never rewrite a choice because the outfit changed; it shows what will play instead.
 
   | trait | true when `appearance.clothing.outfit.id` matches |
