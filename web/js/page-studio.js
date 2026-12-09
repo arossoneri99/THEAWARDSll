@@ -887,9 +887,11 @@ function frontCamera(view = null) {
   syncViewButtons();
 }
 async function startPlay(patch, run) {
-  const stage = await ensureStage();
-  if (!stage) { toast(t('mv.noView'), 'bad', 5000); return; }
   const my = ++playSeq;
+  if (!S.stage && S.view) setPlay({ ...IDLE, mode: 'loading' });      // the clips are on their way: say so instead of doing nothing
+  const stage = await ensureStage();
+  if (my !== playSeq) return;                                        // the viewer asked for something else meanwhile
+  if (!stage) { setPlay(IDLE); toast(t('mv.noView'), 'bad', 5000); return; }
   const afterSequence = S.play.mode === 'sequence' && patch.mode !== 'sequence';
   setPlay({ ...IDLE, ...patch });
   try {
@@ -984,12 +986,13 @@ function renderPlay() {
     const list = moments(), i = list.findIndex((m) => m.id === p.moment);
     title.append(el('span', { text: i >= 0 ? momentName(list[i]) : t('mv.try') }));
   } else if (p.mode === 'speech') title.append(el('span', { text: t('mv.speechTry') }));
+  else if (p.mode === 'loading') title.append(el('span', { text: t('mv.loading') }));
   else title.append(el('small', { text: mvName(SLOT[p.slot]) }), el('span', { text: mvName(mvOption(p.slot, p.option)) }));
   const toggle = $('[data-play-toggle]');
   toggle.innerHTML = p.paused ? PLAY_ICON : PAUSE_ICON;
   toggle.setAttribute('aria-label', t(p.paused ? 'mv.resume' : 'mv.pause'));
   toggle.title = t(p.paused ? 'mv.resume' : 'mv.pause');
-  toggle.hidden = p.mode === 'preview';
+  toggle.hidden = p.mode === 'preview' || p.mode === 'loading';
   const stop = $('[data-play-stop]');
   stop.setAttribute('aria-label', t('mv.stop')); stop.title = t('mv.stop');
   const cam = $('[data-play-cam]');
@@ -1001,8 +1004,9 @@ function renderPlay() {
     row.replaceChildren(...momentStrip().children);
     row.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
-  $('[data-play-progress]').parentElement.hidden = p.mode === 'preview';
-  if (p.mode === 'preview') $('[data-play-progress]').style.width = '0';
+  const still = p.mode === 'preview' || p.mode === 'loading';
+  $('[data-play-progress]').parentElement.hidden = still;
+  if (still) $('[data-play-progress]').style.width = '0';
 }
 
 // ---- choosing
