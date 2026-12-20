@@ -320,7 +320,8 @@ async function startRec(q) {
   catch (e) { setRec(q, { state: 'idle', error: t(e?.name === 'NotFoundError' ? 'rec.noMic' : 'rec.denied') }); return; }
   const max = D.limits.recordingMaxMs;
   const r = { state: 'recording', stream, chunks: [], startedAt: performance.now() };
-  try { r.recorder = new MediaRecorder(stream, { mimeType: type, audioBitsPerSecond: 64000 }); }
+  // 32 kbit/s, as VOICE_CONTRACT.md section 6 says: speech stays clear and 30 seconds stay far under the 400 KB limit
+  try { r.recorder = new MediaRecorder(stream, { mimeType: type, audioBitsPerSecond: 32000 }); }
   catch { releaseMic(r); setRec(q, { state: 'idle', error: t('rec.unsupported') }); return; }
   r.recorder.addEventListener('dataavailable', (e) => { if (e.data?.size) r.chunks.push(e.data); });
   r.recorder.addEventListener('stop', () => {
