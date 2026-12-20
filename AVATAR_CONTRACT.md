@@ -31,7 +31,9 @@ two ways, which must give exactly the same records:
 2. **Manual (always available):** somebody exports a file (the envelope of section 4) from the website and the
    show's operator imports it. The application can produce the same file from its own cache.
 
-The application never writes to the website. A published profile is only a look: it does **not** mean the viewer
+The application never writes to the website — with one narrow exception added in 5.1 that has nothing to do with
+avatars: the voice list of «أسئلة الحفل», written with a separate token that carries the scope `voices:write`
+(see [`VOICE_CONTRACT.md`](VOICE_CONTRACT.md) section 7; an avatar read token cannot use it). A published profile is only a look: it does **not** mean the viewer
 attends, is nominated or has won anything.
 
 ## 2. Identity

@@ -4,18 +4,26 @@ Viewers sign in with Twitch, design their 3D character and publish it. On show n
 that character in the hall. The show application reads published characters from this site's read-only API, or from an
 export file (see [`AVATAR_CONTRACT.md`](AVATAR_CONTRACT.md)).
 
+Since 5.1 the site also has **«أسئلة الحفل»** (`/answers`): a signed-in member picks a voice, answers some of the hosts'
+questions in text and / or records their own voice; the hosts write and order the questions on `/admin-questions`.
+The show application reads the questions, the answer sheets and the recordings with a second, scoped token
+(see [`VOICE_CONTRACT.md`](VOICE_CONTRACT.md) and [Show questions](#show-questions-أسئلة-الحفل) below).
+
 | Path | What |
 |---|---|
-| `web/` | the pages (home, studio, admin, privacy), styles, fonts, images, client scripts |
+| `web/` | the pages (home, studio, answers, admin, admin-questions, privacy), styles, fonts, images, client scripts |
 | `web/js/avatar3d.js` | the web assembler of the avatar kit (three.js): parts, hidden regions, morphs, colours, layered skin |
 | `src/worker/index.js` | Cloudflare Worker: Twitch sign-in, drafts, publish (revisions), read API, admin (tokens, export) |
+| `src/worker/answers.js`, `src/worker/lib.js` | «أسئلة الحفل»: the member's sheet and recordings, the scoped read API, the voices write route, the organisers' routes; the helpers both Worker files share |
+| `src/shared/answersSchema.js`, `VOICE_CONTRACT.md` | the rules file of the answers (text rules, sheet and catalog validators) that the show application copies verbatim, and its contract |
 | `src/shared/avatarSchema.js` | the show application's own validator, copied verbatim, so the site accepts exactly what the Program accepts |
 | `src/shared/motionCatalog.js`, `catalog/motion/`, `web/js/motion/` | movement and speech: the motion catalog, the clip pack and speech sample, the browser motion player — see [Movement and speech](#movement-and-speech-الحركة-والتعبير) |
-| `migrations/` | D1 database schema (`0002_movement.sql`: the draft's movement profile) |
+| `migrations/` | D1 database schema (`0002_movement.sql`: the draft's movement profile; `0003_answers.sql`: questions, voices, answer sheets, recordings, settings, token scopes) |
 | `catalog/`, `fixtures/`, `parity/`, `AVATAR_CONTRACT.md`, `avatar.schema.json` | the handoff from the show application |
 | `test/api.test.mjs` | end-to-end test of the contract against a running server (15 tests, 4 of them for the movement profile) |
+| `test/answers.test.mjs`, `test/answersSchema.test.mjs` | «أسئلة الحفل»: 22 end-to-end tests of `VOICE_CONTRACT.md` against a running server, and 16 tests of the rules file that need no server |
 
-Hosting: Cloudflare Workers + D1 (free plan).
+Hosting: Cloudflare Workers + D1 + Workers KV for the voice recordings (free plan).
 
 ## Run locally
 
@@ -32,6 +40,7 @@ BASE=http://localhost:8787 npm test   # contract tests
 ```
 npx wrangler login
 npx wrangler d1 create theawards2             # put the database_id into wrangler.jsonc
+npx wrangler kv namespace create MEDIA        # put the id into wrangler.jsonc → kv_namespaces (it ships with a placeholder)
 npx wrangler d1 migrations apply theawards2 --remote   # every migration in migrations/, also before a later deploy
 npx wrangler secret put TWITCH_CLIENT_SECRET
 npx wrangler deploy
@@ -131,3 +140,48 @@ application's own (its v4.8 notes, "Importer facts").
 
 What was verified in the Program (a development build, not the packaged one) and what was not is listed in the show
 application's v4.8 notes — `docs/v48/STATUS_show.md` there, sections "Verified in Godot" and "NOT verified".
+
+## Show questions («أسئلة الحفل»)
+
+Added in 5.1. The contract with the show application is [`VOICE_CONTRACT.md`](VOICE_CONTRACT.md); the rules both
+sides apply are `src/shared/answersSchema.js` (the application copies that file verbatim, as it does
+`avatarSchema.js`).
+
+**The member's page, `/answers`.** Sign in with Twitch → a one-time consent box → pick a voice (each with a sample
+player; the page works while no voice is published) → answer any of the open questions, with a character counter →
+optionally record an own-voice answer (at most 30 seconds, heard locally first, uploaded only on «حفظ التسجيل») →
+«حفظ الإجابات». Saving is publishing: there is no approval queue. A member can change everything until the hosts close
+the answers; «حذف بياناتي» removes the answers and the recordings too, and always works. Questions for a winner sit
+in their own section, marked «للمرشحين فقط».
+
+**The organisers' page, `/admin-questions`** (the same `ADMIN_TWITCH_IDS` as `/admin`). Questions: kind (red carpet /
+winner), text, hint, longest answer, status (draft → open → closed, archive), the one winner question marked «كلمة
+المسرح», and the **order** — the ▲▼ buttons; that order is what members see and what the show uses. «أضف الأسئلة
+المقترحة» loads the hosts' usual lines as drafts. Voices: the list members pick from, normally written by the show
+application, or by hand here (voice id, name, a sample file). Answers: read, listen, «إخفاء» (keeps one answer out
+of the show without deleting it). Closing: a switch and an optional closing time. Tokens with scopes, and the export
+file.
+
+**Storage.** Text and metadata in D1 (migration `0003_answers.sql`). The bytes of recordings and voice samples in
+Workers KV, binding `MEDIA` — `wrangler.jsonc` ships with a **placeholder id** that must be replaced before a deploy
+(`npx wrangler kv namespace create MEDIA`). Without the binding the site still works for typed answers; recording and
+samples are switched off and `/admin-questions` says so. Limits (in `answersSchema.js` → `ANSWER_LIMITS`): a recording
+is `audio/webm`, `audio/ogg` or `audio/mp4`, 2 KB – 400 KB, at most 30 s; a member stores at most 12 recordings a day
+and the site 800 a day (the KV free plan allows 1,000 writes a day), 400 MB in all. Three optional `vars` change
+the numbers: `REC_USER_PUTS_PER_DAY`, `REC_PUTS_PER_DAY`, `REC_TOTAL_MAX_BYTES`.
+
+**Tokens.** A read token now carries scopes. Tokens made before 5.1 are `avatars` tokens and keep working unchanged.
+For the answers panel of the show application make a second token on `/admin-questions` with `answers` and
+`voices:write`. `voices:write` is the only thing the application may ever write: the voice list and its samples.
+
+**The microphone** is allowed on `/answers` only (`web/_headers`); every other page keeps `microphone=()`.
+
+**Tests.** `npm test` runs the three files in `test/` against the server named by `BASE`. The answers tests need
+`DEV_LOGIN=1`, the organiser id `900000099`, migration 0003 applied locally and the `MEDIA` binding (local KV — the
+placeholder id is enough for `wrangler dev`). Recordings in the tests are synthesized bytes; no microphone is used.
+Two checks (the daily number of recordings per member, and "the space is full") run only when the local server was
+started with small numbers, e.g. `--var REC_USER_PUTS_PER_DAY:6 --var REC_TOTAL_MAX_BYTES:3000000`; otherwise the
+first is skipped and says so.
+
+**Not tried on a real device:** a real Twitch sign-in on this page, a real microphone, Safari / iOS recording
+(`audio/mp4`), and the real KV daily limits. The recorder was exercised only with Chrome's fake media device.
