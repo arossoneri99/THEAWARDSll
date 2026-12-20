@@ -137,9 +137,11 @@ export async function initChrome({ onDelete } = {}) {
       pop.append(el);
     };
     if (location.pathname !== '/studio') item(t('auth.studio'), null, '', '/studio');
+    if (location.pathname !== '/seats') item(t('auth.seats'), null, '', '/seats');
     if (location.pathname !== '/answers') item(t('auth.answers'), null, '', '/answers');
     if (me.user.isAdmin && location.pathname !== '/admin') item(t('auth.admin'), null, '', '/admin');
     if (me.user.isAdmin && location.pathname !== '/admin-questions') item(t('auth.adminQuestions'), null, '', '/admin-questions');
+    if (me.user.isAdmin && location.pathname !== '/admin-seats') item(t('auth.adminSeats'), null, '', '/admin-seats');
     item(t('auth.signout'), async () => {
       try { await request('POST', '/auth/logout'); } catch {}
       location.href = '/';

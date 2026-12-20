@@ -53,6 +53,9 @@ function render() {
   body.append(el('section', { class: 'panel-card' }, el('h2', { text: t('admin.toQuestions') }), el('p', { text: t('admin.toQuestionsP') }),
     el('a', { class: 'btn btn-dark', href: '/admin-questions', text: t('admin.toQuestionsGo') })));
 
+  body.append(el('section', { class: 'panel-card' }, el('h2', { text: t('admin.toSeats') }), el('p', { text: t('admin.toSeatsP') }),
+    el('a', { class: 'btn btn-dark', href: '/admin-seats', text: t('admin.toSeatsGo') })));
+
   const label = el('input', { class: 'input', type: 'text', maxlength: '60', placeholder: t('admin.label') });
   const tokens = el('section', { class: 'panel-card' }, el('h2', { text: t('admin.tokens') }), el('p', { text: t('admin.tokensP') }),
     el('form', { class: 'form-row', onsubmit: async (ev) => {

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f1ea">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/img/favicon-32.png" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/site.css">
+<title>اختر مقعدك — The Awards II</title>
+<meta name="aw2-title" content="seats.metaTitle">
+<meta name="description" content="اختر مقعدك في قاعة The Awards II من خريطة القاعة، وعندما تكتب !join في ليلة الحفل تجلس شخصيتك فيه.">
+<script type="module" src="/js/page-seats.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="bar">
+    <a class="wordmark" href="/" aria-label="The Awards II"><span class="wm-top">THE AWARDS</span><span class="wm-ii">II</span></a>
+    <nav aria-label="primary"><a href="/studio" data-t="nav.studio">الاستوديو</a><a href="/seats" aria-current="page" data-t="nav.seats">اختر مقعدك</a><a href="/answers" data-t="nav.answers">أسئلة الحفل</a></nav>
+    <div class="spacer"></div>
+    <div class="header-actions">
+      <button class="lang-toggle" type="button" data-lang-toggle data-t="lang.other">English</button>
+      <div data-account></div>
+    </div>
+  </div>
+</header>
+<main class="answers seats" data-seats>
+  <div class="ans-head">
+    <span class="eyebrow" data-t="seats.eyebrow">قاعة الحفل</span>
+    <h1 data-t="seats.title">اختر مقعدك</h1>
+    <p class="lead" data-t-html="seats.lead">اختر مقعدك من خريطة القاعة، وفي ليلة الحفل اكتب <kbd>!join</kbd> لتجلس شخصيتك فيه. من يحجز المقعد أولاً يأخذه.</p>
+  </div>
+  <div data-seats-body><p class="ans-loading" data-t="ans.loading">جارٍ التحميل…</p></div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="wordmark" href="/" aria-label="The Awards II"><span class="wm-top">THE AWARDS</span><span class="wm-ii">II</span></a>
+    <nav><a href="/studio" data-t="footer.studio">الاستوديو</a><a href="/seats" data-t="nav.seats">اختر مقعدك</a><a href="/answers" data-t="nav.answers">أسئلة الحفل</a><a href="/privacy" data-t="footer.privacy">الخصوصية</a></nav>
+    <div class="spacer"></div>
+    <span data-t="footer.rights">© 2026 The Awards II</span>
+  </div>
+</footer>
+</body>
+</html>
