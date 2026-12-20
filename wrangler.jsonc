@@ -16,11 +16,10 @@
     { "binding": "DB", "database_name": "theawards2", "database_id": "c6d435e7-0c81-4a3d-9232-aa7761a9ea31", "migrations_dir": "migrations" }
   ],
   // «أسئلة الحفل»: own-voice recordings and voice samples (the bytes; the references are in D1).
-  // !! PLACEHOLDER ID — NOT A REAL NAMESPACE. Before the first deploy of this feature:
-  //      npx wrangler kv namespace create MEDIA      → put the id it prints here, in place of the zeros.
-  //    Local `wrangler dev` works with the placeholder as it is (a local namespace is made from whatever id is here).
+  // The production namespace (made 2026-12-21 with `npx wrangler kv namespace create MEDIA`). The id is not a secret.
+  // Local `wrangler dev` makes its own local namespace from this id.
   "kv_namespaces": [
-    { "binding": "MEDIA", "id": "00000000000000000000000000000000" }
+    { "binding": "MEDIA", "id": "8f733759119b46d7be0998d3ac2220c8" }
   ],
   "vars": {
     "SHOW_ID": "awards2",

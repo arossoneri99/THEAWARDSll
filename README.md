@@ -47,7 +47,7 @@ BASE=http://localhost:8787 npm test   # contract tests
 ```
 npx wrangler login
 npx wrangler d1 create theawards2             # put the database_id into wrangler.jsonc
-npx wrangler kv namespace create MEDIA        # put the id into wrangler.jsonc → kv_namespaces (it ships with a placeholder)
+npx wrangler kv namespace create MEDIA        # only for a new account: put the id into wrangler.jsonc → kv_namespaces
 npx wrangler d1 migrations apply theawards2 --remote   # every migration in migrations/, also before a later deploy
 npx wrangler secret put TWITCH_CLIENT_SECRET
 npx wrangler deploy
@@ -170,8 +170,8 @@ of the show without deleting it). Closing: a switch and an optional closing time
 file.
 
 **Storage.** Text and metadata in D1 (migration `0003_answers.sql`). The bytes of recordings and voice samples in
-Workers KV, binding `MEDIA` — `wrangler.jsonc` ships with a **placeholder id** that must be replaced before a deploy
-(`npx wrangler kv namespace create MEDIA`). Without the binding the site still works for typed answers; recording and
+Workers KV, binding `MEDIA` — `wrangler.jsonc` carries the id of the production namespace (a new account makes its own:
+`npx wrangler kv namespace create MEDIA`). Without the binding the site still works for typed answers; recording and
 samples are switched off and `/admin-questions` says so. Limits (in `answersSchema.js` → `ANSWER_LIMITS`): a recording
 is `audio/webm`, `audio/ogg` or `audio/mp4`, 2 KB – 400 KB, at most 30 s; a member stores at most 12 recordings a day
 and the site 800 a day (the KV free plan allows 1,000 writes a day), 400 MB in all. Three optional `vars` change
@@ -184,8 +184,8 @@ For the answers panel of the show application make a second token on `/admin-que
 **The microphone** is allowed on `/answers` only (`web/_headers`); every other page keeps `microphone=()`.
 
 **Tests.** `npm test` runs the three files in `test/` against the server named by `BASE`. The answers tests need
-`DEV_LOGIN=1`, the organiser id `900000099`, migration 0003 applied locally and the `MEDIA` binding (local KV — the
-placeholder id is enough for `wrangler dev`). Recordings in the tests are synthesized bytes; no microphone is used.
+`DEV_LOGIN=1`, the organiser id `900000099`, migration 0003 applied locally and the `MEDIA` binding (local KV —
+`wrangler dev` makes a local namespace from the id in `wrangler.jsonc`). Recordings in the tests are synthesized bytes; no microphone is used.
 Two checks (the daily number of recordings per member, and "the space is full") run only when the local server was
 started with small numbers, e.g. `--var REC_USER_PUTS_PER_DAY:6 --var REC_TOTAL_MAX_BYTES:3000000`; otherwise the
 first is skipped and says so.
