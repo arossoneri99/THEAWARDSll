@@ -187,8 +187,10 @@ One request before doors (with the avatar pre-sync) and at most **one a minute**
 * While seats are free elsewhere, a viewer **without** a booking is not put on a seat another member booked and has
   not taken yet. When nothing else is free, a booked seat of somebody absent is given away: nobody waits outside
   for a wish.
-* Uses `blocked` only to warn the operator (a block on a seat nobody is reserved on, or the other way round). It
-  never unseats anybody because of the website.
+* Uses `blocked` only to tell the operator how many of the seats reserved in the application are not blocked on
+  the website yet, and warns when a member booked one of them. It never unseats anybody because of the website.
+* A member who books after having been seated is moved to the booked seat only before the hall opens (during the
+  pre-show), or when the operator asks for it. A seat the operator gave is never changed.
 * Writes nothing to the website and sends it nothing about the roster, the hall or the results.
 
 ## 8. Privacy
