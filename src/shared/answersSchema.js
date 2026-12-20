@@ -43,7 +43,7 @@ export const QUESTION_STATUSES = Object.freeze(['draft', 'open', 'closed', 'arch
 export const LIVE_STATUSES = Object.freeze(['open', 'closed']);
 export const VOICE_GENDERS = Object.freeze(['m', 'f', 'n']);
 /** Read-token scopes. One token may hold several, stored as one space-separated string. */
-export const TOKEN_SCOPES = Object.freeze(['avatars', 'answers', 'voices:write']);
+export const TOKEN_SCOPES = Object.freeze(['avatars', 'answers', 'voices:write', 'seats']);
 /** What a member's own recording may be (the browser's MediaRecorder: Chrome / Firefox / Safari). */
 export const RECORDING_MIMES = Object.freeze(['audio/webm', 'audio/ogg', 'audio/mp4']);
 /** What a voice sample may be (the application pushes MP3; an organiser may upload any of these by hand). */
