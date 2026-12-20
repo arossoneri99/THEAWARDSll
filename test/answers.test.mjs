@@ -256,7 +256,7 @@ test('tokens carry scopes; a token without the scope gets 403', async () => {
     return j;
   };
   const a = await make(`avatars ${TAG}`);
-  assert.deepEqual(a.scopes, ['avatars'], 'a token made the old way is an avatar read token');
+  assert.deepEqual(a.scopes, ['avatars', 'seats'], 'a token made without naming scopes is the show PC\'s join token: avatars and, since 5.2, seats');
   tokAvatars = a.token;
   const b = await make(`answers ${TAG}`, ['answers']);
   tokAnswers = b.token;

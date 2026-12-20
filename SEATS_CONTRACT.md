@@ -82,8 +82,8 @@ Session routes (the Twitch sign-in cookie; every write must come from the site i
 | `rev` | the change counter of the show's seats (section 6) |
 | `locked` | `true`: the organisers closed the choice (section 6) |
 | `mine` | the signed-in member's own seat, or `null` |
-| `taken` | seat ids booked by **other** members, sorted. **Never who.** |
-| `blocked` | seat ids an organiser blocked, sorted. Never the reason. |
+| `taken` | seat ids booked by **other** members, in the plan's order. **Never who.** |
+| `blocked` | seat ids an organiser blocked, in the plan's order. Never the reason. |
 
 | Route | Body | Answer |
 |---|---|---|
@@ -147,8 +147,8 @@ scope="seats"`), as in `VOICE_CONTRACT.md` 7.1.
 | `rev` | whole number from 0; +1 on every change of anything in this document |
 | `updatedAt` | server time of the last change, ISO-8601 UTC (`null` before the first one) |
 | `locked` | whether members can still change their choice |
-| `bookings` | every booking of the show, **sorted by `seatId`**; at most one per seat and one per `twitchUserId` |
-| `blocked` | every blocked seat, sorted by `seatId`; `reason` is `nominee` \| `vip` \| `closed` |
+| `bookings` | every booking of the show, **in the plan's order of seats** (A1-1, A1-2, … F3-10); at most one per seat and one per `twitchUserId` |
+| `blocked` | every blocked seat, in the same order; `reason` is `nominee` \| `vip` \| `closed` |
 
 * The whole show is **one document** — at most 150 bookings, a few KB. There is no paging and no `since`: a full
   snapshot needs no tombstones (a booking that is gone is simply not in it).
