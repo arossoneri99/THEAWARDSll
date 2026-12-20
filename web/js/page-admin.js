@@ -50,6 +50,9 @@ function render() {
     el('p', { style: 'margin:10px 0 0;font-size:13px;color:var(--muted)' }, 'showId: ', el('code', { text: data.showId }), ' · catalogVersion: ', el('code', { text: data.catalogVersion })),
   ));
 
+  body.append(el('section', { class: 'panel-card' }, el('h2', { text: t('admin.toQuestions') }), el('p', { text: t('admin.toQuestionsP') }),
+    el('a', { class: 'btn btn-dark', href: '/admin-questions', text: t('admin.toQuestionsGo') })));
+
   const label = el('input', { class: 'input', type: 'text', maxlength: '60', placeholder: t('admin.label') });
   const tokens = el('section', { class: 'panel-card' }, el('h2', { text: t('admin.tokens') }), el('p', { text: t('admin.tokensP') }),
     el('form', { class: 'form-row', onsubmit: async (ev) => {
