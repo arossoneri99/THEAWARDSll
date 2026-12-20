@@ -685,8 +685,9 @@ details.archived > summary { cursor: pointer; color: var(--muted); font-size: 14
 /* the picture */
 .seatmap-wrap { direction: ltr; background: linear-gradient(180deg, #f7f4ee, #fbfaf7); border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); padding: 10px; }
 .seatmap { display: block; width: 100%; height: auto; font-family: var(--font); user-select: none; -webkit-user-select: none; }
-.seatmap .stage { fill: var(--ink); }
-.seatmap .stage-t { fill: var(--gold-hi); font-size: 17px; font-weight: 600; letter-spacing: .04em; }
+/* (not .stage: that is the studio's 3D view, with a height of its own on phones) */
+.seatmap .sm-stage { fill: var(--ink); }
+.seatmap .sm-stage-t { fill: var(--gold-hi); font-size: 17px; font-weight: 600; letter-spacing: .04em; }
 .seatmap .cap-t { fill: var(--muted); font-size: 15px; font-weight: 600; }
 .seatmap .sec-t { fill: #b9b1aa; font-family: var(--serif); font-size: 26px; font-weight: 600; }
 .seatmap .balc-line { stroke: var(--stone); stroke-width: 1.5; stroke-dasharray: 5 7; }
@@ -763,7 +764,7 @@ body:has(.seat-bar:not([hidden])) .toasts { bottom: 104px; }
 .input.seat-paste { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 14px; resize: vertical; min-height: 60px; }
 .lock-card { display: grid; gap: 8px; align-content: start; justify-items: start; }
 .tbl-wrap { overflow-x: auto; }
-.tbl-sub { color: var(--muted); font-size: 12.5px; }
+.tbl-sub { display: block; color: var(--muted); font-size: 12.5px; }
 .blocked-group { padding: 12px 0; border-top: 1px solid var(--line); }
 .blocked-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .seat-ids { margin: 6px 0 0; font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 13.5px; color: #4b4540; overflow-wrap: anywhere; text-align: start; }
@@ -773,7 +774,7 @@ body:has(.seat-actions) .toasts { bottom: 96px; }
 @media (max-width: 760px) {
   .seatmap .seat { cursor: pointer; }
   .seatmap .sec-t { font-size: 34px; fill: #8f8780; }
-  .seatmap .stage-t { font-size: 22px; }
+  .seatmap .sm-stage-t { font-size: 22px; }
   .seatmap .cap-t { font-size: 22px; }
 }
 @media (max-width: 560px) {

@@ -23,6 +23,8 @@ function take(doc) {
   blockedAs = new Map(doc.blocked.map((b) => [b.seatId, b]));
 }
 const who = (b) => b.displayName || b.twitchLogin || b.twitchUserId;
+/** the account name is shown under the display name only when it says something else */
+const sameName = (b) => !b.twitchLogin || !b.displayName || b.displayName.trim().toLowerCase() === b.twitchLogin.toLowerCase();
 
 function stateOf(id) {
   const name = seatName(id), on = selected.has(id);
@@ -157,7 +159,7 @@ function drawTables() {
       el('thead', {}, el('tr', {}, el('th', { text: t('ads.thSeat') }), el('th', { text: t('ads.thWho') }), el('th', { text: t('ads.thWhen') }), el('th', {}))),
       el('tbody', {}, D.bookings.map((b) => el('tr', {},
         el('td', {}, el('b', { class: 'ltr', text: b.seatId })),
-        el('td', {}, el('span', { text: b.displayName || b.twitchLogin || '—' }), b.twitchLogin && el('small', { class: 'tbl-sub ltr', text: ` ${b.twitchLogin}` })),
+        el('td', {}, el('span', { text: b.displayName || b.twitchLogin || '—' }), sameName(b) ? null : el('small', { class: 'tbl-sub ltr', text: `@${b.twitchLogin}` })),
         el('td', { class: 'num', text: formatTime(b.bookedAt) }),
         el('td', {}, el('button', { class: 'btn-link danger', type: 'button', text: t('ads.clear'), onclick: () => clearBooking(b) }))))))));
   }

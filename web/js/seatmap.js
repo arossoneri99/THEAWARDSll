@@ -64,8 +64,8 @@ export function buildMap({ stateOf, onPick, title }) {
   const say = (cls, x, y, fn) => { const e = svgText(cls, x, y, ''); texts.push([e, fn]); root.append(e); return e; };
 
   // the stage, where everybody looks
-  root.append(svg('rect', { class: 'stage', x: CX - 4.4 * K, y: 6, width: 8.8 * K, height: 34, rx: 10 }));
-  say('stage-t', CX, 29, () => t('seat.stage'));
+  root.append(svg('rect', { class: 'sm-stage', x: CX - 4.4 * K, y: 6, width: 8.8 * K, height: 34, rx: 10 }));
+  say('sm-stage-t', CX, 29, () => t('seat.stage'));
   // the balcony's own strip
   root.append(svg('line', { class: 'balc-line', x1: 24, x2: W - 24, y1: BALC_TOP - 58, y2: BALC_TOP - 58 }));
   say('cap-t', CX, BALC_TOP - 32, () => t('seat.balcony'));
