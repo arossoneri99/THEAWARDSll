@@ -4,7 +4,7 @@
 import { initChrome, request, toast, dialog, signinUrl, twitchIcon } from './site.js';
 import { t, onLang } from './i18n.js';
 import { el } from './ui.js';
-import { buildMap, buildSections, SEATS, seatOf, seatName } from './seatmap.js';
+import { buildMap, buildSections, SEATS, seatOf, seatName, levelName } from './seatmap.js';
 
 const body = document.querySelector('[data-seats-body]');
 const STUDIO_LOCAL_KEY = 'aw2.studio.v1';
@@ -38,7 +38,7 @@ function stateOf(id) {
   return { cls: M.locked ? 'free off' : 'free', label: `${name} — ${t('seats.st.free')}`, disabled: M.locked, pressed: false };
 }
 const freeIn = (sectionId) => SEATS.filter((s) => s.section === sectionId && !taken.has(s.id) && !blocked.has(s.id) && M?.mine !== s.id).length;
-const badgeOf = (sectionId) => (M ? t('seats.freeN', { n: freeIn(sectionId) }) : '');
+const badgeOf = (sectionId) => (M ? t('seats.freeN', { n: freeIn(sectionId) }) : levelName(sectionId));
 
 function onPick(id, from) {
   if (from === 'map' && small()) {
@@ -97,6 +97,8 @@ async function confirm() {
   }
   busy = false;
   render();
+  // the bar is gone: put the keyboard on the card that says what happened, and the map's tab stop on the seat
+  if (M?.mine === seatId) { map.setCursor(seatId, false); mineCard.tabIndex = -1; mineCard.focus({ preventScroll: true }); }
 }
 
 async function giveBack() {

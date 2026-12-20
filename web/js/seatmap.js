@@ -83,6 +83,7 @@ export function buildMap({ stateOf, onPick, title }) {
     root.append(g);
   }
   let cursor = SEATS[0].id;
+  nodes.get(cursor).setAttribute('tabindex', 0);        // one tab stop for the whole picture; the arrows do the rest
   const setCursor = (id, focus) => {
     if (!nodes.has(id)) return;
     nodes.get(cursor)?.setAttribute('tabindex', -1);
