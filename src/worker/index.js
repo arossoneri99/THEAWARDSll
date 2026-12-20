@@ -1,12 +1,14 @@
 // The Awards II — community avatar website (Cloudflare Worker).
 //
 //   /auth/*            Twitch sign-in (OAuth authorization code), sign-out
-//   /me, /me/*         the signed-in viewer: draft, publish, delete my data; /me/answers* → answers.js
+//   /me, /me/*         the signed-in viewer: draft, publish, delete my data; /me/answers* → answers.js;
+//                      /me/seat → seats.js (v5.2 «اختر مقعدك», SEATS_CONTRACT.md)
 //   /api/v1/...        the read-only API the show application syncs from (AVATAR_CONTRACT.md section 5);
-//                      answers, recordings and the voice list → answers.js (VOICE_CONTRACT.md section 7)
+//                      answers, recordings and the voice list → answers.js (VOICE_CONTRACT.md section 7);
+//                      the seat choices → seats.js (SEATS_CONTRACT.md section 5)
 //   /pub/*             public media: voice samples → answers.js
 //   /admin/api/*       read tokens, export file, overview (Twitch ids listed in ADMIN_TWITCH_IDS);
-//                      questions, voices, answers, settings → answers.js
+//                      questions, voices, answers, settings → answers.js; seats → seats.js
 //   everything else    static pages from ./dist
 //
 // Records are validated and normalised with the show application's own avatarSchema.js, so what is published here
@@ -26,6 +28,7 @@ import {
   getCookie, cookie, isLocal, origin, safeNext, readJson, sameOrigin, getSession, apiAuth, etagMatches, parsePaging, nextCursor,
 } from './lib.js';
 import { meAnswers, answersApi, answersAdmin, pubMedia, withdrawAnswers } from './answers.js';
+import { meSeat, seatsApi, seatsAdmin, withdrawSeat } from './seats.js';
 
 const CATALOG_VERSION = catalog.catalogVersion;
 
@@ -203,7 +206,8 @@ async function mePublish(req, env, url) {
 /** "Delete my data": drafts, sessions and the login go; the published record is withdrawn. Only the revision
  *  counter is kept (no login, no appearance) so a later profile can never re-use an old revision number.
  *  v5.1: the answer sheet becomes a tombstone the same way (VOICE_CONTRACT.md section 8) and the own-voice
- *  recordings are deleted — their rows in the same batch, their bytes in the media store right after it. */
+ *  recordings are deleted — their rows in the same batch, their bytes in the media store right after it.
+ *  v5.2: the chosen seat goes in the same batch (SEATS_CONTRACT.md section 6). */
 async function meDelete(req, env, url) {
   if (!sameOrigin(req, env, url)) return apiError(403, 'origin', 'Cross-site request refused');
   const user = await getSession(req, env);
@@ -211,6 +215,7 @@ async function meDelete(req, env, url) {
   const answers = await withdrawAnswers(env, user.id);
   await env.DB.batch([
     ...answers.statements,
+    ...withdrawSeat(env, user.id),
     env.DB.prepare('DELETE FROM drafts WHERE twitch_user_id = ?').bind(user.id),
     env.DB.prepare(`UPDATE profiles SET published = 0, record_json = NULL, appearance_key = NULL, etag = NULL, twitch_login = '', updated_ms = ?
                     WHERE twitch_user_id = ?`).bind(nowSecMs(), user.id),
@@ -232,7 +237,7 @@ const API_RE = /^\/api\/v1\/shows\/([^/]+)\/avatars(?:\/([^/]+))?\/?$/;
 
 async function api(req, env, url, ctx) {
   const mm = API_RE.exec(url.pathname);
-  if (!mm) return answersApi(req, env, url, ctx);   // answers, recordings, voices (VOICE_CONTRACT.md section 7)
+  if (!mm) return (await seatsApi(req, env, url, ctx)) || answersApi(req, env, url, ctx);   // the seat choices (SEATS_CONTRACT.md section 5); answers, recordings, voices (VOICE_CONTRACT.md section 7)
   if (req.method !== 'GET' && req.method !== 'HEAD') return apiError(405, 'method', 'Only GET is supported.', { Allow: 'GET, HEAD' });
   const showId = decodeURIComponent(mm[1]);
   const { res } = await apiAuth(req, env, ctx, showId, 'avatars');
@@ -281,6 +286,9 @@ async function admin(req, env, url, ctx) {
   // «أسئلة الحفل»: questions, voices, answers, settings (null = not one of its routes)
   const answersRes = await answersAdmin(req, env, url, ctx, user, p);
   if (answersRes) return answersRes;
+  // «اختر مقعدك»: bookings, blocks, the lock (null = not one of its routes)
+  const seatsRes = await seatsAdmin(req, env, url, user, p);
+  if (seatsRes) return seatsRes;
 
   if (p === '/admin/api/overview' && req.method === 'GET') {
     const [counts, tokens, recent] = await Promise.all([
@@ -309,9 +317,10 @@ async function admin(req, env, url, ctx) {
   if (p === '/admin/api/tokens' && req.method === 'POST') {
     const body = await readJson(req);
     const label = String(body?.label || '').trim().slice(0, 60) || 'Show application';
-    // scopes (VOICE_CONTRACT.md 7.1): without the field a token is what it always was — an avatar read token
-    const scopes = body?.scopes === undefined || body?.scopes === null ? ['avatars'] : parseScopes(body.scopes);
-    if (!scopes.length) return apiError(422, 'invalid_scopes', 'scopes must name at least one of: avatars, answers, voices:write.');
+    // scopes (VOICE_CONTRACT.md 7.1): without the field a token is the show PC's !join token — it reads the avatars
+    // and, since 5.2, the seat choices (SEATS_CONTRACT.md 5.1: the application uses one token for both)
+    const scopes = body?.scopes === undefined || body?.scopes === null ? ['avatars', 'seats'] : parseScopes(body.scopes);
+    if (!scopes.length) return apiError(422, 'invalid_scopes', 'scopes must name at least one of: avatars, answers, voices:write, seats.');
     const token = `aw2_${randomToken(32)}`;
     const id = randomToken(9);
     await env.DB.prepare('INSERT INTO read_tokens (id, token_hash, show_id, label, created_ms, created_by, scope) VALUES (?, ?, ?, ?, ?, ?, ?)')
@@ -342,6 +351,7 @@ export default {
       if (p === '/me/draft' && req.method === 'PUT') return await meDraft(req, env, url);
       if (p === '/me/publish' && req.method === 'POST') return await mePublish(req, env, url);
       if (p === '/me/answers' || p.startsWith('/me/answers/')) return await meAnswers(req, env, url, ctx);
+      if (p === '/me/seat') return await meSeat(req, env, url);
       if (p.startsWith('/pub/')) return await pubMedia(req, env, url);
       if (p.startsWith('/admin/api/')) return await admin(req, env, url, ctx);
       if (p.startsWith('/auth/') || p === '/me' || p.startsWith('/me/')) return apiError(404, 'not_found', 'No such route.');

@@ -115,7 +115,7 @@ export async function getSession(req, env) {
 }
 
 /**
- * The bearer token of the show application. `scope`: what the route needs ('avatars' | 'answers' | 'voices:write').
+ * The bearer token of the show application. `scope`: what the route needs ('avatars' | 'answers' | 'voices:write' | 'seats').
  * → `{ token }` or `{ res }` (the error response: 401 no / wrong token, 404 unknown show, 403 another show's token
  * or a token without the scope).
  */
