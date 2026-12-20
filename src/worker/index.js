@@ -1,9 +1,12 @@
 // The Awards II — community avatar website (Cloudflare Worker).
 //
 //   /auth/*            Twitch sign-in (OAuth authorization code), sign-out
-//   /me, /me/*         the signed-in viewer: draft, publish, delete my data
-//   /api/v1/...        the read-only API the show application syncs from (AVATAR_CONTRACT.md section 5)
-//   /admin/api/*       read tokens, export file, overview (Twitch ids listed in ADMIN_TWITCH_IDS)
+//   /me, /me/*         the signed-in viewer: draft, publish, delete my data; /me/answers* → answers.js
+//   /api/v1/...        the read-only API the show application syncs from (AVATAR_CONTRACT.md section 5);
+//                      answers, recordings and the voice list → answers.js (VOICE_CONTRACT.md section 7)
+//   /pub/*             public media: voice samples → answers.js
+//   /admin/api/*       read tokens, export file, overview (Twitch ids listed in ADMIN_TWITCH_IDS);
+//                      questions, voices, answers, settings → answers.js
 //   everything else    static pages from ./dist
 //
 // Records are validated and normalised with the show application's own avatarSchema.js, so what is published here
@@ -16,86 +19,17 @@
 // so every record published before 4.8 is stored and served exactly as it was.
 
 import catalog from '../../catalog/catalog.json';
-import { validateAppearance, validateRecord, normMovement, stableStringify, canonicalTime, AVATAR_FORMAT, AVATAR_SCHEMA_VERSION, TWITCH_USER_ID_RE, TWITCH_LOGIN_RE, LIMITS } from '../shared/avatarSchema.js';
+import { validateAppearance, validateRecord, normMovement, stableStringify, AVATAR_FORMAT, AVATAR_SCHEMA_VERSION, TWITCH_USER_ID_RE, TWITCH_LOGIN_RE, LIMITS } from '../shared/avatarSchema.js';
+import { parseScopes } from '../shared/answersSchema.js';
+import {
+  SESSION_COOKIE, STATE_COOKIE, SESSION_DAYS, SECURITY_HEADERS, sha256, randomToken, nowSecMs, iso, json, apiError, redirect,
+  getCookie, cookie, isLocal, origin, safeNext, readJson, sameOrigin, getSession, apiAuth, etagMatches, parsePaging, nextCursor,
+} from './lib.js';
+import { meAnswers, answersApi, answersAdmin, pubMedia, withdrawAnswers } from './answers.js';
 
 const CATALOG_VERSION = catalog.catalogVersion;
-const SESSION_COOKIE = '__Host-aw2s';
-const STATE_COOKIE = '__Host-aw2o';
-const SESSION_DAYS = 30;
-const MAX_BODY = 32 * 1024;
-
-// ------------------------------------------------------------------------------------------------- helpers
-const enc = new TextEncoder();
-const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
-const sha256 = async (s) => hex(await crypto.subtle.digest('SHA-256', enc.encode(s)));
-const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const randomToken = (n = 32) => b64url(crypto.getRandomValues(new Uint8Array(n)));
-/** Server time, whole seconds: `updatedAt` / `exportedAt` and the `since` comparison use the same clock and grain. */
-const nowSecMs = () => Math.floor(Date.now() / 1000) * 1000;
-const iso = (ms) => new Date(ms).toISOString().replace('.000Z', 'Z');
-
-const SECURITY_HEADERS = {
-  'X-Content-Type-Options': 'nosniff',
-  'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'X-Frame-Options': 'DENY',
-};
-
-function json(status, body, headers = {}) {
-  return new Response(typeof body === 'string' ? body : JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...SECURITY_HEADERS, ...headers },
-  });
-}
-function apiError(status, code, message, headers = {}) {
-  return json(status, { error: { code, message } }, headers);
-}
-function redirect(location, headers = {}) {
-  return new Response(null, { status: 302, headers: { Location: location, 'Cache-Control': 'no-store', ...SECURITY_HEADERS, ...headers } });
-}
-function getCookie(req, name) {
-  const raw = req.headers.get('Cookie') || '';
-  for (const part of raw.split(';')) {
-    const i = part.indexOf('=');
-    if (i > 0 && part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim());
-  }
-  return null;
-}
-const cookie = (name, value, maxAge) => `${name}=${encodeURIComponent(value)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
-const isLocal = (url) => url.hostname === 'localhost' || url.hostname === '127.0.0.1';
-const origin = (env, url) => (env.PUBLIC_ORIGIN || url.origin).replace(/\/+$/, '');
-const adminIds = (env) => String(env.ADMIN_TWITCH_IDS || '').split(/[\s,]+/).filter((s) => TWITCH_USER_ID_RE.test(s));
-const safeNext = (s) => (typeof s === 'string' && /^\/(?![/\\])[\w\-./?=&%#]*$/.test(s) ? s : '/studio');
-
-async function readJson(req) {
-  const type = req.headers.get('Content-Type') || '';
-  if (!type.toLowerCase().startsWith('application/json')) throw Object.assign(new Error('Content-Type must be application/json'), { status: 415, code: 'content_type' });
-  const text = await req.text();
-  if (text.length > MAX_BODY) throw Object.assign(new Error('Request body is too large'), { status: 413, code: 'too_large' });
-  try { return JSON.parse(text); } catch { throw Object.assign(new Error('The body is not valid JSON'), { status: 400, code: 'json' }); }
-}
-
-/** State-changing requests from the site itself only (the session cookie is SameSite=Lax; this closes the rest). */
-function sameOrigin(req, env, url) {
-  const o = req.headers.get('Origin');
-  return !!o && (o === url.origin || o === origin(env, url));
-}
 
 // ------------------------------------------------------------------------------------------------- sessions
-async function getSession(req, env) {
-  const sid = getCookie(req, SESSION_COOKIE);
-  if (!sid || sid.length > 100) return null;
-  const row = await env.DB.prepare('SELECT twitch_user_id, twitch_login, display_name, image_url, expires_ms FROM sessions WHERE id_hash = ?')
-    .bind(await sha256(sid)).first();
-  if (!row || row.expires_ms < Date.now()) return null;
-  return {
-    id: row.twitch_user_id,
-    login: row.twitch_login,
-    displayName: row.display_name || row.twitch_login,
-    image: row.image_url || null,
-    isAdmin: adminIds(env).includes(row.twitch_user_id),
-  };
-}
-
 async function startSession(env, user) {
   const sid = randomToken(32);
   const now = Date.now();
@@ -267,18 +201,23 @@ async function mePublish(req, env, url) {
 }
 
 /** "Delete my data": drafts, sessions and the login go; the published record is withdrawn. Only the revision
- *  counter is kept (no login, no appearance) so a later profile can never re-use an old revision number. */
+ *  counter is kept (no login, no appearance) so a later profile can never re-use an old revision number.
+ *  v5.1: the answer sheet becomes a tombstone the same way (VOICE_CONTRACT.md section 8) and the own-voice
+ *  recordings are deleted — their rows in the same batch, their bytes in the media store right after it. */
 async function meDelete(req, env, url) {
   if (!sameOrigin(req, env, url)) return apiError(403, 'origin', 'Cross-site request refused');
   const user = await getSession(req, env);
   if (!user) return apiError(401, 'signin', 'Sign in with Twitch first.');
+  const answers = await withdrawAnswers(env, user.id);
   await env.DB.batch([
+    ...answers.statements,
     env.DB.prepare('DELETE FROM drafts WHERE twitch_user_id = ?').bind(user.id),
     env.DB.prepare(`UPDATE profiles SET published = 0, record_json = NULL, appearance_key = NULL, etag = NULL, twitch_login = '', updated_ms = ?
                     WHERE twitch_user_id = ?`).bind(nowSecMs(), user.id),
     env.DB.prepare('DELETE FROM sessions WHERE twitch_user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM users WHERE twitch_user_id = ?').bind(user.id),
   ]);
+  await answers.removeMedia();
   return new Response(null, { status: 204, headers: { 'Set-Cookie': cookie(SESSION_COOKIE, '', 0), ...SECURITY_HEADERS } });
 }
 
@@ -289,28 +228,14 @@ function envelopeText({ showId, exportedAt, recordTexts, next }) {
     + `"showId":${JSON.stringify(showId)},"exportedAt":${JSON.stringify(exportedAt)},"profiles":[${recordTexts.join(',')}],"next":${next === null ? 'null' : JSON.stringify(next)}}`;
 }
 
-async function apiAuth(req, env, ctx, showId) {
-  const auth = req.headers.get('Authorization') || '';
-  const m = /^Bearer[ ]+([A-Za-z0-9._~+/=-]{16,200})$/.exec(auth);
-  const challenge = { 'WWW-Authenticate': 'Bearer realm="awards-avatars"' };
-  if (!m) return { res: apiError(401, 'unauthorized', 'A read token is required (Authorization: Bearer <token>).', challenge) };
-  const row = await env.DB.prepare('SELECT id, show_id, last_used_ms FROM read_tokens WHERE token_hash = ? AND revoked_ms IS NULL').bind(await sha256(m[1])).first();
-  if (!row) return { res: apiError(401, 'unauthorized', 'The read token is not valid.', { ...challenge, 'WWW-Authenticate': 'Bearer realm="awards-avatars", error="invalid_token"' }) };
-  if (showId !== env.SHOW_ID) return { res: apiError(404, 'not_found', 'No such show.') };
-  if (row.show_id !== showId) return { res: apiError(403, 'forbidden', 'This read token may not read this show.') };
-  const now = Date.now();
-  if (!row.last_used_ms || now - row.last_used_ms > 600e3) ctx.waitUntil(env.DB.prepare('UPDATE read_tokens SET last_used_ms = ? WHERE id = ?').bind(now, row.id).run());
-  return { token: row };
-}
-
 const API_RE = /^\/api\/v1\/shows\/([^/]+)\/avatars(?:\/([^/]+))?\/?$/;
 
 async function api(req, env, url, ctx) {
   const mm = API_RE.exec(url.pathname);
-  if (!mm) return apiError(404, 'not_found', 'No such route.');
+  if (!mm) return answersApi(req, env, url, ctx);   // answers, recordings, voices (VOICE_CONTRACT.md section 7)
   if (req.method !== 'GET' && req.method !== 'HEAD') return apiError(405, 'method', 'Only GET is supported.', { Allow: 'GET, HEAD' });
   const showId = decodeURIComponent(mm[1]);
-  const { res } = await apiAuth(req, env, ctx, showId);
+  const { res } = await apiAuth(req, env, ctx, showId, 'avatars');
   if (res) return res;
   const vary = { Vary: 'Authorization' };
 
@@ -322,37 +247,15 @@ async function api(req, env, url, ctx) {
       : null;
     if (!row || !row.record_json) return apiError(404, 'not_found', 'This viewer has no published profile for this show.', vary);
     const headers = { ETag: row.etag, 'Cache-Control': 'private, no-cache', ...vary };
-    const inm = req.headers.get('If-None-Match');
-    if (inm && (inm.trim() === '*' || inm.split(',').map((s) => s.trim().replace(/^W\//, '')).includes(row.etag))) {
-      return new Response(null, { status: 304, headers: { ...headers, ...SECURITY_HEADERS } });
-    }
+    if (etagMatches(req, row.etag)) return new Response(null, { status: 304, headers: { ...headers, ...SECURITY_HEADERS } });
     return json(200, envelopeText({ showId, exportedAt: iso(nowSecMs()), recordTexts: [row.record_json], next: null }), headers);
   }
 
   // 5.3 all profiles, paginated
-  const q = url.searchParams;
-  let limit = 50;
-  if (q.has('limit')) {
-    const s = q.get('limit');
-    if (!/^\d{1,3}$/.test(s) || +s < 1 || +s > 200) return apiError(400, 'bad_limit', 'limit must be a whole number from 1 to 200.', vary);
-    limit = +s;
-  }
-  let sinceMs = null, afterMs = -1, afterUid = '', exportedAtMs = nowSecMs();
-  if (q.has('cursor')) {
-    const c = q.get('cursor');
-    let p = null;
-    if (c.length <= LIMITS.cursorChars) {
-      try { p = JSON.parse(atob(c.replace(/-/g, '+').replace(/_/g, '/'))); } catch { p = null; }
-    }
-    if (!Array.isArray(p) || p.length !== 3 || !Number.isInteger(p[0]) || typeof p[1] !== 'string' || !(p[2] === null || Number.isInteger(p[2]))) {
-      return apiError(400, 'bad_cursor', 'cursor is not a cursor this service gave out.', vary);
-    }
-    [afterMs, afterUid, sinceMs] = p;
-  } else if (q.has('since')) {
-    const t = canonicalTime(q.get('since'));
-    if (!t) return apiError(400, 'bad_since', 'since must be an ISO-8601 time with a time zone.', vary);
-    sinceMs = Date.parse(t);
-  }
+  const paging = parsePaging(url, vary);
+  if (paging.error) return paging.error;
+  const { limit, sinceMs, afterMs, afterUid } = paging;
+  const exportedAtMs = nowSecMs();
   const rows = (await env.DB.prepare(`SELECT twitch_user_id, updated_ms, record_json FROM profiles
                                        WHERE show_id = ?1 AND published = 1 AND record_json IS NOT NULL AND updated_ms >= ?2
                                          AND (updated_ms > ?3 OR (updated_ms = ?3 AND twitch_user_id > ?4))
@@ -362,30 +265,34 @@ async function api(req, env, url, ctx) {
   if (rows.length > limit) {
     rows.length = limit;
     const last = rows[rows.length - 1];
-    next = btoa(JSON.stringify([last.updated_ms, last.twitch_user_id, sinceMs])).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    next = nextCursor(last.updated_ms, last.twitch_user_id, sinceMs);
   }
   return json(200, envelopeText({ showId, exportedAt: iso(exportedAtMs), recordTexts: rows.map((r) => r.record_json), next }), { 'Cache-Control': 'private, no-store', ...vary });
 }
 
 // ------------------------------------------------------------------------------------------------- admin
-async function admin(req, env, url) {
+async function admin(req, env, url, ctx) {
   const user = await getSession(req, env);
   if (!user) return apiError(401, 'signin', 'Sign in with Twitch first.');
   if (!user.isAdmin) return apiError(403, 'forbidden', 'This Twitch account is not an organiser of the show.');
   const p = url.pathname.replace(/\/+$/, '');
   const showId = env.SHOW_ID;
 
+  // «أسئلة الحفل»: questions, voices, answers, settings (null = not one of its routes)
+  const answersRes = await answersAdmin(req, env, url, ctx, user, p);
+  if (answersRes) return answersRes;
+
   if (p === '/admin/api/overview' && req.method === 'GET') {
     const [counts, tokens, recent] = await Promise.all([
       env.DB.prepare(`SELECT (SELECT COUNT(*) FROM profiles WHERE show_id = ?1 AND published = 1) AS published,
                              (SELECT COUNT(*) FROM drafts WHERE show_id = ?1) AS drafts,
                              (SELECT COUNT(*) FROM users) AS users`).bind(showId).first(),
-      env.DB.prepare('SELECT id, label, show_id, created_ms, last_used_ms, revoked_ms FROM read_tokens ORDER BY created_ms DESC').all(),
+      env.DB.prepare('SELECT id, label, show_id, scope, created_ms, last_used_ms, revoked_ms FROM read_tokens ORDER BY created_ms DESC').all(),
       env.DB.prepare('SELECT twitch_user_id, twitch_login, revision, updated_ms FROM profiles WHERE show_id = ? AND published = 1 ORDER BY updated_ms DESC LIMIT 50').bind(showId).all(),
     ]);
     return json(200, {
       showId, catalogVersion: CATALOG_VERSION, apiBase: `${origin(env, url)}/api`, counts,
-      tokens: tokens.results.map((t) => ({ id: t.id, label: t.label, showId: t.show_id, createdAt: iso(t.created_ms), lastUsedAt: t.last_used_ms ? iso(t.last_used_ms) : null, revokedAt: t.revoked_ms ? iso(t.revoked_ms) : null })),
+      tokens: tokens.results.map((t) => ({ id: t.id, label: t.label, showId: t.show_id, scopes: parseScopes(t.scope), createdAt: iso(t.created_ms), lastUsedAt: t.last_used_ms ? iso(t.last_used_ms) : null, revokedAt: t.revoked_ms ? iso(t.revoked_ms) : null })),
       recent: recent.results.map((r) => ({ twitchUserId: r.twitch_user_id, twitchLogin: r.twitch_login, revision: r.revision, updatedAt: iso(r.updated_ms) })),
     });
   }
@@ -402,11 +309,14 @@ async function admin(req, env, url) {
   if (p === '/admin/api/tokens' && req.method === 'POST') {
     const body = await readJson(req);
     const label = String(body?.label || '').trim().slice(0, 60) || 'Show application';
+    // scopes (VOICE_CONTRACT.md 7.1): without the field a token is what it always was — an avatar read token
+    const scopes = body?.scopes === undefined || body?.scopes === null ? ['avatars'] : parseScopes(body.scopes);
+    if (!scopes.length) return apiError(422, 'invalid_scopes', 'scopes must name at least one of: avatars, answers, voices:write.');
     const token = `aw2_${randomToken(32)}`;
     const id = randomToken(9);
-    await env.DB.prepare('INSERT INTO read_tokens (id, token_hash, show_id, label, created_ms, created_by) VALUES (?, ?, ?, ?, ?, ?)')
-      .bind(id, await sha256(token), showId, label, Date.now(), user.id).run();
-    return json(201, { id, label, token });
+    await env.DB.prepare('INSERT INTO read_tokens (id, token_hash, show_id, label, created_ms, created_by, scope) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .bind(id, await sha256(token), showId, label, Date.now(), user.id, scopes.join(' ')).run();
+    return json(201, { id, label, scopes, token });
   }
   const rv = /^\/admin\/api\/tokens\/([\w-]{6,20})\/revoke$/.exec(p);
   if (rv && req.method === 'POST') {
@@ -431,11 +341,14 @@ export default {
       if (p === '/me' && req.method === 'DELETE') return await meDelete(req, env, url);
       if (p === '/me/draft' && req.method === 'PUT') return await meDraft(req, env, url);
       if (p === '/me/publish' && req.method === 'POST') return await mePublish(req, env, url);
-      if (p.startsWith('/admin/api/')) return await admin(req, env, url);
+      if (p === '/me/answers' || p.startsWith('/me/answers/')) return await meAnswers(req, env, url, ctx);
+      if (p.startsWith('/pub/')) return await pubMedia(req, env, url);
+      if (p.startsWith('/admin/api/')) return await admin(req, env, url, ctx);
       if (p.startsWith('/auth/') || p === '/me' || p.startsWith('/me/')) return apiError(404, 'not_found', 'No such route.');
       return env.ASSETS.fetch(req);
     } catch (err) {
-      if (err && err.status) return apiError(err.status, err.code || 'bad_request', err.message);
+      if (err && err.res instanceof Response) return err.res;
+      if (err && err.status) return apiError(err.status, err.code || 'bad_request', err.message, err.headers || {});
       console.error(err);
       return apiError(500, 'internal', 'Something went wrong on our side.');
     }
