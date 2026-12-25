@@ -118,7 +118,12 @@ function voiceSection() {
   for (const v of options) {
     const card = guest ? el('div', { class: 'voice listen', role: 'listitem' })
       : el('div', { class: `voice${v.gone ? ' gone' : ''}`, role: 'radio', 'data-voice': v.voiceId || '', 'aria-disabled': D.locked ? 'true' : null });
-    const pick = () => { if (D.locked) return; draft.voiceId = v.voiceId; mark(); refreshStatus(); };
+    // a voice nobody can hear yet is not offered as a choice (a member who already has it keeps it)
+    const silent = !!v.voiceId && !v.gone && !v.sampleUrl;
+    const blocked = () => silent && draft.voiceId !== v.voiceId;
+    const pick = () => { if (D.locked) return; if (blocked()) { toast(t('ans.noSamplePick'), 'bad', 4000); return; } draft.voiceId = v.voiceId; mark(); refreshStatus(); };
+    if (silent) card.classList.add('nosample');
+    if (!guest && blocked()) card.setAttribute('aria-disabled', 'true');
     if (!guest) {
       card.addEventListener('click', pick);
       card.addEventListener('keydown', (e) => {
@@ -130,7 +135,8 @@ function voiceSection() {
     const gender = v.gender === 'm' ? t('ans.voiceM') : v.gender === 'f' ? t('ans.voiceF') : '';
     if (!guest) card.append(el('span', { class: 'dot', 'aria-hidden': 'true' }));
     card.append(
-      el('span', { class: 'v-text' }, el('b', { dir: 'auto', text: v.name }), (v.note || gender) && el('small', { dir: 'auto', text: [gender, v.note].filter(Boolean).join(' · ') })));
+      el('span', { class: 'v-text' }, el('b', { dir: 'auto', text: v.name }), (v.note || gender) && el('small', { dir: 'auto', text: [gender, v.note].filter(Boolean).join(' · ') }),
+        silent && el('small', { class: 'v-nosample', text: t('ans.noSample') })));
     if (v.sampleUrl) {
       const btn = iconBtn('play', { class: 'v-play', 'aria-label': t('ans.listen', { name: v.name }), title: t('ans.listenShort') });
       btn.addEventListener('click', (e) => {

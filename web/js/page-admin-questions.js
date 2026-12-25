@@ -13,6 +13,14 @@ let editingVoice = null;                // a voice id, or 'new'
 const filter = { question: '', q: '' };
 let answersHost = null;
 
+// The organiser's ElevenLabs key lives in this browser only (never in the page's data, never on the site).
+const EL_KEY = 'aw2.elevenKey';
+const elevenKey = () => { try { return (localStorage.getItem(EL_KEY) || '').trim(); } catch { return ''; } };
+const setElevenKey = (v) => { try { if (v) localStorage.setItem(EL_KEY, v); else localStorage.removeItem(EL_KEY); } catch { /* private mode: the key lasts as long as the field */ } };
+let elevenTyped = '';                   // what is in the field when the browser cannot keep it
+const elevenReady = () => !!(data?.elevenKeySet || elevenKey() || elevenTyped);
+const elevenBody = () => { const k = elevenKey() || elevenTyped; return k ? { key: k } : {}; };
+
 const copyBtn = (text) => el('button', { class: 'btn btn-dark btn-sm', type: 'button', text: t('admin.copy'), onclick: async () => {
   try { await navigator.clipboard.writeText(text); toast(t('admin.copied')); } catch { prompt('', text); }
 } });
@@ -228,6 +236,7 @@ function questionForm(q) {
 function voicesPanel() {
   const sec = el('section', { class: 'panel-card', id: 'voices' },
     el('h2', {}, t('adq.voices'), ' ', el('span', { class: 'count', text: `${data.voices.length} / ${data.limits.voices}` })), el('p', { text: t('adq.voicesP') }));
+  sec.append(elevenBox());
   if (!data.voices.length) sec.append(el('p', { class: 'info', text: t('adq.voicesNone') }));
   else {
     const ol = el('ol', { class: 'q-list' });
@@ -247,6 +256,48 @@ async function moveVoice(id, step) {
   render();
   document.querySelector(`[data-voice="${id}"] [data-move="${step}"]`)?.focus();
   try { await request('PUT', '/admin/api/voices/order', { ids }); } catch (e) { toast(firstError(e), 'bad', 5000); await load(); }
+}
+function elevenBox() {
+  const box = el('div', { class: 'el-box' }, el('b', { text: t('adq.elTitle') }));
+  if (data.elevenKeySet) box.append(el('p', { class: 'sub', text: t('adq.elServer') }));
+  else {
+    const input = el('input', { class: 'input', type: 'password', dir: 'ltr', placeholder: t('adq.elKey'), 'aria-label': t('adq.elKey'), autocomplete: 'off', spellcheck: 'false',
+      oninput: () => { elevenTyped = input.value.trim(); setElevenKey(elevenTyped); } });
+    input.value = elevenKey() || elevenTyped;   // as a property: the key is never written into the page's markup
+    box.append(el('p', { class: 'sub', text: t('adq.elP') }),
+      el('div', { class: 'f-line' }, input, el('button', { class: 'btn-link', type: 'button', text: t('adq.elClear'), onclick: () => { elevenTyped = ''; setElevenKey(''); input.value = ''; toast(t('adq.elCleared')); } })),
+      el('p', { class: 'sub', text: t('adq.elKeep') }));
+  }
+  const missing = data.voices.filter((v) => !v.sample);
+  if (missing.length) box.append(el('div', { class: 'form-row' }, el('button', { class: 'btn btn-dark', type: 'button', text: t('adq.elAll', { n: missing.length }), onclick: () => fetchAllFromEleven(missing) })));
+  return box;
+}
+function needElevenKey() {
+  if (elevenReady()) return false;
+  toast(t('adq.elNeedKey'), 'bad', 5000);
+  document.querySelector('.el-box input')?.focus();
+  return true;
+}
+/** One voice: ElevenLabs' own preview clip becomes its sample. */
+async function fetchFromEleven(v) {
+  if (needElevenKey()) return;
+  toast(t('adq.elBusy'));
+  try {
+    const r = await request('POST', `/admin/api/voices/${v.voiceId}/sample/eleven`, elevenBody());
+    toast(t(r.arabic ? 'adq.elDone' : 'adq.elDoneOther'), r.arabic ? undefined : 'bad', 7000);
+  } catch (e) { toast(t('adq.elFail', { name: v.name, msg: firstError(e) }), 'bad', 8000); }
+  await load();
+}
+async function fetchAllFromEleven(voices) {
+  if (needElevenKey()) return;
+  toast(t('adq.elBusy'));
+  let ok = 0; const failed = [];
+  for (const v of voices) {
+    try { await request('POST', `/admin/api/voices/${v.voiceId}/sample/eleven`, elevenBody()); ok++; }
+    catch (e) { failed.push(t('adq.elFail', { name: v.name, msg: firstError(e) })); if (e.data?.error?.code === 'eleven_key' || e.data?.error?.code === 'eleven_no_key') break; }
+  }
+  toast([t('adq.elAllDone', { ok, fail: failed.length }), ...failed.slice(0, 3)].join(' — '), failed.length ? 'bad' : undefined, failed.length ? 9000 : 5000);
+  await load();
 }
 async function uploadSample(v, file) {
   if (!file) return;
@@ -274,10 +325,11 @@ function voiceRow(v, i, n) {
       el('div', { class: 'q-meta' },
         el('span', { class: `pill${v.enabled ? '' : ' draft'}`, text: v.enabled ? t('adq.vOn') : t('adq.vOff') }),
         el('code', { text: v.voiceId }),
-        el('span', { text: v.sample ? t('adq.sampleHas', { size: fmtBytes(v.sample.bytes) }) : t('adq.sampleNone') }),
+        el('span', { class: v.sample ? null : 'warn', text: v.sample ? t('adq.sampleHas', { size: fmtBytes(v.sample.bytes) }) : t('adq.sampleNone') }),
         el('span', { text: t('adq.chosen', { n: v.chosen }) }))),
     el('div', { class: 'q-actions' },
       play, file,
+      el('button', { class: v.sample ? 'btn-link' : 'btn btn-gold btn-sm', type: 'button', text: t(v.sample ? 'adq.elRefetch' : 'adq.elFetch'), onclick: () => fetchFromEleven(v) }),
       el('button', { class: 'btn btn-ghost btn-sm', type: 'button', text: v.sample ? t('adq.sampleReplace') : t('adq.sampleUpload'), onclick: () => file.click() }),
       v.sample && el('button', { class: 'btn-link', type: 'button', text: t('adq.sampleRemove'), onclick: () => act(() => request('DELETE', `/admin/api/voices/${v.voiceId}/sample`)) }),
       el('button', { class: 'btn-link', type: 'button', text: v.enabled ? t('adq.vDisable') : t('adq.vEnable'), onclick: () => act(() => request('PUT', `/admin/api/voices/${v.voiceId}`, { name: v.name, gender: v.gender, note: v.note, enabled: !v.enabled })) }),
@@ -301,6 +353,8 @@ function voiceForm(v) {
       await request('PUT', `/admin/api/voices/${voiceId}`, { name: name.value, gender: gender.value || null, note: note.value, enabled: v ? v.enabled : true });
       editingVoice = null;
       toast(t('adq.saved'));
+      // a new voice gets its sample at once when the key is at hand
+      if (!v && elevenReady()) { await fetchFromEleven({ voiceId, name: name.value.trim() || voiceId }); return; }
       await load();
     } catch (e) { toast(firstError(e), 'bad', 5000); }
   } },

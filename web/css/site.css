@@ -552,6 +552,14 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 .voice[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--gold); background: #fffaf0; }
 .voice[aria-disabled="true"] { cursor: default; opacity: .75; }
 .voice.listen, .voice.listen:hover { cursor: default; box-shadow: inset 0 0 0 1px var(--line); }
+.voice.nosample[aria-disabled="true"]:hover { box-shadow: inset 0 0 0 1px var(--line); }
+.voice .v-text small.v-nosample { color: #8a6417; font-weight: 500; }
+/* the organisers' page: the ElevenLabs key and "fetch the sample" */
+.el-box { background: #fffaf0; box-shadow: inset 0 0 0 1px rgba(199,165,106,.55); border-radius: 12px; padding: 14px 16px; margin: 0 0 16px; display: grid; gap: 8px; }
+.el-box .sub { margin: 0; color: #6b5226; font-size: 14px; line-height: 1.7; }
+.el-box .f-line { align-items: center; }
+.el-box .form-row { margin: 0; }
+.q-meta .warn { color: var(--bad); font-weight: 600; }
 .voice .dot { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--stone); background: #fff; }
 .voice[aria-checked="true"] .dot { border-color: var(--gold-lo); background: radial-gradient(circle, var(--gold-lo) 0 4px, #fff 4.6px); }
 .voice .v-text { flex: 1; min-width: 0; display: grid; }

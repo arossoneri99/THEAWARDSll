@@ -8,6 +8,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { createServer } from 'node:http';
 import {
   ANSWERS_FORMAT, ANSWERS_CATALOG_FORMAT, ANSWER_LIMITS, validateSheet, validateCatalog, parseAnswersInput, orderedAnswers,
 } from '../src/shared/answersSchema.js';
@@ -862,6 +863,85 @@ test('delete my data: the sheet becomes a tombstone, the recordings are gone; a 
   viewerD = await signIn(D, 'answers_d');
   assert.equal((await call(viewerD, 'DELETE', '/me')).status, 204);
   viewerD = null;
+});
+
+// ---- the sample taken from ElevenLabs' own preview clip. A stand-in for ElevenLabs runs inside this test; the local
+// server must have been started with ELEVEN_ORIGIN pointing at it (docs/v52/site/tools/local.mjs does that and sets
+// ELEVEN_MOCK here). Without it the test is skipped: it never calls the real service.
+test('voices: the sample from the ElevenLabs preview — the key is used once and kept nowhere', async (t) => {
+  const MOCK = process.env.ELEVEN_MOCK || '';
+  if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(MOCK)) { t.skip('no stand-in for ElevenLabs (ELEVEN_MOCK is not set)'); return; }
+  const KEY = `sk_test_${'k'.repeat(32)}`;                       // made up; no real key is used anywhere
+  const V_AR = `TestVoice${RUN}ar`, V_LIB = `TestVoice${RUN}lib`, V_NONE = `TestVoice${RUN}none`, V_MUTE = `TestVoice${RUN}mute`;
+  const clipAr = fakeAudio('audio/mpeg', 5200, 31), clipGeneral = fakeAudio('audio/mpeg', 4800, 32);
+  const seen = [];                                                 // what reached the stand-in
+  const server = createServer((req, res) => {
+    const u = new URL(req.url, MOCK);
+    seen.push({ path: u.pathname + u.search, key: req.headers['xi-api-key'] || null });
+    const send = (status, body, type = 'application/json') => { res.writeHead(status, { 'Content-Type': type }); res.end(typeof body === 'string' || body instanceof Uint8Array ? body : JSON.stringify(body)); };
+    if (u.pathname === '/files/ar.mp3') return send(200, clipAr, 'audio/mpeg');
+    if (u.pathname === '/files/general.mp3') return send(200, clipGeneral, 'audio/mpeg');
+    if (u.pathname === '/files/page.mp3') return send(200, '<html>not audio</html>'.padEnd(3000, ' '), 'text/html');
+    if (req.headers['xi-api-key'] !== KEY) return send(401, { detail: { status: 'invalid_api_key', message: 'Invalid API key' } });
+    if (u.pathname === `/v1/voices/${V_AR}`) return send(200, { voice_id: V_AR, name: 'x', preview_url: `${MOCK}/files/general.mp3`, verified_languages: [{ language: 'en', model_id: 'm', preview_url: `${MOCK}/files/general.mp3` }, { language: 'ar', model_id: 'm', preview_url: `${MOCK}/files/ar.mp3` }] });
+    if (u.pathname === `/v1/voices/${V_MUTE}`) return send(200, { voice_id: V_MUTE, name: 'x', preview_url: `${MOCK}/files/page.mp3` });
+    if (u.pathname.startsWith('/v1/voices/')) return send(404, { detail: { status: 'voice_not_found' } });
+    if (u.pathname === '/v1/shared-voices') return send(200, { voices: u.searchParams.get('search') === V_LIB ? [{ voice_id: 'SomeOtherVoice00', preview_url: `${MOCK}/files/ar.mp3` }, { voice_id: V_LIB, public_owner_id: 'o', preview_url: `${MOCK}/files/general.mp3` }] : [], has_more: false });
+    return send(404, {});
+  });
+  await new Promise((resolve, reject) => { server.once('error', reject); server.listen(Number(new URL(MOCK).port), '127.0.0.1', resolve); });
+  try {
+    for (const v of [V_AR, V_LIB, V_NONE, V_MUTE]) assert.equal((await call(admin, 'PUT', `/admin/api/voices/${v}`, { name: 'صوت معاينة', gender: 'm' })).status, 201);
+    const pull = (cookie, id, body) => call(cookie, 'POST', `/admin/api/voices/${id}/sample/eleven`, body);
+    const code = async (r) => (await r.json()).error.code;
+
+    // organisers only; no key, a key ElevenLabs refuses
+    assert.equal((await pull(viewerA, V_AR, { key: KEY })).status, 403);
+    assert.equal((await pull(null, V_AR, { key: KEY })).status, 401);
+    let r = await pull(admin, V_AR, {});
+    assert.equal(r.status, 422); assert.equal(await code(r), 'eleven_no_key');
+    r = await pull(admin, V_AR, { key: `sk_wrong_${'w'.repeat(32)}` });
+    assert.equal(r.status, 422); assert.equal(await code(r), 'eleven_key');
+    assert.equal((await fetch(`${BASE}/pub/voices/${V_AR}/sample`)).status, 404, 'nothing was stored');
+
+    // a voice of the account: its Arabic preview wins over the general one
+    seen.length = 0;
+    r = await pull(admin, V_AR, { key: KEY });
+    let j = await r.json();
+    assert.equal(r.status, 200, JSON.stringify(j));
+    assert.equal(j.arabic, true);
+    assert.deepEqual(j.voice.sample, { sha256: sha256(clipAr), bytes: clipAr.length, mime: 'audio/mpeg' });
+    assert.ok(!JSON.stringify(j).includes(KEY));
+    const got = new Uint8Array(await (await fetch(`${BASE}/pub/voices/${V_AR}/sample`)).arrayBuffer());
+    assert.deepEqual(sha256(got), sha256(clipAr), 'members hear exactly the clip ElevenLabs has');
+    assert.ok((await (await fetch(`${BASE}/me/answers`)).json()).voices.find((x) => x.voiceId === V_AR).sampleUrl, 'a signed-out visitor gets the address of the sample');
+    // the key went to the API only — never with the request for the public clip
+    assert.deepEqual(seen.map((x) => [x.path, x.key === KEY]), [[`/v1/voices/${V_AR}`, true], ['/files/ar.mp3', false]]);
+    assert.equal(seen[1].key, null);
+
+    // a voice only the public library knows: found there by its id; its preview is not marked Arabic
+    r = await pull(admin, V_LIB, { key: KEY });
+    j = await r.json();
+    assert.equal(r.status, 200, JSON.stringify(j));
+    assert.equal(j.arabic, false);
+    assert.equal(j.voice.sample.sha256, sha256(clipGeneral));
+
+    // unknown to ElevenLabs; a "preview" that is not audio
+    r = await pull(admin, V_NONE, { key: KEY });
+    assert.equal(r.status, 404); assert.equal(await code(r), 'eleven_voice');
+    r = await pull(admin, V_MUTE, { key: KEY });
+    assert.equal(r.status, 422); assert.equal(await code(r), 'eleven_bad_audio');
+    assert.equal((await pull(admin, `TestVoice${RUN}zz`, { key: KEY })).status, 404, 'a voice this site does not have');
+
+    // the key is kept nowhere: not in the organisers' page data, not in the export
+    const o = await (await call(admin, 'GET', '/admin/api/answers/overview')).text();
+    assert.ok(!o.includes(KEY) && JSON.parse(o).elevenKeySet === false);
+    assert.ok(!(await (await call(admin, 'GET', '/admin/api/answers/export')).text()).includes(KEY));
+    assert.equal(JSON.parse(o).voices.find((x) => x.voiceId === V_NONE).sample, null);
+  } finally {
+    for (const v of [V_AR, V_LIB, V_NONE, V_MUTE]) await call(admin, 'DELETE', `/admin/api/voices/${v}`);
+    await new Promise((resolve) => server.close(resolve));
+  }
 });
 
 test('voices: disabling, deleting — a sheet that picked the voice keeps its id', async () => {

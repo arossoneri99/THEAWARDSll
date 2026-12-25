@@ -72,6 +72,13 @@ const MSG = {
   too_many_voices: ['There are already 24 voices. Remove one first.', 'يوجد 24 صوتاً بالفعل. احذف صوتاً أولاً.'],
   sample_type: ['The sample must be MP3, M4A, OGG, WebM or WAV audio.', 'نوع العيّنة غير مدعوم (المقبول: MP3 أو M4A أو OGG أو WebM أو WAV).'],
   sample_large: ['The sample is larger than 1 MB.', 'حجم العيّنة أكبر من 1 ميغابايت.'],
+  eleven_no_key: ['Paste your ElevenLabs API key first.', 'الصق مفتاح ElevenLabs أولاً.'],
+  eleven_key: ['ElevenLabs refused the key (wrong key, or a key that may not read voices).', 'رفض ElevenLabs المفتاح: المفتاح خاطئ أو ليست له صلاحية قراءة الأصوات.'],
+  eleven_voice: ['ElevenLabs shows no voice with this id to this key. Add the voice to "My Voices" in ElevenLabs, or upload a sample file.', 'لا يرى هذا المفتاح صوتاً بهذا المعرّف في ElevenLabs. أضف الصوت إلى «My Voices» في حسابك هناك، أو ارفع ملف عيّنة.'],
+  eleven_no_preview: ['ElevenLabs has no preview clip for this voice. Upload a sample file instead.', 'لا توجد معاينة لهذا الصوت في ElevenLabs. ارفع ملف عيّنة بدلاً منها.'],
+  eleven_busy: ['ElevenLabs asks to slow down. Try again in a minute.', 'ElevenLabs يطلب التمهّل. حاول بعد دقيقة.'],
+  eleven_down: ['ElevenLabs did not answer. Try again.', 'ElevenLabs لا يستجيب الآن. حاول مرة أخرى.'],
+  eleven_bad_audio: ['The preview ElevenLabs returned is not audio this site accepts. Upload a sample file instead.', 'المعاينة التي أرسلها ElevenLabs ليست صوتاً يقبله الموقع. ارفع ملف عيّنة بدلاً منها.'],
   invalid_settings: ['The settings are not valid.', 'الإعدادات غير صحيحة.'],
 };
 /** An error with a message in both languages (`errors[0]` is what the pages show). */
@@ -530,6 +537,10 @@ async function saveVoiceSample(req, env, showId, voiceId, by) {
   try { bytes = await readBytes(req, ANSWER_LIMITS.sampleMaxBytes); } catch (e) { if (e.status === 413) return { res: problem(413, 'sample_large') }; throw e; }
   if (bytes.byteLength < ANSWER_LIMITS.sampleMinBytes) return { res: problem(422, 'too_short') };
   if (sniffAudio(bytes) !== mime) return { res: problem(422, 'bad_audio') };
+  return storeVoiceSample(env, showId, voiceId, cur, bytes, mime, by);
+}
+/** The checked bytes of a sample into the media store and the voice's row. → `{ voice }` or `{ res }`. */
+async function storeVoiceSample(env, showId, voiceId, cur, bytes, mime, by) {
   const sha = await sha256Bytes(bytes);
   if (cur.sample_sha256 === sha) return { voice: voiceOut(cur) };
   const key = `voice/${showId}/${voiceId}/${sha}`;
@@ -543,6 +554,77 @@ async function saveVoiceSample(req, env, showId, voiceId, by) {
   ]);
   if (cur.sample_key && cur.sample_key !== key) await removeKeys(env, [{ showId, key: cur.sample_key }]);
   return { voice: voiceOut(await voiceRow(env, showId, voiceId)) };
+}
+
+// ---- the sample from ElevenLabs itself: the preview clip the service publishes for every voice.
+// An organiser presses «اجلب العيّنة من ElevenLabs». The key comes with that one request (the page keeps it in the
+// organiser's own browser) or from the secret ELEVEN_API_KEY; it goes into one header of requests to ElevenLabs'
+// API and nowhere else — it is not stored, not logged, not echoed. What leaves this site: the key and the voice id.
+// The clip is a public file and is fetched without the key. No speech is generated: this spends no credits.
+const ELEVEN_ORIGIN = 'https://api.elevenlabs.io';
+const ELEVEN_KEY_RE = /^[A-Za-z0-9_-]{20,200}$/;
+/** The real service; a LOCAL test server (DEV_LOGIN) may name a mock on the same machine instead. */
+const elevenOrigin = (env) => (env.DEV_LOGIN === '1' && /^http:\/\/(?:127\.0\.0\.1|localhost):\d{1,5}$/.test(String(env.ELEVEN_ORIGIN || '')) ? String(env.ELEVEN_ORIGIN) : ELEVEN_ORIGIN);
+async function elevenGet(base, key, path) {
+  try {
+    const r = await fetch(base + path, { headers: { 'xi-api-key': key, Accept: 'application/json' }, redirect: 'manual', signal: AbortSignal.timeout(15000) });   // a redirect is never followed with the key
+    let body = null;
+    try { body = await r.json(); } catch { /* not JSON */ }
+    return { status: r.status, body };
+  } catch { return { status: 0, body: null }; }
+}
+/** null when the lookup may go on; otherwise the answer for the organiser. */
+const elevenRefusal = (status) => (status === 0 || status >= 500 || (status >= 300 && status < 400) ? problem(502, 'eleven_down') : status === 401 || status === 403 ? problem(422, 'eleven_key') : status === 429 ? problem(429, 'eleven_busy') : null);
+/** The Arabic preview when the voice has one, otherwise its general preview. */
+function elevenPreview(v) {
+  if (!isObj(v)) return null;
+  const langs = Array.isArray(v.verified_languages) ? v.verified_languages.filter(isObj) : [];
+  const ar = langs.find((l) => typeof l.preview_url === 'string' && l.preview_url && /^ar/i.test(String(l.language || l.locale || '')));
+  const url = ar ? ar.preview_url : (typeof v.preview_url === 'string' ? v.preview_url : '');
+  return url ? { url, arabic: !!ar } : null;
+}
+/** Body `{ key? }`. → `{ voice, arabic }` or `{ res }`. */
+async function sampleFromEleven(req, env, showId, voiceId, by) {
+  const cur = await voiceRow(env, showId, voiceId);
+  if (!cur) return { res: notFound('No such voice.') };
+  if (!env.MEDIA) return { res: problem(503, 'storage_busy') };
+  let body = null;
+  try { body = await readJson(req, 4096); } catch { /* no body: the secret, if there is one */ }
+  const key = String((isObj(body) && typeof body.key === 'string' && body.key.trim()) || env.ELEVEN_API_KEY || '').trim();
+  if (!ELEVEN_KEY_RE.test(key)) return { res: problem(422, 'eleven_no_key') };
+  const base = elevenOrigin(env);
+
+  // 1. a voice of the account («My Voices», the default voices); 2. otherwise the public library, searched by the id
+  let found = null;
+  const own = await elevenGet(base, key, `/v1/voices/${voiceId}`);
+  let refusal = elevenRefusal(own.status);
+  if (refusal) return { res: refusal };
+  if (own.status === 200 && isObj(own.body) && own.body.voice_id === voiceId) found = own.body;
+  if (!found || !elevenPreview(found)) {
+    const lib = await elevenGet(base, key, `/v1/shared-voices?page_size=30&search=${voiceId}`);
+    refusal = elevenRefusal(lib.status);
+    if (refusal && !found) return { res: refusal };
+    const hit = (isObj(lib.body) && Array.isArray(lib.body.voices) ? lib.body.voices : []).find((v) => isObj(v) && v.voice_id === voiceId);
+    if (hit && (!found || elevenPreview(hit))) found = hit;
+  }
+  if (!found) return { res: problem(404, 'eleven_voice') };
+  const pv = elevenPreview(found);
+  let u = null;
+  try { u = pv ? new URL(pv.url) : null; } catch { /* not an address */ }
+  if (!u || !(u.protocol === 'https:' || (base !== ELEVEN_ORIGIN && u.origin === base))) return { res: problem(422, 'eleven_no_preview') };
+
+  let bytes;
+  try {
+    const r = await fetch(u.href, { headers: { Accept: 'audio/*' }, signal: AbortSignal.timeout(20000) });   // no key here
+    if (!r.ok) return { res: problem(r.status === 404 ? 422 : 502, r.status === 404 ? 'eleven_no_preview' : 'eleven_down') };
+    if (Number(r.headers.get('Content-Length') || 0) > ANSWER_LIMITS.sampleMaxBytes) return { res: problem(413, 'sample_large') };
+    bytes = new Uint8Array(await r.arrayBuffer());
+  } catch { return { res: problem(502, 'eleven_down') }; }
+  if (bytes.byteLength > ANSWER_LIMITS.sampleMaxBytes) return { res: problem(413, 'sample_large') };
+  const mime = sniffAudio(bytes);
+  if (bytes.byteLength < ANSWER_LIMITS.sampleMinBytes || !mime || !SAMPLE_MIMES.includes(mime)) return { res: problem(422, 'eleven_bad_audio') };
+  const r = await storeVoiceSample(env, showId, voiceId, cur, bytes, mime, by);
+  return r.res ? r : { voice: r.voice, arabic: pv.arabic };
 }
 
 async function deleteVoiceSample(env, showId, voiceId, by) {
@@ -730,7 +812,7 @@ async function adminOverview(env, url, showId) {
   }
   const c = cfg(env);
   return json(200, {
-    showId, apiBase: `${origin(env, url)}/api`, mediaReady: !!env.MEDIA,
+    showId, apiBase: `${origin(env, url)}/api`, mediaReady: !!env.MEDIA, elevenKeySet: ELEVEN_KEY_RE.test(String(env.ELEVEN_API_KEY || '')),
     settings: { ...publicSettings(settings), lockedNow: isLocked(settings) },
     limits: { questions: ANSWER_LIMITS.questions, voices: ANSWER_LIMITS.voices, maxCharsHard: ANSWER_LIMITS.maxCharsHard, maxCharsMin: ANSWER_LIMITS.maxCharsMin, questionChars: ANSWER_LIMITS.questionChars, sampleMaxBytes: ANSWER_LIMITS.sampleMaxBytes },
     questions: questions.map((r) => ({ ...adminQuestionOut(r), counts: perQuestion.get(r.id) || { answers: 0, recordings: 0, hidden: 0 } })),
@@ -863,6 +945,12 @@ export async function answersAdmin(req, env, url, ctx, user, p) {
     if (!Array.isArray(ids) || ids.length !== have.length || new Set(ids).size !== ids.length || ids.some((x) => !have.includes(x))) return problem(409, 'order_mismatch');
     await env.DB.batch([...ids.map((id, i) => env.DB.prepare('UPDATE voices SET position = ?, updated_ms = ? WHERE show_id = ? AND voice_id = ?').bind(i + 1, now, showId, id)), touch(env, showId, now)]);
     return json(200, { ok: true });
+  }
+  if ((m = /^\/admin\/api\/voices\/([^/]+)\/sample\/eleven$/.exec(p)) && method === 'POST') {
+    const voiceId = safeDecode(m[1]);
+    if (!VOICE_ID_RE.test(voiceId)) return problem(422, 'invalid_voice');
+    const r = await sampleFromEleven(req, env, showId, voiceId, user.id);
+    return r.res || json(200, { voice: r.voice, arabic: r.arabic });
   }
   if ((m = /^\/admin\/api\/voices\/([^/]+?)(\/sample)?$/.exec(p)) && (method === 'PUT' || method === 'DELETE')) {
     const voiceId = safeDecode(m[1]);

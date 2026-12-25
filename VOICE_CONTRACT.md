@@ -375,6 +375,7 @@ Session routes (Twitch sign-in cookie, same-origin for every write):
 | `DELETE /me` | "delete my data": the avatar as before, plus the tombstone and the recordings |
 | `GET /pub/voices/{voiceId}/sample` | the sample of an enabled voice (public) |
 | `/admin/api/questions…`, `/admin/api/voices…`, `/admin/api/answers…`, `/admin/api/settings` | the organisers' page: write and **order** the questions, manage voices, see counts, hide / listen, lock, export |
+| `POST /admin/api/voices/{voiceId}/sample/eleven` | the organisers' page: take the preview clip ElevenLabs itself publishes for the voice as its sample. Body `{ key? }`: the organiser's ElevenLabs key, used for this request only (the page keeps it in the organiser's browser; the secret `ELEVEN_API_KEY` stands in when there is no body key). The site sends ElevenLabs the key and the voice id, nothing else; it generates no speech. The key is never stored, logged or returned. The Arabic preview is preferred (`arabic: true` in the answer) |
 
 Pages: `/answers` (members) and `/admin-questions` (organisers). The microphone is allowed on `/answers` only
 (`Permissions-Policy: microphone=(self)` there, `microphone=()` everywhere else).

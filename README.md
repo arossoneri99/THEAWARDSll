@@ -183,6 +183,15 @@ For the answers panel of the show application make a second token on `/admin-que
 
 **The microphone** is allowed on `/answers` only (`web/_headers`); every other page keeps `microphone=()`.
 
+**A sample for every voice.** A member hears a voice before choosing it: on `/answers` a voice without a sample is
+shown with «العيّنة لم تُرفع بعد» and cannot be chosen (a member who already has it keeps it), and signed-out visitors can
+play the samples too. On `/admin-questions` «اجلب العيّنة من ElevenLabs» takes the preview clip ElevenLabs publishes for
+the voice (`POST /admin/api/voices/{id}/sample/eleven`): the organiser pastes their ElevenLabs key, which stays in their
+browser (`localStorage`) and travels with that request only — or set the secret `ELEVEN_API_KEY`
+(`npx wrangler secret put ELEVEN_API_KEY`). No speech is generated and no credits are spent. A file can still be uploaded
+by hand. The test for this runs against a stand-in started inside the test (`ELEVEN_MOCK` / the local var
+`ELEVEN_ORIGIN`, honoured only with `DEV_LOGIN=1`); without it the test is skipped and the real service is never called.
+
 **Tests.** `npm test` runs the three files in `test/` against the server named by `BASE`. The answers tests need
 `DEV_LOGIN=1`, the organiser id `900000099`, migration 0003 applied locally and the `MEDIA` binding (local KV —
 `wrangler dev` makes a local namespace from the id in `wrangler.jsonc`). Recordings in the tests are synthesized bytes; no microphone is used.
