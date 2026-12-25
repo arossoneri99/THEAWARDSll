@@ -30,6 +30,7 @@ import {
   QUESTION_ID_RE, VOICE_ID_RE, VOICE_GENDERS, RECORDING_MIMES, SAMPLE_MIMES,
   checkText, cleanText, clampMaxChars, baseMime, sniffAudio, validateSheet, isLocked, canonicalTime, parseScopes,
 } from '../shared/answersSchema.js';
+import { AUDIO_TAG_MODELS, toEleven, stripTags } from '../shared/audioTags.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const parse = (text, fallback) => { if (!text) return fallback; try { return JSON.parse(text); } catch { return fallback; } };
@@ -78,6 +79,8 @@ const MSG = {
   eleven_no_preview: ['ElevenLabs has no preview clip for this voice. Upload a sample file instead.', 'لا توجد معاينة لهذا الصوت في ElevenLabs. ارفع ملف عيّنة بدلاً منها.'],
   eleven_busy: ['ElevenLabs asks to slow down. Try again in a minute.', 'ElevenLabs يطلب التمهّل. حاول بعد دقيقة.'],
   eleven_down: ['ElevenLabs did not answer. Try again.', 'ElevenLabs لا يستجيب الآن. حاول مرة أخرى.'],
+  eleven_quota: ['Your ElevenLabs credits are used up.', 'انتهى رصيدك في ElevenLabs.'],
+  try_empty: ['Write a sentence first.', 'اكتب جملة أولاً.'],
   eleven_bad_audio: ['The preview ElevenLabs returned is not audio this site accepts. Upload a sample file instead.', 'المعاينة التي أرسلها ElevenLabs ليست صوتاً يقبله الموقع. ارفع ملف عيّنة بدلاً منها.'],
   invalid_settings: ['The settings are not valid.', 'الإعدادات غير صحيحة.'],
 };
@@ -91,11 +94,11 @@ const notFound = (message = 'No such route.') => apiError(404, 'not_found', mess
 
 // ------------------------------------------------------------------------------------------------- settings
 async function loadSettings(env, showId) {
-  const rows = (await env.DB.prepare("SELECT key, value FROM settings WHERE show_id = ? AND key IN ('locked', 'deadline', 'recordings', 'touched')").bind(showId).all()).results;
+  const rows = (await env.DB.prepare("SELECT key, value FROM settings WHERE show_id = ? AND key IN ('locked', 'deadline', 'recordings', 'touched', 'tags')").bind(showId).all()).results;
   const m = Object.fromEntries(rows.map((r) => [r.key, r.value]));
   const num = (v) => (/^\d{1,15}$/.test(String(v ?? '')) ? Number(v) : null);
   const deadlineMs = num(m.deadline);
-  return { locked: m.locked === '1', deadline: deadlineMs ? iso(deadlineMs) : null, recordingsEnabled: m.recordings !== '0' && !!env.MEDIA, touchedMs: num(m.touched) };
+  return { locked: m.locked === '1', deadline: deadlineMs ? iso(deadlineMs) : null, recordingsEnabled: m.recordings !== '0' && !!env.MEDIA, touchedMs: num(m.touched), tagsEnabled: m.tags === '1' };
 }
 const setSetting = (env, showId, key, value, now) => env.DB.prepare(`INSERT INTO settings (show_id, key, value, updated_ms) VALUES (?1, ?2, ?3, ?4)
                                                                     ON CONFLICT (show_id, key) DO UPDATE SET value = ?3, updated_ms = ?4`).bind(showId, key, value, now);
@@ -266,6 +269,7 @@ async function meSheetGet(req, env) {
   return json(200, {
     user, show: { showId },
     locked: isLocked(settings), deadline: settings.deadline, recordingsEnabled: settings.recordingsEnabled,
+    tagsEnabled: settings.tagsEnabled,   // «الأداء الصوتي»: the button beside the answer fields (the page only; the catalog does not carry it)
     limits: {
       maxCharsHard: ANSWER_LIMITS.maxCharsHard, recordingMaxBytes: ANSWER_LIMITS.recordingMaxBytes, recordingMinBytes: ANSWER_LIMITS.recordingMinBytes,
       recordingMaxMs: ANSWER_LIMITS.recordingMaxMs, recordingMimes: RECORDING_MIMES, uploadsPerDay: c.uploadsPerDay, recordingsTotalBytes: c.recordingsTotalBytes,
@@ -627,6 +631,51 @@ async function sampleFromEleven(req, env, showId, voiceId, by) {
   return r.res ? r : { voice: r.voice, arabic: pv.arabic };
 }
 
+// ---- «تجربة الصوت»: an organiser hears one sentence in one voice before the show, performances included.
+// [ضحكة] · [laughs] · a near miss like [laguth[ all leave as ElevenLabs' own [laughs] (src/shared/audioTags.js), with a
+// model that follows audio tags. The sound goes back to the organiser's browser and is kept nowhere. What leaves this
+// site: the key (as above: this request only), the voice id, the model id and the sentence the organiser typed.
+async function tryVoice(req, env, showId, voiceId) {
+  const cur = await voiceRow(env, showId, voiceId);
+  if (!cur) return notFound('No such voice.');
+  let body = null;
+  try { body = await readJson(req, 8192); } catch { /* answered below */ }
+  if (!isObj(body)) return problem(422, 'try_empty');
+  const key = String((typeof body.key === 'string' && body.key.trim()) || env.ELEVEN_API_KEY || '').trim();
+  if (!ELEVEN_KEY_RE.test(key)) return problem(422, 'eleven_no_key');
+  const c = checkText(body.text, ANSWER_LIMITS.maxCharsHard);
+  if (!c.ok) return json(422, { error: { code: 'invalid_text', message: c.en }, errors: [{ code: c.code, en: c.en, ar: c.ar }] });
+  if (!stripTags(c.text)) return problem(422, 'try_empty');
+  const sent = toEleven(c.text);
+  const model = AUDIO_TAG_MODELS.includes(body.model) ? body.model : AUDIO_TAG_MODELS[0];
+  let r;
+  try {
+    r = await fetch(`${elevenOrigin(env)}/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`, {
+      method: 'POST', headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+      body: JSON.stringify({ text: sent.text, model_id: model }), redirect: 'manual', signal: AbortSignal.timeout(60000),
+    });
+  } catch { return problem(502, 'eleven_down'); }
+  if (r.status !== 200) {
+    let detail = null;
+    try { detail = (await r.json())?.detail; } catch { /* not JSON */ }
+    const code = String(isObj(detail) ? (detail.code || detail.status || '') : '').replace(/[^\w.-]/g, '').slice(0, 60);
+    if (/quota/i.test(code)) return problem(402, 'eleven_quota');
+    const refusal = elevenRefusal(r.status);
+    if (refusal) return refusal;
+    // anything else: ElevenLabs' own reason, so the organiser can act on it (the plan, the model, the voice)
+    const why = String(isObj(detail) ? (detail.message || '') : typeof detail === 'string' ? detail : '').split(key).join('•••').replace(/\s+/g, ' ').trim().slice(0, 240);
+    const tail = `${code ? ` (${code})` : ''}${why ? `: ${why}` : ''}`;
+    return json(422, { error: { code: 'eleven_refused', message: `ElevenLabs refused the request${tail}` }, errors: [{ code: 'eleven_refused', en: `ElevenLabs refused the request${tail}`, ar: `رفض ElevenLabs الطلب${tail}` }] });
+  }
+  let bytes;
+  try { bytes = new Uint8Array(await r.arrayBuffer()); } catch { return problem(502, 'eleven_down'); }
+  if (bytes.byteLength < 256 || bytes.byteLength > 8 * 1024 * 1024 || sniffAudio(bytes) !== 'audio/mpeg') return problem(502, 'eleven_bad_audio');
+  const res = audioResponse(req, bytes, 'audio/mpeg', { cache: 'private, no-store' });
+  res.headers.set('X-Audio-Model', model);
+  res.headers.set('X-Sent-Text', encodeURIComponent(sent.text));   // exactly what ElevenLabs was given
+  return res;
+}
+
 async function deleteVoiceSample(env, showId, voiceId, by) {
   const cur = await voiceRow(env, showId, voiceId);
   if (!cur || !cur.sample_key) return;
@@ -813,7 +862,8 @@ async function adminOverview(env, url, showId) {
   const c = cfg(env);
   return json(200, {
     showId, apiBase: `${origin(env, url)}/api`, mediaReady: !!env.MEDIA, elevenKeySet: ELEVEN_KEY_RE.test(String(env.ELEVEN_API_KEY || '')),
-    settings: { ...publicSettings(settings), lockedNow: isLocked(settings) },
+    settings: { ...publicSettings(settings), lockedNow: isLocked(settings), tagsEnabled: settings.tagsEnabled },
+    audioTagModels: AUDIO_TAG_MODELS,
     limits: { questions: ANSWER_LIMITS.questions, voices: ANSWER_LIMITS.voices, maxCharsHard: ANSWER_LIMITS.maxCharsHard, maxCharsMin: ANSWER_LIMITS.maxCharsMin, questionChars: ANSWER_LIMITS.questionChars, sampleMaxBytes: ANSWER_LIMITS.sampleMaxBytes },
     questions: questions.map((r) => ({ ...adminQuestionOut(r), counts: perQuestion.get(r.id) || { answers: 0, recordings: 0, hidden: 0 } })),
     voices: voices.map((r) => ({ ...voiceOut(r), chosen: perVoice.get(r.voice_id) || 0, sampleUrl: r.sample_sha256 && r.enabled ? `/pub/voices/${r.voice_id}/sample?v=${r.sample_sha256.slice(0, 12)}` : null })),
@@ -946,6 +996,11 @@ export async function answersAdmin(req, env, url, ctx, user, p) {
     await env.DB.batch([...ids.map((id, i) => env.DB.prepare('UPDATE voices SET position = ?, updated_ms = ? WHERE show_id = ? AND voice_id = ?').bind(i + 1, now, showId, id)), touch(env, showId, now)]);
     return json(200, { ok: true });
   }
+  if ((m = /^\/admin\/api\/voices\/([^/]+)\/try$/.exec(p)) && method === 'POST') {
+    const voiceId = safeDecode(m[1]);
+    if (!VOICE_ID_RE.test(voiceId)) return problem(422, 'invalid_voice');
+    return tryVoice(req, env, showId, voiceId);
+  }
   if ((m = /^\/admin\/api\/voices\/([^/]+)\/sample\/eleven$/.exec(p)) && method === 'POST') {
     const voiceId = safeDecode(m[1]);
     if (!VOICE_ID_RE.test(voiceId)) return problem(422, 'invalid_voice');
@@ -989,6 +1044,7 @@ export async function answersAdmin(req, env, url, ctx, user, p) {
     const batch = [];
     if (body.locked !== undefined) { if (typeof body.locked !== 'boolean') return problem(422, 'invalid_settings'); batch.push(setSetting(env, showId, 'locked', body.locked ? '1' : '0', now)); }
     if (body.recordingsEnabled !== undefined) { if (typeof body.recordingsEnabled !== 'boolean') return problem(422, 'invalid_settings'); batch.push(setSetting(env, showId, 'recordings', body.recordingsEnabled ? '1' : '0', now)); }
+    if (body.tagsEnabled !== undefined) { if (typeof body.tagsEnabled !== 'boolean') return problem(422, 'invalid_settings'); batch.push(setSetting(env, showId, 'tags', body.tagsEnabled ? '1' : '0', now)); }
     if (body.deadline !== undefined) {
       const t = body.deadline === null || body.deadline === '' ? null : canonicalTime(body.deadline);
       if (body.deadline !== null && body.deadline !== '' && !t) return problem(422, 'invalid_settings');
@@ -996,7 +1052,7 @@ export async function answersAdmin(req, env, url, ctx, user, p) {
     }
     if (batch.length) await env.DB.batch([...batch, touch(env, showId, now)]);
     const s = await loadSettings(env, showId);
-    return json(200, { settings: { ...publicSettings(s), lockedNow: isLocked(s) } });
+    return json(200, { settings: { ...publicSettings(s), lockedNow: isLocked(s), tagsEnabled: s.tagsEnabled } });
   }
 
   // ---- stored bytes whose deletion failed earlier: try again

@@ -4,6 +4,8 @@ import { initChrome, request, toast, dialog, signinUrl } from './site.js';
 import { t, onLang, lang, formatTime } from './i18n.js';
 import { el, sendRaw, fmtBytes, clock, soloPlayer, iconBtn, ICON } from './ui.js';
 import { sniffAudio, cleanText, countChars, SAMPLE_MIMES, VOICE_ID_RE, TOKEN_SCOPES } from '../../src/shared/answersSchema.js';
+import { AUDIO_TAG_MODELS, toEleven, stripTags } from '../../src/shared/audioTags.js';
+import { performControl } from './perform.js';
 
 const body = document.querySelector('[data-admin-body]');
 const sound = soloPlayer();
@@ -20,6 +22,9 @@ const setElevenKey = (v) => { try { if (v) localStorage.setItem(EL_KEY, v); else
 let elevenTyped = '';                   // what is in the field when the browser cannot keep it
 const elevenReady = () => !!(data?.elevenKeySet || elevenKey() || elevenTyped);
 const elevenBody = () => { const k = elevenKey() || elevenTyped; return k ? { key: k } : {}; };
+// «تجربة الصوت»: what is in the box survives the page drawing itself again; the last sound stays to be heard again
+const tryState = { text: null, voiceId: '', model: AUDIO_TAG_MODELS[0], url: null, sent: '', busy: false };
+const MODEL_NAMES = { eleven_v4: 'Eleven v4', eleven_v3: 'Eleven v3' };
 
 const copyBtn = (text) => el('button', { class: 'btn btn-dark btn-sm', type: 'button', text: t('admin.copy'), onclick: async () => {
   try { await navigator.clipboard.writeText(text); toast(t('admin.copied')); } catch { prompt('', text); }
@@ -110,6 +115,8 @@ function settingsPanel() {
       el('p', { class: 'sub', text: t('adq.recUse', { today: data.totals.uploadsToday, max: data.totals.uploadsPerDayAll }) }));
     if (data.totals.orphans) sec.append(el('button', { class: 'btn-link', type: 'button', text: t('adq.purge', { n: data.totals.orphans }), onclick: () => act(() => request('POST', '/admin/api/recordings/purge', {})) }));
   }
+  const tags = el('input', { type: 'checkbox', id: 'adq-tags', checked: s.tagsEnabled, onchange: () => saveSettings({ tagsEnabled: tags.checked }, t('adq.saved')) });
+  sec.append(el('h3', { text: t('adq.tagsTitle') }), el('label', { class: 'check', for: 'adq-tags' }, tags, el('span', { text: t('adq.tagsAllow') })), el('p', { class: 'sub', text: t('adq.tagsP') }));
   return sec;
 }
 
@@ -245,6 +252,7 @@ function voicesPanel() {
   }
   sec.append(editingVoice === 'new' ? voiceForm(null)
     : el('div', { class: 'form-row' }, el('button', { class: 'btn btn-dark', type: 'button', text: t('adq.newVoice'), onclick: () => { editingVoice = 'new'; render(); document.querySelector('.v-form input')?.focus(); } })));
+  sec.append(tryBox());
   return sec;
 }
 async function moveVoice(id, step) {
@@ -271,6 +279,58 @@ function elevenBox() {
   const missing = data.voices.filter((v) => !v.sample);
   if (missing.length) box.append(el('div', { class: 'form-row' }, el('button', { class: 'btn btn-dark', type: 'button', text: t('adq.elAll', { n: missing.length }), onclick: () => fetchAllFromEleven(missing) })));
   return box;
+}
+/** «تجربة الصوت»: a sentence with its performances, said by one voice through ElevenLabs. */
+function tryBox() {
+  if (tryState.text === null) tryState.text = t('perf.ex');
+  if (!data.voices.some((v) => v.voiceId === tryState.voiceId)) tryState.voiceId = (data.voices.find((v) => v.enabled) || data.voices[0])?.voiceId || '';
+  const sent = el('p', { class: 'try-sent' });
+  const out = el('div', { class: 'try-out' });
+  const paint = () => { sent.textContent = ''; const s = toEleven(ta.value).text; if (s) sent.append(t('adq.trySent'), ' ', el('bdi', { dir: 'auto', text: s })); };
+  const ta = el('textarea', { class: 'input q-text', rows: '2', dir: 'auto', maxlength: String(data.limits.maxCharsHard), 'aria-label': t('adq.tryText'), placeholder: t('perf.ex'),
+    oninput: () => { tryState.text = ta.value; paint(); } });
+  ta.value = tryState.text;
+  const perf = performControl(ta);
+  const voice = el('select', { class: 'input', 'aria-label': t('adq.tryVoice'), onchange: () => { tryState.voiceId = voice.value; } },
+    ...data.voices.map((v) => el('option', { value: v.voiceId, selected: v.voiceId === tryState.voiceId, text: v.name })));
+  const model = el('select', { class: 'input', 'aria-label': t('adq.tryModel'), onchange: () => { tryState.model = model.value; } },
+    ...(data.audioTagModels || AUDIO_TAG_MODELS).map((m) => el('option', { value: m, selected: m === tryState.model, text: MODEL_NAMES[m] || m })));
+  const go = el('button', { class: 'btn btn-gold', type: 'button', text: t(tryState.busy ? 'adq.tryBusy' : 'adq.tryGo'), disabled: tryState.busy });
+  const showSound = (autoplay) => {
+    out.textContent = '';
+    if (!tryState.url) return;
+    out.append(el('audio', { controls: true, autoplay, src: tryState.url }), el('p', { class: 'try-sent' }, t('adq.tryWasSent'), ' ', el('bdi', { dir: 'auto', text: tryState.sent })));
+  };
+  go.addEventListener('click', async () => {
+    perf.tidy();
+    if (!stripTags(ta.value).trim()) { toast(t('adq.tryEmpty'), 'bad'); ta.focus(); return; }
+    if (!tryState.voiceId) { toast(t('adq.tryNoVoice'), 'bad'); return; }
+    if (needElevenKey()) return;
+    sound.stop();
+    tryState.busy = true; go.disabled = true; go.textContent = t('adq.tryBusy');
+    try {
+      const res = await fetch(`/admin/api/voices/${tryState.voiceId}/try`, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'audio/mpeg, application/json' },
+        body: JSON.stringify({ text: ta.value, model: tryState.model, ...elevenBody() }) });
+      if (!res.ok) {
+        let j = null;
+        try { j = await res.json(); } catch { /* not JSON */ }
+        throw Object.assign(new Error(j?.error?.message || t('conn.fail')), { data: j, status: res.status });
+      }
+      const blob = await res.blob();
+      if (tryState.url) URL.revokeObjectURL(tryState.url);
+      tryState.url = URL.createObjectURL(blob);
+      try { tryState.sent = decodeURIComponent(res.headers.get('X-Sent-Text') || ''); } catch { tryState.sent = ''; }
+      if (!tryState.sent) tryState.sent = toEleven(ta.value).text;
+      showSound(true);
+    } catch (e) { toast(firstError(e), 'bad', 9000); }
+    tryState.busy = false; go.disabled = false; go.textContent = t('adq.tryGo');
+  });
+  paint();
+  showSound(false);
+  return el('div', { class: 'try-box', id: 'try' },
+    el('h3', { text: t('adq.tryTitle') }), el('p', { class: 'sub', text: t('adq.tryP') }),
+    el('div', { class: 'q-write' }, ta, perf.wrap), perf.hint, sent,
+    el('div', { class: 'f-line' }, voice, model, go), out);
 }
 function needElevenKey() {
   if (elevenReady()) return false;

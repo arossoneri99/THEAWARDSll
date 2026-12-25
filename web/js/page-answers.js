@@ -5,6 +5,8 @@ import { initChrome, request, toast, dialog, signinUrl, twitchIcon } from './sit
 import { t, onLang, lang, formatTime } from './i18n.js';
 import { el, sendRaw, clock, soloPlayer, iconBtn, ICON } from './ui.js';
 import { checkText, cleanText, countChars, sniffAudio } from '../../src/shared/answersSchema.js';
+import { toDisplay } from '../../src/shared/audioTags.js';
+import { performControl } from './perform.js';
 
 const body = document.querySelector('[data-answers-body]');
 const STUDIO_LOCAL_KEY = 'aw2.studio.v1';
@@ -21,6 +23,8 @@ let statusEl = null, saveBtn = null, consentBox = null;
 const answerOf = (qid) => D?.sheet?.answers.find((a) => a.questionId === qid) || null;
 const canEdit = (q) => !!D.user && !D.locked && q.status === 'open';
 const canRecord = (q) => canEdit(q) && D.recordingsEnabled && q.allowRecording;
+/** «الأداء الصوتي» beside the answer fields: when the organisers switched it on — and always for an organiser. */
+const perfOn = () => !!D?.user && (D.tagsEnabled || D.user.isAdmin);
 
 function resetDraft() {
   draft.consent = !!D.sheet?.consentAt;
@@ -182,7 +186,8 @@ function questionCard(q, n) {
   });
   ta.value = draft.texts.get(q.id) || '';
   const recBox = el('div', { class: 'rec' });
-  card.append(el('div', { class: 'q-field' }, ta, el('div', { class: 'q-under' }, err, count)), recBox);
+  const perf = can && perfOn() ? performControl(ta) : null;
+  card.append(el('div', { class: 'q-field' }, el('div', { class: 'q-write' }, ta, perf && perf.wrap), el('div', { class: 'q-under' }, err, count), perf && perf.hint), recBox);
   ui.set(q.id, { q, ta, count, err, recBox, card });
   paintField(q);
   renderRec(q);
@@ -223,7 +228,8 @@ async function save({ quiet = false } = {}) {
   let firstBad = null;
   for (const q of D.questions) {
     if (q.status !== 'open') continue;
-    const c = checkText(draft.texts.get(q.id) || '', q.maxChars);
+    // a performance typed by hand ([laughs], [laguth[ …) is saved the one right way
+    const c = checkText(perfOn() ? toDisplay(draft.texts.get(q.id) || '', lang()) : draft.texts.get(q.id) || '', q.maxChars);
     if (!c.ok) { errors.set(q.id, lang() === 'en' ? c.en : c.ar); firstBad ||= q.id; }
     else if (c.text || draft.confirmed.has(q.id)) answers.push({ questionId: q.id, text: c.text, ...(draft.confirmed.has(q.id) ? { questionRev: q.rev } : {}) });
     paintField(q);

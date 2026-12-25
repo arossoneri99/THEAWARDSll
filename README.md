@@ -192,6 +192,14 @@ browser (`localStorage`) and travels with that request only — or set the secre
 by hand. The test for this runs against a stand-in started inside the test (`ELEVEN_MOCK` / the local var
 `ELEVEN_ORIGIN`, honoured only with `DEV_LOGIN=1`); without it the test is skipped and the real service is never called.
 
+**«الأداء الصوتي» — ElevenLabs audio tags.** `src/shared/audioTags.js` holds the performances (ضحكة · بهمس · بهدوء) and
+turns what is written — `[ضحكة]`, `[laughs]`, or a slip like `[laguth[` — into ElevenLabs' own tag (`[laughs]`,
+`[whispers]`, `[calm]`); `web/js/perform.js` is the button with its menu beside a text field. On `/admin-questions`
+«تجربة الصوت» says one sentence in one voice (`POST /admin/api/voices/{id}/try`, models `eleven_v4` / `eleven_v3`): it
+uses the organiser's ElevenLabs key like the sample fetch above, stores nothing, and **spends credits** on every press.
+The button beside members' answer fields is behind the setting «الأداء الصوتي في إجابات الأعضاء» (off by default) —
+turn it on once the show application follows `VOICE_CONTRACT.md` §11. `test/audioTags.test.mjs` needs no server.
+
 **Tests.** `npm test` runs the three files in `test/` against the server named by `BASE`. The answers tests need
 `DEV_LOGIN=1`, the organiser id `900000099`, migration 0003 applied locally and the `MEDIA` binding (local KV —
 `wrangler dev` makes a local namespace from the id in `wrangler.jsonc`). Recordings in the tests are synthesized bytes; no microphone is used.

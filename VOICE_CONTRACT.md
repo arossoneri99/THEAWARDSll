@@ -376,6 +376,44 @@ Session routes (Twitch sign-in cookie, same-origin for every write):
 | `GET /pub/voices/{voiceId}/sample` | the sample of an enabled voice (public) |
 | `/admin/api/questions…`, `/admin/api/voices…`, `/admin/api/answers…`, `/admin/api/settings` | the organisers' page: write and **order** the questions, manage voices, see counts, hide / listen, lock, export |
 | `POST /admin/api/voices/{voiceId}/sample/eleven` | the organisers' page: take the preview clip ElevenLabs itself publishes for the voice as its sample. Body `{ key? }`: the organiser's ElevenLabs key, used for this request only (the page keeps it in the organiser's browser; the secret `ELEVEN_API_KEY` stands in when there is no body key). The site sends ElevenLabs the key and the voice id, nothing else; it generates no speech. The key is never stored, logged or returned. The Arabic preview is preferred (`arabic: true` in the answer) |
+| `POST /admin/api/voices/{voiceId}/try` | «تجربة الصوت» on the organisers' page: one sentence said by one voice, performances included (§11). Body `{ text, model?, key? }`; `model` is one of `AUDIO_TAG_MODELS` (default the first). The text passes the text rules of §5, its tags are rewritten by `toEleven`, and it is sent to ElevenLabs' `POST /v1/text-to-speech/{voiceId}` as `{ text, model_id }`. The answer is the MP3 itself (`Cache-Control: private, no-store`; `X-Sent-Text`: the exact text sent, URL-encoded; `X-Audio-Model`). Nothing is stored. The key is handled as in the row above. Every call spends the organiser's ElevenLabs credits |
+| `PUT /admin/api/settings` `{ tagsEnabled }` | shows or hides the «الأداء الصوتي» button beside members' answer fields (default: hidden). `GET /me/answers` carries `tagsEnabled`; the application's catalog does not |
 
 Pages: `/answers` (members) and `/admin-questions` (organisers). The microphone is allowed on `/answers` only
 (`Permissions-Policy: microphone=(self)` there, `microphone=()` everywhere else).
+
+## 11. Performances — «الأداء الصوتي» (ElevenLabs audio tags)
+
+A text may carry performances in square brackets: `يا معاذ، [ضحكة] للحين ما فتحت الظرف؟`. They are stored **as written
+in Arabic, inside the text** — the sheet, the catalog and the envelope do not change shape, and a tag counts toward
+`maxChars` like any other characters. The rules live in one file, `src/shared/audioTags.js` (pure, no imports; the
+application copies it verbatim, as it does `answersSchema.js`):
+
+| Written (any of) | Stored / shown | Sent to ElevenLabs | Heard |
+|---|---|---|---|
+| `[ضحكة]` `[ضحك]` `[laughs]` `[laugh]` `[laughing]` | `[ضحكة]` | `[laughs]` | a laugh in the speaker's own voice at that point, then the sentence goes on |
+| `[بهمس]` `[همس]` `[whispers]` `[whisper]` | `[بهمس]` | `[whispers]` | what follows is whispered |
+| `[بهدوء]` `[هدوء]` `[calm]` `[calmly]` | `[بهدوء]` | `[calm]` | what follows is said in a calm tone, clearly |
+
+- **Near misses are recognised:** one typing slip in a short name, two in a name of six letters or more, two
+  neighbouring letters swapped counting as one; a wrong bracket on either side (`[laguth[`) when the inside is a known
+  tag. So `[laguth[` is «ضحكة».
+- **A properly bracketed piece that is no known tag** (`[موسيقى]`) is "unknown": the page warns, `toEleven` takes it
+  out, nothing speaks it.
+- `toEleven(text)` → `{ text, used, unknown }` is what goes to a model that follows audio tags
+  (`AUDIO_TAG_MODELS`: `eleven_v4`, then `eleven_v3`). `stripTags(text)` is the words only.
+
+**What the application must do** with a text that may carry tags:
+
+1. Generating speech with a model of `AUDIO_TAG_MODELS`: send `toEleven(text).text`.
+2. Generating with any other model, or with the Windows voice: send `stripTags(text)` — otherwise the word «ضحكة»
+   itself is read aloud.
+3. Captions, the operator's list, lip sync text: `stripTags(text)`.
+4. A member's own recording is not affected: tags concern generated speech only.
+
+Until the application does this, leave `tagsEnabled` off: organisers can still hear any sentence with its
+performances through «تجربة الصوت».
+
+`[calm]` is a free direction: ElevenLabs' documentation (read 2026-12-25) lists `[laughs]` and `[whispers]` among its
+examples and says similar delivery directions work, but does not list `[calm]` by name. How far a `[whispers]` or
+`[calm]` reaches into the following text is the model's own decision.

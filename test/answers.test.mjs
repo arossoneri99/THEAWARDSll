@@ -944,6 +944,105 @@ test('voices: the sample from the ElevenLabs preview — the key is used once an
   }
 });
 
+// ---- «تجربة الصوت» and «الأداء الصوتي». The same stand-in idea as above: this test is ElevenLabs.
+test('try the voice: [ضحكة] and a mistyped [laguth[ leave as [laughs], with a model that follows audio tags; the sound is kept nowhere', async (t) => {
+  const MOCK = process.env.ELEVEN_MOCK || '';
+  if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(MOCK)) { t.skip('no stand-in for ElevenLabs (ELEVEN_MOCK is not set)'); return; }
+  const KEY = `sk_test_${'t'.repeat(32)}`;                       // made up
+  const V = `TestVoice${RUN}try`;
+  const clip = fakeAudio('audio/mpeg', 7000, 41);
+  const got = [];                                                  // every speech request the stand-in received
+  const server = createServer((req, res) => {
+    const u = new URL(req.url, MOCK);
+    let raw = '';
+    req.on('data', (d) => { raw += d; });
+    req.on('end', () => {
+      const send = (status, body, type = 'application/json') => { res.writeHead(status, { 'Content-Type': type }); res.end(body instanceof Uint8Array ? body : JSON.stringify(body)); };
+      if (req.headers['xi-api-key'] !== KEY) return send(401, { detail: { status: 'invalid_api_key', message: 'Invalid API key' } });
+      if (req.method !== 'POST' || u.pathname !== `/v1/text-to-speech/${V}`) return send(404, {});
+      const body = JSON.parse(raw);
+      got.push({ query: u.search, body });
+      if (body.text.includes('رصيد')) return send(401, { detail: { status: 'quota_exceeded', message: 'You have 0 credits remaining.' } });
+      if (body.text.includes('مكتبة')) return send(400, { detail: { code: 'voice_access_denied', message: `Voice Library voices cannot be used through the API on Free. key=${KEY}` } });
+      return send(200, clip, 'audio/mpeg');
+    });
+  });
+  await new Promise((resolve, reject) => { server.once('error', reject); server.listen(Number(new URL(MOCK).port), '127.0.0.1', resolve); });
+  try {
+    assert.equal((await call(admin, 'PUT', `/admin/api/voices/${V}`, { name: 'صوت التجربة', gender: 'm' })).status, 201);
+    const say = (cookie, body, id = V) => call(cookie, 'POST', `/admin/api/voices/${id}/try`, body);
+    const code = async (r) => (await r.json()).error.code;
+    const SENT = 'يا معاذ، [laughs] للحين ما فتحت الظرف؟';
+
+    // organisers only; a key and a sentence are needed
+    assert.equal((await say(viewerA, { key: KEY, text: 'مرحبا' })).status, 403);
+    assert.equal((await say(null, { key: KEY, text: 'مرحبا' })).status, 401);
+    let r = await say(admin, { text: 'مرحبا' });
+    assert.equal(r.status, 422); assert.equal(await code(r), 'eleven_no_key');
+    for (const text of ['', '   ', '[ضحكة]', '[بهمس] [laughs]']) { r = await say(admin, { key: KEY, text }); assert.equal(r.status, 422, text); assert.equal(await code(r), 'try_empty'); }
+    r = await say(admin, { key: KEY, text: 'زوروا example.com' });
+    assert.equal(r.status, 422); assert.equal(await code(r), 'invalid_text');
+    assert.equal((await say(admin, { key: KEY, text: 'x'.repeat(401) })).status, 422);
+    assert.equal((await say(admin, { key: KEY, text: 'مرحبا' }, `TestVoice${RUN}zz`)).status, 404);
+    r = await say(admin, { key: `sk_wrong_${'w'.repeat(32)}`, text: 'مرحبا' });
+    assert.equal(r.status, 422); assert.equal(await code(r), 'eleven_key');
+    assert.equal(got.length, 0, 'nothing of all that reached ElevenLabs as a speech request');
+
+    // the owner's sentence, three ways of writing the laugh: all leave as [laughs]
+    for (const text of ['يا معاذ، [ضحكة] للحين ما فتحت الظرف؟', 'يا معاذ، [laguth[ للحين ما فتحت الظرف؟', SENT]) {
+      got.length = 0;
+      r = await say(admin, { key: KEY, text });
+      assert.equal(r.status, 200, text);
+      assert.equal(r.headers.get('content-type'), 'audio/mpeg');
+      assert.match(r.headers.get('cache-control'), /no-store/);
+      assert.equal(decodeURIComponent(r.headers.get('x-sent-text')), SENT);
+      assert.equal(r.headers.get('x-audio-model'), 'eleven_v4');
+      assert.equal(sha256(new Uint8Array(await r.arrayBuffer())), sha256(clip), 'the organiser hears exactly what ElevenLabs returned');
+      // what left the site: the sentence and the model — nothing else in the body
+      assert.deepEqual(got, [{ query: '?output_format=mp3_44100_128', body: { text: SENT, model_id: 'eleven_v4' } }]);
+    }
+    // whisper and calm; an unknown bracket never leaves; the other model can be asked for, a model without tags cannot
+    got.length = 0;
+    r = await say(admin, { key: KEY, model: 'eleven_v3', text: '[بهمس] لا تقول لأحد [موسيقى] [بهدوء] الفائز معروف' });
+    assert.equal(r.status, 200);
+    assert.deepEqual(got[0].body, { text: '[whispers] لا تقول لأحد [calm] الفائز معروف', model_id: 'eleven_v3' });
+    await say(admin, { key: KEY, model: 'eleven_multilingual_v2', text: 'مرحبا [ضحكة]' });
+    assert.equal(got[1].body.model_id, 'eleven_v4', 'a model that does not follow audio tags is not used for a try');
+
+    // ElevenLabs says no: out of credits; its own reason is passed on, without the key
+    r = await say(admin, { key: KEY, text: 'انتهى رصيدي' });
+    assert.equal(r.status, 402); assert.equal(await code(r), 'eleven_quota');
+    r = await say(admin, { key: KEY, text: 'صوت من مكتبة' });
+    let j = await r.json();
+    assert.equal(r.status, 422); assert.equal(j.error.code, 'eleven_refused');
+    assert.match(j.errors[0].ar, /voice_access_denied.*cannot be used through the API on Free/);
+    assert.ok(!JSON.stringify(j).includes(KEY), 'the key is cut out of what ElevenLabs said');
+
+    // nothing was stored: the voice still has no sample
+    assert.equal((await fetch(`${BASE}/pub/voices/${V}/sample`)).status, 404);
+  } finally {
+    await call(admin, 'DELETE', `/admin/api/voices/${V}`);
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test('the switch for members: «الأداء الصوتي» is off until an organiser turns it on; the catalog does not change', async () => {
+  const me = async () => (await (await call(viewerA, 'GET', '/me/answers')).json()).tagsEnabled;
+  const before = await (await api(tokAnswers, `${API}/answers/catalog`)).json();
+  assert.equal(await me(), false);
+  assert.equal((await call(admin, 'PUT', '/admin/api/settings', { tagsEnabled: 'yes' })).status, 422);
+  assert.equal((await call(viewerA, 'PUT', '/admin/api/settings', { tagsEnabled: true })).status, 403);
+  let r = await call(admin, 'PUT', '/admin/api/settings', { tagsEnabled: true });
+  assert.equal((await r.json()).settings.tagsEnabled, true);
+  assert.equal(await me(), true);
+  assert.equal((await (await call(admin, 'GET', '/admin/api/answers/overview')).json()).settings.tagsEnabled, true);
+  const after = await (await api(tokAnswers, `${API}/answers/catalog`)).json();
+  assert.deepEqual(Object.keys(after.settings).sort(), Object.keys(before.settings).sort(), 'the application\'s catalog carries the same settings as before');
+  r = await call(admin, 'PUT', '/admin/api/settings', { tagsEnabled: false });
+  assert.equal((await r.json()).settings.tagsEnabled, false);
+  assert.equal(await me(), false);
+});
+
 test('voices: disabling, deleting — a sheet that picked the voice keeps its id', async () => {
   let j = await (await save(viewerA, [{ questionId: Q.one.id, text: 'عدت' }], { voiceId: VOICE })).json();
   assert.equal(j.sheet.voiceId, VOICE);
