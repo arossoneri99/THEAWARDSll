@@ -1,4 +1,4 @@
-// «أسئلة الحفل»: a signed-in member picks a voice, answers some of the hosts' questions in text and / or records their
+// «أسئلة الحفل»: anyone can hear the voice samples; a signed-in member picks a voice, answers some of the hosts' questions in text and / or records their
 // own voice. Saving is publishing; the member can change everything until the hosts lock the sheets.
 // The text rules are the shared ones (src/shared/answersSchema.js) — the server applies the same file again.
 import { initChrome, request, toast, dialog, signinUrl, twitchIcon } from './site.js';
@@ -57,7 +57,7 @@ function render() {
 
   if (!D.questions.length) body.append(el('section', { class: 'panel-card ans-empty' }, el('h2', { text: t('ans.noQuestions') }), el('p', { text: t('ans.noQuestionsP') })));
   if (D.user && !D.sheet?.consentAt && !D.locked) body.append(consentCard());
-  if (D.user) body.append(voiceSection());
+  if (D.user || D.voices.length) body.append(voiceSection());   // signed out: the samples can be heard, choosing needs the account
 
   const groups = [['interview', 'ans.interview', 'ans.interviewP'], ['winner', 'ans.winner', 'ans.winnerP']];
   for (const [kind, title, sub] of groups) {
@@ -102,29 +102,34 @@ function needConsent() {
 
 // -------------------------------------------------------------------------------------------------------- voices
 function voiceSection() {
-  const sec = el('section', { class: 'panel-card ans-voices' }, el('h2', { text: t('ans.voiceTitle') }));
+  const guest = !D.user;   // signed out: listen only
+  const sec = el('section', { class: 'panel-card ans-voices' }, el('h2', { text: t(guest ? 'ans.voiceTry' : 'ans.voiceTitle') }));
   if (!D.voices.length) {
     // the page works before any voice is published: the answers are still saved, the show uses its own voice
     sec.append(el('p', { class: 'info', text: t('ans.noVoices') }));
     return sec;
   }
-  sec.append(el('p', { text: t('ans.voiceP') }));
-  const grid = el('div', { class: 'voice-grid', role: 'radiogroup', 'aria-label': t('ans.voiceTitle') });
-  const options = [{ voiceId: null, name: t('ans.voiceAuto'), note: t('ans.voiceAutoP') }, ...D.voices];
-  if (draft.voiceId && !D.voices.some((v) => v.voiceId === draft.voiceId)) options.push({ voiceId: draft.voiceId, name: t('ans.voiceGone'), note: t('ans.voiceGoneP'), gone: true });
+  sec.append(el('p', { text: t(guest ? 'ans.voiceTryP' : 'ans.voiceP') }));
+  const grid = el('div', { class: 'voice-grid', role: guest ? 'list' : 'radiogroup', 'aria-label': t(guest ? 'ans.voiceTry' : 'ans.voiceTitle') });
+  const options = guest ? [...D.voices] : [{ voiceId: null, name: t('ans.voiceAuto'), note: t('ans.voiceAutoP') }, ...D.voices];
+  if (!guest && draft.voiceId && !D.voices.some((v) => v.voiceId === draft.voiceId)) options.push({ voiceId: draft.voiceId, name: t('ans.voiceGone'), note: t('ans.voiceGoneP'), gone: true });
   const cards = [];
   const mark = () => { for (const c of cards) { const on = c.dataset.voice === (draft.voiceId || ''); c.setAttribute('aria-checked', String(on)); c.tabIndex = on ? 0 : -1; } };
   for (const v of options) {
-    const card = el('div', { class: `voice${v.gone ? ' gone' : ''}`, role: 'radio', 'data-voice': v.voiceId || '', 'aria-disabled': D.locked ? 'true' : null });
+    const card = guest ? el('div', { class: 'voice listen', role: 'listitem' })
+      : el('div', { class: `voice${v.gone ? ' gone' : ''}`, role: 'radio', 'data-voice': v.voiceId || '', 'aria-disabled': D.locked ? 'true' : null });
     const pick = () => { if (D.locked) return; draft.voiceId = v.voiceId; mark(); refreshStatus(); };
-    card.addEventListener('click', pick);
-    card.addEventListener('keydown', (e) => {
-      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); pick(); }
-      const step = e.key === 'ArrowDown' || e.key === 'ArrowLeft' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowRight' ? -1 : 0;
-      if (step) { e.preventDefault(); cards[(cards.indexOf(card) + step + cards.length) % cards.length].focus(); }
-    });
+    if (!guest) {
+      card.addEventListener('click', pick);
+      card.addEventListener('keydown', (e) => {
+        if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); pick(); }
+        const step = e.key === 'ArrowDown' || e.key === 'ArrowLeft' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowRight' ? -1 : 0;
+        if (step) { e.preventDefault(); cards[(cards.indexOf(card) + step + cards.length) % cards.length].focus(); }
+      });
+    }
     const gender = v.gender === 'm' ? t('ans.voiceM') : v.gender === 'f' ? t('ans.voiceF') : '';
-    card.append(el('span', { class: 'dot', 'aria-hidden': 'true' }),
+    if (!guest) card.append(el('span', { class: 'dot', 'aria-hidden': 'true' }));
+    card.append(
       el('span', { class: 'v-text' }, el('b', { dir: 'auto', text: v.name }), (v.note || gender) && el('small', { dir: 'auto', text: [gender, v.note].filter(Boolean).join(' · ') })));
     if (v.sampleUrl) {
       const btn = iconBtn('play', { class: 'v-play', 'aria-label': t('ans.listen', { name: v.name }), title: t('ans.listenShort') });
@@ -141,7 +146,7 @@ function voiceSection() {
     cards.push(card);
     grid.append(card);
   }
-  mark();
+  if (!guest) mark();
   sec.append(grid);
   return sec;
 }
